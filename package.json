@@ -1,0 +1,17 @@
+{
+  "name": "wasteland-village",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "像素风 3渲2 暖风末日废土新手村（three.js），打包为单个可双击打开的 index.html",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

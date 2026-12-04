@@ -1,0 +1,33 @@
+// 全局规格：像素对齐的坐标系统
+//
+// 相机为正交相机，方位角 45°、俯角 30°（经典 2:1 像素等距）。
+// 为了让所有轴对齐盒体的棱边都落在屏幕像素边界上，场景用「像素单位」建模：
+//   地面 1 像素 (xg/zg) = √2 世界单位   → 地面上 1 像素在屏幕上是 2:1 菱形的一格
+//   垂直 1 像素 (yg)    = 2/√3 世界单位  → 竖直方向 1 像素正好是屏幕 1 像素
+// 屏幕映射：sx = xg - zg + 240,  sy = (xg + zg) / 2 - yg   （屏幕原点在左上）
+
+export const G = Math.SQRT2;
+export const V = 2 / Math.sqrt(3);
+
+export const VIEW_W = 480;
+export const VIEW_H = 270;
+
+// 地面贴图范围（地面像素）。1 贴图像素 = 1 地面像素 = 屏幕上 2×1 的菱形
+export const GROUND = { x0: -168, z0: -168, size: 576 };
+
+// 相机注视点（地面像素）与距离
+export const CAM_TARGET = [135, 135];
+export const CAM_DIST = 1000;
+
+// 指向太阳的方向：左上前方打光 → 顶面最亮、左墙中调、右墙暗调，影子落向右侧
+const s = [-0.3, 0.75, 0.6];
+const sl = Math.hypot(s[0], s[1], s[2]);
+const _sl = Math.hypot(-0.30, 0.75, 0.60);
+export const SUN = [-0.30 / _sl, 0.75 / _sl, 0.60 / _sl];
+
+// 屏幕基向量（世界坐标）
+export const SCREEN_R = [0.70710678, 0, -0.70710678];
+export const SCREEN_U = [-0.35355339, 0.8660254, -0.35355339];
+
+// 风的地面方向：屏幕正右方
+export const WIND = [1, -1];
