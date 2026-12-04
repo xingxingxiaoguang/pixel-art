@@ -1,3 +1,23 @@
 .DS_Store
 node_modules/
 shots/
+ref/
+
+# 二进制与图片：不进版本库
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.ico
+*.psd
+*.zip
+*.gz
+*.pdf
+*.mp4
+*.mov
+*.woff
+*.woff2
+*.ttf
+!wasteland-village/screenshot.png

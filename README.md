@@ -2,10 +2,17 @@
 
 用 three.js 做的「像素风 3 渲 2」等距场景合集。渲染分辨率固定 480×270，所有几何按像素单位建模，颜色取自手调调色板，最终打包成单文件 HTML——双击即可运行，不依赖网络。
 
+| 场景 | 说明 |
+| --- | --- |
+| [`wasteland-village/`](wasteland-village) | 暖风废土 · 新手村：沙尘、锈铁、帐篷营地、复活水晶 |
+| [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
+
+两个场景共用同一套管线（`kit.js` / `shaders.js` / `palette.js` 各自独立演进）。
+
 ## 目录
 
 ```
-wasteland-village/          暖风废土 · 新手村
+wasteland-village/          暖风废土 · 新手村（见下）
 ├── index.html              构建产物（自包含，双击运行）
 ├── screenshot.png
 ├── build.mjs               esbuild 打包 + 内联
@@ -20,7 +27,14 @@ wasteland-village/          暖风废土 · 新手村
 │   ├── props.js            路灯、围栏、井、篝火、载具残骸、前景大件
 │   └── fx.js               火、烟、旗、尘卷风、近景沙粒
 └── shots/                  过程截图（不纳入版本库）
+
+jiangnan-town/              烟雨江南 · 水镇
+├── index.html              构建产物（自包含，双击运行）
+├── build.mjs  package.json  README.md
+└── src/                    layout.js / world.js / buildings.js / props.js …
 ```
+
+> 版本库只收文本源码与构建产物：`node_modules/`、`shots/`、`ref/` 以及图片等二进制文件都不入库（唯一的例外是 `wasteland-village/screenshot.png`，用作仓库预览图）。
 
 ## 运行
 
