@@ -1,5 +1,6 @@
 // 动态元素：篝火、炊烟、旗帜、水晶脉动光晕、风车叶轮、滚草
 // 全部用「多帧网格 + 步进切换」实现；一律用实色块，不做抖动，画面上不会出现点阵。
+import { MathUtils } from 'three';
 import { M } from './palette.js';
 import { Kit, F_NOLINE, F_EMIT, mulberry32 } from './kit.js';
 
@@ -89,109 +90,61 @@ export function buildTumbleweed() {
   return k;
 }
 
-// 风里的浮尘：几小团被风吹着走的沙尘（实色小块，稀疏、低对比），用来交代风向而不是铺满地面
-export function dustPuffs(seed = 13, n = 9) {
-  const rnd = mulberry32(seed);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const k = new Kit();
-    k.f(F_NOLINE);
-    const nb = 2 + Math.floor(rnd() * 2);
-    for (let j = 0; j < nb; j++) {
-      const w = 2 + Math.floor(rnd() * 3), h = 1 + Math.floor(rnd() * 2);
-      const lx = Math.round((rnd() - 0.5) * 3), lz = Math.round((rnd() - 0.5) * 3);
-      const ly = Math.round(rnd() * 2);
-      k.vq(lx, lz, w, ly, h, rnd() < 0.6 ? M.sandLight : M.sandFar, 1, 1, 0.3 + j * 0.06);
-    }
-    const sy = Math.round(8 + rnd() * 250), y = Math.round(3 + rnd() * 24);
-    const S = -264, C = 2 * (sy + y);          // 由屏幕坐标反推地面像素坐标（S 取偶数保证整数）
-    out.push({
-      kit: k, x0: Math.round((S + C) / 2), z0: Math.round((C - S) / 2), y,
-      phase: Math.round(rnd() * 240), speed: 6 + Math.round(rnd() * 6), span: 300,
-      bob: rnd() * 6.283,
-    });
-  }
-  return out;
-}
-
-// 被风卷起的浮尘团：椭圆块状、抖动边缘、上亮下暗，比“长条”更像团状尘雾
-function blob(k, w, h, mTop, mBot, bias) {
-  const rx = w / 2, ry = h / 2;
-  const n = ((w * 7 + h * 13) % 5) / 5;            // 形状种子
-  for (let y = -ry; y <= ry; y += 3) {
-    for (let x = -rx; x <= rx; x += 3) {
-      const e = (x * x) / (rx * rx) + (y * y) / (ry * ry);
-      const puff = 0.72 + 0.5 * ((Math.sin(x * 0.7 + n * 9) + Math.cos(y * 0.9 + n * 5)) * 0.25 + 0.25);
-      if (e > puff) continue;
-      const edge = e > puff * 0.72;
-      const d = edge ? 0.75 : 1;
-      k.vq(Math.round(x), 0, 3, Math.round(-y), 3, y < 0 ? mTop : mBot, d, d, bias);
-    }
-  }
-}
-
-export function dustClouds(seed = 91, n = 6) {
-  const rnd = mulberry32(seed);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const k = new Kit();
-    k.f(F_NOLINE | F_EMIT);
-    const big = i < 2;
-    const w = big ? 30 + Math.round(rnd() * 22) : 8 + Math.round(rnd() * 14);
-    const h = big ? 9 + Math.round(rnd() * 7) : 3 + Math.round(rnd() * 4);
-    blob(k, w, h, M.dust, M.dustDark, 0.34 + rnd() * 0.1);
-    if (big) blob(k, Math.round(w * 0.55), Math.round(h * 0.6), M.dust, M.dust, 0.40);
-    const sy = Math.round(34 + rnd() * 168);
-    const y = Math.round(3 + rnd() * 12);
-    const S = -300, C = 2 * (sy + y);
-    out.push({
-      kit: k, x0: Math.round((S + C) / 2), z0: Math.round((C - S) / 2), y,
-      phase: Math.round(rnd() * 520), speed: 9 + Math.round(rnd() * 7), span: 640,
-    });
-  }
-  return out;
-}
-
-// 近景风沙：贴地掠过的半透沙幕 + 被风抽着跑的沙粒（屏幕上偏下三分之一，离相机最近）
-export function dustDevils(seed = 57) {
-  const rnd = mulberry32(seed);
-  const out = [];
-  for (let i = 0; i < 6; i++) {
-    const k = new Kit();
-    k.f(F_NOLINE | F_EMIT);
-    const n = 7 + Math.round(rnd() * 4);
-    const hgt = 30 + Math.round(rnd() * 22);
-    for (let j = 0; j < n; j++) {
-      const u = j / (n - 1);
-      const a = u * 3.4 + i;
-      const r = (1 - u * 0.55) * (5 + rnd() * 3);
-      const px = Math.round(Math.cos(a) * r), py = Math.round(u * hgt);
-      const w = 4 + Math.round(rnd() * 4), h = 3 + Math.round(rnd() * 3);
-      k.vq(px, 0, w, py, h, rnd() < 0.4 ? M.dustLight : M.dust, 1, 1, 0.5 + rnd() * 0.04);
-    }
-    const sy = 200 + Math.round(rnd() * 58);
-    const C = 2 * (sy + 1);
-    out.push({ kit: k, x0: Math.round((-200 + C) / 2), z0: Math.round((C + 200) / 2), y: 1,
-      phase: Math.round(rnd() * 800), speed: 16 + Math.round(rnd() * 12), span: 820 });
-  }
-  return out;
-}
-
 export function nearSand(seed = 31) {
   const rnd = mulberry32(seed);
-  const flecks = new Kit();
-  flecks.f(F_NOLINE | F_EMIT);
-  const items = [];
-  for (let i = 0; i < 420; i++) {
+  const densityRoll = mulberry32(seed + 1);
+  const flecks = new Kit().f(F_NOLINE | F_EMIT);
+  const grains = [];
+  const span = 900;
+  // 沙粒只分布在前景和村内，远处的崖壁由雾层表现。
+  const grainsPerBand = 420;
+  for (let i = 0; i < 2 * grainsPerBand; i++) {
+    const laneStart = 140 - 130 * Math.floor(i / grainsPerBand);
     const q = rnd();
-    const w = q < 0.6 ? 1 : (q < 0.9 ? 2 : 3);
-    const h = q < 0.7 ? 1 : 2;
     const c = rnd();
-    const m = c < 0.42 ? M.dustLight : (c < 0.72 ? M.dust : M.sandDark);
-    const before = flecks.pos.length;
-    flecks.vq(0, 0, w, 0, h, m, 1, 1, 0.5 + rnd() * 0.03);
-    items.push({ tri: before / 3, sy: 140 + Math.round(rnd() * 130), y: Math.round(rnd() * 34),
-      phase: Math.round(rnd() * 900), speed: 90 + Math.round(rnd() * 130), span: 900 });
+    const color = c < 0.42 ? M.dustLight : (c < 0.72 ? M.dust : M.sandDark);
+    const bias = 0.5 + rnd() * 0.03;
+    const lane = laneStart + Math.round(rnd() * 130) + Math.round(rnd() * 34);
+    const phase = Math.round(rnd() * span);
+    const baseSpeed = 90 + Math.round(rnd() * 130);
+    // 从营地向水井逐渐抽稀，两侧平滑衔接。只在生成时抽样，以免沙粒在运动中闪烁。
+    const mid = MathUtils.smoothstep(lane, 42, 90) * (1 - MathUtils.smoothstep(lane, 155, 209));
+    const coverage = MathUtils.smoothstep(lane, 80, 98);
+    if (densityRoll() < 1 - coverage * (1 - 0.26 * mid)) continue;
+    const size = q * (1 - 0.18 * mid);
+    const width = size < 0.6 ? 1 : (size < 0.9 ? 2 : 3);
+    const height = size < 0.7 ? 1 : 2;
+    // lane 越大越靠近镜头。近端沿用原速，远端平滑降至约五分之一。
+    const speed = baseSpeed * MathUtils.lerp(0.22, 1, MathUtils.smoothstep(lane, 30, 250));
+    grains.push({ firstVertex: flecks.pos.length / 3, phase, speed });
+    flecks.vq(lane, lane, width, 0, height, color, 1, 1, bias);
   }
-  return { flecks, items };
+  return { flecks, grains, span };
+}
+
+export function buildDryLeaf() {
+  const k = new Kit().setScale(1, 1, 1).f(F_NOLINE);
+  const stem = [-2.6, -0.7, 0], tip = [4.5, 1.1, 0.5], vein = [0.8, 0.3, 1.0];
+  const front = [0, 0, -8];
+  k.m(M.bush).quad(stem, [-1.0, 1.7, 0.2], [1.8, 1.9, 0.0], vein, front);
+  k.tri(vein, [1.8, 1.9, 0.0], tip, front);
+  k.m(M.wood).quad(stem, vein, tip, [0.5, -1.7, 0], front);
+  k.m(M.woodDark).quad([-4.7, -1.9, 0], [-4.4, -2.5, 0], [-2.1, -0.8, 0], stem, front);
+  return k;
+}
+
+export function buildPlasticBag() {
+  const k = new Kit().setScale(1.15, 1.15, 1).f(F_NOLINE);
+  const front = [0, 0, -12];
+  const rimL = [-3.8, 1.5, 0], rimR = [3.5, 2, 0], fold = [-0.6, -1.2, 1.4];
+  const baseL = [-3, -3.2, 0.4], baseR = [2.5, -3.6, 0.4];
+  k.m(M.sheet).tri(rimL, fold, rimR, front);
+  k.m(M.canvasDark).quad(rimL, [-4.4, -1.8, 0], baseL, fold, front);
+  k.m(M.sheetDark).tri(baseL, baseR, fold, front);
+  k.m(M.sheet).quad(fold, baseR, [4.2, -0.8, 0.1], rimR, front);
+  // 一边提手被风拉开，中央的孔在原生分辨率下也能透出背景。
+  k.m(M.sheetDark).quad([-3.6, 1.5, 0], [-2.2, 1.5, 0], [-1.6, 5.5, 0], [-2.7, 6.4, 0], front);
+  k.m(M.bone).quad([-2.7, 6.4, 0], [-1.6, 5.5, 0], [1.6, 5.2, 0], [2.3, 6.4, 0], front);
+  k.m(M.sheet).quad([1.6, 5.2, 0], [1.9, 1.8, 0], [3.4, 2.0, 0], [2.3, 6.4, 0], front);
+  return k;
 }

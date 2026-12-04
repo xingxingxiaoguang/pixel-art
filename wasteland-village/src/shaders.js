@@ -1,7 +1,7 @@
 // 着色器：Toon（三阶色 + 硬边阴影）、法线、ID、后期（描边 / 棱线高光 / 雾 / 风沙）
 import * as THREE from 'three';
-import { G, V, SUN, VIEW_W, VIEW_H } from './config.js';
-import { lutTexture, LUT_N, HAZE1, HAZE2, M } from './palette.js';
+import { G, V, SUN, VIEW_W, VIEW_H, CANYON_GUST } from './config.js';
+import { lutTexture, LUT_N, HAZE1, HAZE2 } from './palette.js';
 
 // 所有材质共用的 uniform（同一个对象引用，改一处全部生效）
 export const shared = {
@@ -173,7 +173,7 @@ uniform sampler2D tLut;
 uniform float uLutN;
 uniform float uDepthRange;
 uniform float uIdScale;
-uniform float uWind;
+uniform float uWindTime;
 uniform vec2 uRes;
 uniform vec2 uFog;
 uniform mat4 uInvViewProj;
@@ -192,6 +192,50 @@ float vnoise(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+// 在两层不同高度采样同一股气流。视线先撞到屋顶或墙体时，只合成它前面的尘。
+float driftLayer(vec2 p, float surfaceY, float depth, float height, float speed) {
+  float clearance = height - surfaceY;
+  // 正交镜头俯角 30°，抬高 1 个世界单位时，沿视线向前移动 2 个单位。
+  float layerDepth = depth - clearance * 2.0;
+  float visible = smoothstep(0.0, 5.0, clearance) * smoothstep(823.0, 920.0, layerDepth)
+                * (1.0 - smoothstep(1040.0, 1140.0, layerDepth));
+  vec2 flow = vec2(p.x - uWindTime * speed, p.y - height);
+  float curl = vnoise(flow / vec2(82.0, 31.0)) * 11.0;
+  float body = vnoise(vec2(flow.x / 56.0, (flow.y + curl) / 7.0));
+  float wisps = vnoise(vec2(flow.x / 23.0, (flow.y + curl) / 3.5));
+  return visible * smoothstep(0.41, 0.83, body * 0.75 + wisps * 0.25);
+}
+
+// 谷口的连续尘层向上和向两侧延伸，只按视线与地形的前后关系决定覆盖范围。
+vec3 canyonDustWall(vec3 col, vec3 surface) {
+  vec2 ground = surface.xz / ${G.toFixed(8)};
+  float lane = 0.5 * (ground.x + ground.y);
+  const float wallLane = ${CANYON_GUST.lane.toFixed(1)};
+  if (lane > wallLane + 15.0) return col;
+
+  float along = ground.x - ground.y;
+  float x = along - uWindTime * 15.0;
+  float drift = vnoise(vec2(x / 116.0 + 0.4, 3.7)) - 0.5;
+  float front = wallLane + 5.0 * drift;
+  float clearance = front - lane;
+  if (clearance <= -4.0) return col;
+  float h = surface.y / ${V.toFixed(8)} + clearance;
+
+  // 连续的底沙维持整面厚度，风纹沿水平方向拉长并错速平移。
+  float sheet = vnoise(vec2(x / 138.0 + 2.4, h / 26.0 + 5.2));
+  float flowH = h + 7.0 * drift + 5.0 * (sheet - 0.5);
+  float ribbons = vnoise(vec2(x / 58.0, flowH / 6.5));
+  float wisps = vnoise(vec2((along - uWindTime * 21.0) / 31.0 + 7.3, flowH / 3.6 + 2.2));
+  float grainFlow = smoothstep(0.18, 0.82, mix(ribbons, wisps, 0.32));
+  float opticalDepth = 0.48 + 0.24 * sheet + 0.88 * grainFlow;
+  float path = smoothstep(-4.0, 12.0, clearance) * smoothstep(-7.0, 12.0, h);
+  float cover = 1.0 - exp(-opticalDepth * path);
+
+  float lit = 0.28 + 0.34 * smoothstep(2.0, 74.0, h) + 0.23 * grainFlow;
+  vec3 sand = mix(uHaze1 * vec3(0.82, 0.78, 0.72), mix(uHaze1, uHaze2, 0.36), lit);
+  return mix(col, sand, cover);
+}
+
 vec3 ramp(float idx, float row) { return texture2D(tLut, vec2((idx + 0.5) / uLutN, (row + 0.5) / 5.0)).rgb; }
 vec4 idAt(vec2 uv) {
   vec4 t = texture2D(tId, uv);
@@ -199,7 +243,6 @@ vec4 idAt(vec2 uv) {
 }
 void main() {
   vec2 uv = vUv;
-  vec2 px = gl_FragCoord.xy;
   vec4 c0 = texture2D(tColor, uv);
   float d0 = texture2D(tDepth, uv).r;
   vec3 n0 = normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0);
@@ -235,36 +278,27 @@ void main() {
   else if (crease > 0.5) col = c0.a > 0.75 ? ramp(i0.y, 1.0) : ramp(i0.y, 0.0);
   else if (idEdge > 0.5) col = ramp(idMat, 2.0);
 
-  // ── 空气透视 ──
-  // 深度档位 + 低频噪声扰动：边界不是直线，而是一条条起伏的尘带
-  float f = clamp((z0 - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
-  float w1 = vnoise(vec2(px.x * 0.010 + uWind * 0.002, px.y * 0.026));
-  float w2 = vnoise(vec2(px.x * 0.045, px.y * 0.060 + uWind * 0.004));
-  float fw = f + (w1 - 0.5) * 0.20 + (w2 - 0.5) * 0.06;
-  float q = floor(clamp(fw, 0.0, 1.0) * 6.0 + 0.5) / 6.0;
-  // 逆光方向（太阳在屏幕左上）空气更亮更浅
-  float sunSide = smoothstep(0.28, 1.05, dot(vec2(1.0 - uv.x, uv.y), vec2(0.82, 0.58)));
-  vec3 hz = mix(uHaze1, uHaze2, sunSide);
-  // 贴地尘：低处更厚，远处的东西先“没到脚”
   vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
-  float hgt = max(0.0, (wp4.xyz / wp4.w).y) / ${V.toFixed(8)};
-  float low = clamp(1.0 - hgt / 24.0, 0.0, 1.0) * smoothstep(0.25, 0.72, f) * 0.45;
-  float amt = clamp(q * q * 0.72 + low, 0.0, 0.78);
-  amt *= 1.0 - step(0.5, i0.x);                         // 只给地面（id 0）逐像素雾，物体在 toon 里整块淡出
-  float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(vec3(luma), col, 1.0 - amt * 0.62);        // 远处降低饱和度
-  col = mix(col, hz, amt);                              // 混入尘色（对比度随之被压掉）
-  // 逆光方向极淡的漫射浮尘
-  col = mix(col, uHaze2, 0.05 * sunSide * amt);
-  col *= 1.0 - 0.11 * smoothstep(0.60, 1.0, uv.y);   // 近景压暗，收住画面下缘
-  // 画面上沿：光线穿过浮尘的散射，越靠上越白，崖壁顶端“化”进空气里
-  float topAir = smoothstep(0.30, 0.0, uv.y);
-  col = mix(col, mix(uHaze1, uHaze2, 0.55 + 0.35 * sunSide), topAir * 0.55);
-  // 画面下沿：贴地的暖尘，压住前景让它退到“空气后面”
-  float botDust = smoothstep(0.70, 1.0, uv.y);
-  col = mix(col, uHaze1, botDust * 0.10);
+  vec3 wp = wp4.xyz / wp4.w;
+  // 世界坐标投到相机的横轴 / 纵轴，镜头平移和缩放时风场仍然连续。
+  vec2 windPos = (mat3(uView) * wp).xy;
+  float sunSide = smoothstep(0.28, 1.05, dot(vec2(1.0 - uv.x, uv.y), vec2(0.82, 0.58)));
+  vec3 haze = mix(uHaze1, uHaze2, 0.32 + 0.48 * sunSide);
+
+  // 谷口整片沙墙从岩壁前经过，远处岩体仍保留空气透视。
+  float farDepth = z0 + 0.5 * max(wp.y, 0.0);
+  float far = smoothstep(uFog.x, uFog.y, farDepth);
+  float skyDust = vnoise((windPos - vec2(uWindTime * 3.0, 0.0)) / vec2(150.0, 54.0));
+  col = mix(col, haze, far * (0.19 + 0.28 * skyDust));
+  col = canyonDustWall(col, wp);
+
+  // 中景：贴地的尘带较厚，高处的薄流略快，叠出疏密和剪切。
+  float low = driftLayer(windPos, wp.y, z0, 8.0, 24.0);
+  float high = driftLayer(windPos, wp.y, z0, 21.0, 33.0);
+  col = mix(col, haze, 0.39 * low);
+  col = mix(col, uHaze2, 0.23 * high);
+
   if (uDebug > 0.5) {
-    vec3 wp = wp4.xyz / wp4.w;
     vec3 sz = (uShadowMat * vec4(wp, 1.0)).xyz * 0.5 + 0.5;
     float stored = texture2D(tShadow, sz.xy).r;
     vec3 dbg = vec3(0.0);
@@ -276,7 +310,8 @@ void main() {
     else dbg = vec3(stored - sz.z + 0.5, clamp((sz.z - stored) * 20.0 + 0.5, 0.0, 1.0), 0.0);
     gl_FragColor = vec4(dbg, 1.0); return;
   }
-  gl_FragColor = vec4(col, 1.0);
+  // 雾和浮尘合成后，统一压低场景亮度
+  gl_FragColor = vec4(col * 0.88, 1.0);
 }`;
 
 export function makePostMat() {
@@ -288,11 +323,10 @@ export function makePostMat() {
       uInvViewProj: { value: new THREE.Matrix4() },
       uView: { value: new THREE.Matrix4() },
       uDepthRange: { value: 1 },
-      uFog: { value: new THREE.Vector2(930, 1290) },
-      // 风沙条纹只落在沙地类材质上（索引取自 palette.js 的 M）
+      uFog: { value: new THREE.Vector2(1020, 1190) },
       uHaze1: { value: new THREE.Color(HAZE1) },
       uHaze2: { value: new THREE.Color(HAZE2) },
-      uWind: { value: 0 },
+      uWindTime: { value: 0 },
       uDebug: { value: 0 },
     },
     vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,

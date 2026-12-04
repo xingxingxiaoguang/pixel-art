@@ -1,6 +1,6 @@
 // 入口：渲染管线（阴影 → 颜色 → 法线 → ID → 后期）、相机与交互
 import * as THREE from 'three';
-import { G, VIEW_W, VIEW_H, CAM_TARGET, CAM_DIST, SUN, SCREEN_R, SCREEN_U } from './config.js';
+import { G, VIEW_W, VIEW_H, PAN_LIMIT, CAM_TARGET, CAM_DIST, SUN, SCREEN_R, SCREEN_U } from './config.js';
 import { shared, sharedId, makeToonMat, makeNormalMat, makeIdMat, makeShadowMat, makePostMat } from './shaders.js';
 import { buildWorld } from './world.js';
 
@@ -30,9 +30,8 @@ function placeCamera() {
   const s = 1 << zoom;
   const hw = viewW / 2, hh = viewH / 2;
   camera.left = -hw; camera.right = hw; camera.top = hh; camera.bottom = -hh;
-  const lim = 150 * G * 0.5;
-  panX = Math.max(-lim, Math.min(lim, panX));
-  panY = Math.max(-lim, Math.min(lim, panY));
+  panX = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panX));
+  panY = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panY));
   const t = baseTarget.clone()
     .addScaledVector(new THREE.Vector3(...SCREEN_R), panX)
     .addScaledVector(new THREE.Vector3(...SCREEN_U), panY);
@@ -206,7 +205,7 @@ function frame(now) {
   last = now;
   const t = Math.floor(now / 125) / 8;   // 步进时间：每秒 8 步，像素动画的节奏
   for (const u of world.updaters) u(t, now / 1000);
-  postMat.uniforms.uWind.value = t * 9;
+  postMat.uniforms.uWindTime.value = now / 1000;
   render();
   frames++;
   window.__frames = frames;

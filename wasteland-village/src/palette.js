@@ -6,11 +6,11 @@ const LINE_DEFAULT = '#2c1c24';
 
 const defs = {
   // ── 地面 ──
-  sand:       ['#e9bc78', '#d79f5e', '#b27450'],
-  sandLight:  ['#f3cc8c', '#e3b06c', '#bd8356'],
-  sandDark:   ['#dbae6c', '#c78f54', '#a06848'],
-  dirt:       ['#cf9c66', '#b68152', '#8e5c44'],
-  dirtDark:   ['#b98456', '#9c6a48', '#784a3c'],
+  sand:       ['#d7bb8c', '#c49f75', '#a37860'],
+  sandLight:  ['#e4cca2', '#cfae80', '#ab8669'],
+  sandDark:   ['#c9ad81', '#b49069', '#926d57'],
+  dirt:       ['#bf9d78', '#a68463', '#835f50'],
+  dirtDark:   ['#aa8768', '#906e59', '#704e45'],
   cracked:    ['#cfa278', '#b38560', '#8a5e4e'],
   crackLine:  ['#a8795a', '#8c5f4c', '#6c4640'],
   concrete:   ['#d6c8ae', '#b7a892', '#8c7c72'],
@@ -18,20 +18,20 @@ const defs = {
   joint:      ['#a89480', '#8e7a6a', '#6c5a54'],
   soil:       ['#a8704a', '#8c583c', '#663e34'],
   soilDark:   ['#8e5c40', '#744634', '#54322e'],
-  yard:       ['#dcab70', '#c89258', '#a06a4a'],
-  road:       ['#f3d6a2', '#e2bc86', '#b88a64'],
+  yard:       ['#caac84', '#b6936b', '#936e58'],
+  road:       ['#e7d4b2', '#d1bb98', '#aa8c75'],
   glowGround: ['#ffcf7a', '#f0a858', '#c87a4c'],
   glowDim:    ['#f2c684', '#dcae6c', '#b8845c'],
 
   // ── 岩石 ──
-  rock:       ['#cf8a60', '#ad6648', '#7f483e'],
-  rockB:      ['#b97050', '#96523f', '#6c3a38'],
-  rockPale:   ['#e0a878', '#c08860', '#92604c'],
+  rock:       ['#bd8d70', '#9e6c55', '#754d45'],
+  rockB:      ['#a87460', '#885a4b', '#633f3e'],
+  rockPale:   ['#ceaa8a', '#b18c71', '#866554'],
   stone:      ['#b8a898', '#98887c', '#6e6060'],
 
   // ── 金属 ──
-  rust:       ['#cf6e40', '#a8502f', '#783830'],
-  rustDark:   ['#a85438', '#843c2e', '#5c2a2c'],
+  rust:       ['#b77959', '#955d44', '#6c4039'],
+  rustDark:   ['#965f4b', '#764636', '#543333'],
   sheet:      ['#e0d0b4', '#bcab94', '#8a7a70'],
   sheetDark:  ['#c0ae98', '#9e8c7a', '#70605c'],
   teal:       ['#74b4a2', '#4c8c86', '#346272'],
@@ -46,17 +46,17 @@ const defs = {
   // ── 布 ──
   canvas:     ['#f2e0b8', '#d8bc90', '#a8886a'],
   canvasDark: ['#d8c49c', '#b89c78', '#8c7258'],
-  red:        ['#dc6248', '#b6463e', '#80303a'],
-  yellow:     ['#f2bc4c', '#d6923a', '#a2643a'],
-  tealCloth:  ['#7cc0b0', '#529890', '#386c78'],
+  red:        ['#bd7864', '#9e5a51', '#73424a'],
+  yellow:     ['#d4b569', '#b69853', '#8e704c'],
+  tealCloth:  ['#8ab2a3', '#688f87', '#4c6970'],
 
   // ── 杂物 ──
   sandbag:    ['#d8bc8c', '#b6986a', '#887250'],
   rubber:     ['#5e4e50', '#44383e', '#2e222a'],
   bone:       ['#f6ecd4', '#dacaae', '#a89686'],
-  cactus:     ['#94b464', '#628c52', '#3e604a'],
-  cactusDark: ['#78a058', '#527a4a', '#365444'],
-  bush:       ['#cda654', '#a47e42', '#78583a'],
+  cactus:     ['#98a977', '#718662', '#495c50'],
+  cactusDark: ['#819569', '#607457', '#405146'],
+  bush:       ['#bfa368', '#967f52', '#705b45'],
   water:      ['#80ccc4', '#50a0a2', '#3a7282'],
   glass:      ['#64727e', '#46525e', '#303444'],
   dark:       ['#4a3a40', '#382c34', '#2a2028'],
@@ -161,5 +161,5 @@ export function rampHex(name, row) {
   return '#' + [data[o], data[o + 1], data[o + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-export const HAZE1 = '#e6b87c';   // 近处浮尘（比画面主色略灰，压对比）
-export const HAZE2 = '#f4d6a8';   // 逆光方向 / 高空：更亮更浅
+export const HAZE1 = '#cfb892';   // 近处浮尘（比画面主色略灰，压对比）
+export const HAZE2 = '#e6d4b6';   // 逆光方向 / 高空：更亮更浅

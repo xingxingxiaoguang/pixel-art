@@ -11,6 +11,7 @@ export const V = 2 / Math.sqrt(3);
 
 export const VIEW_W = 480;
 export const VIEW_H = 270;
+export const PAN_LIMIT = 150 * G * 0.5;
 
 // 地面贴图范围（地面像素）。1 贴图像素 = 1 地面像素 = 屏幕上 2×1 的菱形
 export const GROUND = { x0: -168, z0: -168, size: 576 };
@@ -31,3 +32,6 @@ export const SCREEN_U = [-0.35355339, 0.8660254, -0.35355339];
 
 // 风的地面方向：屏幕正右方
 export const WIND = [1, -1];
+
+// 谷口靠近风车的一列阵风：地面纵深、每秒横移的原生像素、两阵尘头的间距。
+export const CANYON_GUST = { lane: 60, speed: 12, spacing: 205, phase: 0.02 };

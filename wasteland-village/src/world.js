@@ -1,6 +1,6 @@
 // 场景编排：地面 + 地形 + 建筑 + 摆件 + 动态元素 → 网格与逐帧更新器
 import * as THREE from 'three';
-import { G, V } from './config.js';
+import { G, V, VIEW_W, PAN_LIMIT, CANYON_GUST } from './config.js';
 import { M } from './palette.js';
 import { Kit, SCREEN_R, SCREEN_U } from './kit.js';
 import { GroundPainter } from './ground.js';
@@ -8,7 +8,7 @@ import { shared, makeToonMat, makeNormalMat, makeIdMat } from './shaders.js';
 import { paintGround, buildTerrain } from './terrain.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
-import { fireFrames, smokeFrames, flagFrames, glowFrames, buildWheel, buildTumbleweed, dustPuffs, dustClouds, nearSand, dustDevils } from './fx.js';
+import { fireFrames, smokeFrames, flagFrames, glowFrames, buildWheel, buildTumbleweed, buildDryLeaf, buildPlasticBag, nearSand } from './fx.js';
 
 const VIEW = [0.61237244, 0.5, 0.61237244];
 
@@ -78,78 +78,86 @@ export function buildWorld() {
   anim(flagFrames(215.5, 62, 29.5, 9, 4, M.tealCloth, M.canvas), 8);      // 瞭望塔旗
   anim(glowFrames(60, 120, 9, 11, M.glowTealIn, M.glowTealDim), 2);            // 水晶脉动
 
-  // 风车叶轮：每 0.25s 转 22.5°（8 片叶 → 视觉上每 4 步重复一次）
+  // 谷口的局部阵风带动叶轮，转速带一点惯性。
   const wheel = addMesh(buildWheel(), true);
   wheel.matrixAutoUpdate = false;
   const B = new THREE.Matrix4().makeBasis(new THREE.Vector3(...SCREEN_R), new THREE.Vector3(...SCREEN_U), new THREE.Vector3(...VIEW));
   const hub = new THREE.Vector3(22 * G, 34 * V, 92 * G);
   const Rz = new THREE.Matrix4();
-  updaters.push(t => {
-    const a = Math.floor(t * 4 + 1e-4) * (Math.PI / 8);
-    const c = Math.cos(a), s = Math.sin(a);
+  const hubAlongWind = (hub.x - hub.z) / G;
+  let wheelAngle = 0, wheelSpeed = 0.55, lastWheelTime = 0;
+  updaters.push((_, seconds) => {
+    const dt = Math.min(0.25, seconds - lastWheelTime);
+    lastWheelTime = seconds;
+    const travel = (hubAlongWind - seconds * CANYON_GUST.speed) / CANYON_GUST.spacing + CANYON_GUST.phase;
+    const phase = travel - Math.round(travel);
+    const gust = THREE.MathUtils.smoothstep(phase, -0.48, -0.06) * (1 - THREE.MathUtils.smoothstep(phase, 0.04, 0.31));
+    wheelSpeed = THREE.MathUtils.damp(wheelSpeed, 0.55 + 1.15 * gust, 1.3, dt);
+    wheelAngle = (wheelAngle + wheelSpeed * dt) % (2 * Math.PI);
+    const c = Math.cos(wheelAngle), s = Math.sin(wheelAngle);
     Rz.set(c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
     wheel.matrix.copy(B).multiply(Rz).setPosition(hub);
     wheel.matrixWorldNeedsUpdate = true;
   });
 
-  // 浮尘：几团顺风漂移的沙尘，绕过画面后从左侧重来
-  const dust = dustPuffs(31, 9);
-  for (const p of dust) p.mesh = addMesh(p.kit, false);
+  const { flecks, grains, span } = nearSand();
+  const sandMesh = addMesh(flecks, false);
+  // 沙粒在整个风场移动，初始几何包围球只覆盖中线。
+  sandMesh.frustumCulled = false;
+  const positions = sandMesh.geometry.getAttribute('position').setUsage(THREE.DynamicDrawUsage);
+  const rest = positions.array.slice();
   updaters.push(t => {
-    for (const p of dust) {
-      const kk = Math.round((p.phase + t * p.speed) % p.span);
-      const bob = Math.round(Math.sin(t * 1.6 + p.bob));
-      p.mesh.position.set((p.x0 + kk) * G, (p.y + bob) * V, (p.z0 - kk) * G);
-    }
-  });
-
-  // 空中的浮尘团：被风卷起的尘雾，从画面左侧漂进来再绕回去
-  const banks = dustClouds(91, 5);
-  for (const p of banks) p.mesh = addMesh(p.kit, false);
-  updaters.push(t => {
-    for (const p of banks) {
-      const kk = Math.round((p.phase + t * p.speed) % p.span);
-      p.mesh.position.set((p.x0 + kk) * G, p.y * V, (p.z0 - kk) * G);
-    }
-  });
-
-  // 近景风沙：贴地掠过的半透沙幕 + 被风抽着跑的沙粒
-  const devils = dustDevils(57);
-  for (const d of devils) d.mesh = addMesh(d.kit, false);
-  updaters.push(t => {
-    for (const d of devils) {
-      const kk = Math.round((d.phase + t * d.speed) % d.span);
-      d.mesh.position.set((d.x0 + kk) * G, d.y * V, (d.z0 - kk) * G);
-    }
-  });
-  const ns = nearSand(31);
-  const fleckMesh = addMesh(ns.flecks, false);
-  const fpos = fleckMesh.geometry.getAttribute('position');
-  const fbase = fpos.array.slice();
-  updaters.push(t => {
-    const a = fpos.array;
-    for (const it of ns.items) {
-      const kk = (it.phase + t * it.speed) % it.span;
-      const sx = -160 + kk;
-      const sy = it.sy + Math.round(Math.sin(t * 2.4 + it.phase) * 2);
-      const C = 2 * (sy + it.y);
-      const px = (sx + C) / 2, pz = (C - sx) / 2;
-      const b = it.tri;
-      for (let v = b; v < b + 6; v++) {
-        const ox = fbase[v * 3] / G, oz = fbase[v * 3 + 2] / G;
-        a[v * 3] = (px + ox) * G;
-        a[v * 3 + 2] = (pz + oz) * G;
+    for (const { firstVertex, phase, speed } of grains) {
+      const across = (phase + t * speed) % span - span / 2;
+      const bob = Math.round(Math.sin(t * 2.4 + phase) * 2);
+      const dx = (bob + across / 2) * G, dz = (bob - across / 2) * G;
+      for (let v = firstVertex; v < firstVertex + 6; v++) {
+        positions.array[3 * v] = rest[3 * v] + dx;
+        positions.array[3 * v + 2] = rest[3 * v + 2] + dz;
       }
     }
-    fpos.needsUpdate = true;
+    positions.needsUpdate = true;
   });
 
-  // 滚草：沿屏幕水平线（x + z = 480）自右向左滚过营地
+  // 风滚草顺风穿过帐篷前方。折返点留在最大平移范围外，连投影也完全离开后才回绕。
   const tw = addMesh(buildTumbleweed(), true);
-  updaters.push(t => {
-    const u = Math.floor(t * 12 + 1e-4) % 104;
-    const hop = Math.abs(Math.round(Math.sin(t * 4.5) * 2));
-    tw.position.set((292 + u) * G, hop * V, (188 - u) * G);
+  tw.geometry.translate(0, -2 * V, 0);
+  const rollAxis = new THREE.Vector3(0, 1, 0).cross(new THREE.Vector3(...SCREEN_R)).normalize();
+  const pathHalfWidth = Math.ceil(VIEW_W / 2 + PAN_LIMIT + 16);
+  updaters.push((_, seconds) => {
+    const distance = (seconds * 24) % (2 * pathHalfWidth);
+    const across = distance - pathHalfWidth;
+    const hop = 1.6 * Math.abs(Math.sin(distance / 6));
+    tw.position.set((245 + across / 2) * G, 3.2 + hop * V, (245 - across / 2) * G);
+    tw.quaternion.setFromAxisAngle(rollAxis, distance / 3.2);
+  });
+
+  const leaf = addMesh(buildDryLeaf(), true);
+  const bag = addMesh(buildPlasticBag(), true);
+  const facing = new THREE.Quaternion().setFromRotationMatrix(B);
+  updaters.push((_, seconds) => {
+    const pass = Math.floor(seconds / 23);
+    const phase = pass * 2.4;
+    const age = seconds % 23 - 1.7 * (1 - Math.cos(phase));
+    const isLeaf = pass % 2 === 0;
+    const across = -360 + age * (isLeaf ? 65 : 57) + 6 * Math.sin(1.8 * age);
+    const active = age >= 0 && across <= 360;
+    leaf.visible = active && isLeaf;
+    bag.visible = active && !isLeaf;
+    if (!active) return;
+
+    const mesh = isLeaf ? leaf : bag;
+    const lane = 233 + 13 * Math.sin(phase) + 2 * Math.sin(age * 1.2);
+    const roll = isLeaf ? -age * 3.9 : 0.45 + 0.8 * Math.sin(age * 1.7 + phase);
+    const height = isLeaf ? 2 + 4 * Math.abs(Math.sin(roll)) : 6 + 13 * (0.5 + 0.5 * Math.sin(age * 1.3 + phase));
+    mesh.position.set((lane + across / 2) * G, height * V, (lane - across / 2) * G);
+    mesh.quaternion.copy(facing);
+    mesh.rotateZ(roll);
+    mesh.rotateY(0.8 * Math.sin(age * 3.1));
+    if (!isLeaf) {
+      const puff = 0.5 + 0.5 * Math.sin(age * 4.2);
+      bag.scale.set(0.58 + 0.42 * puff, 1.08 - 0.2 * puff, 0.5 + 0.5 * puff);
+    }
   });
 
   return {
