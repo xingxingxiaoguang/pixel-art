@@ -20,11 +20,14 @@ export const GROUND = { x0: -168, z0: -168, size: 576 };
 export const CAM_TARGET = [135, 135];
 export const CAM_DIST = 1000;
 
-// 指向太阳的方向：左上前方打光 → 顶面最亮、左墙中调、右墙暗调，影子落向右侧
-const s = [-0.3, 0.75, 0.6];
-const sl = Math.hypot(s[0], s[1], s[2]);
-const _sl = Math.hypot(-0.30, 0.75, 0.60);
-export const SUN = [-0.30 / _sl, 0.75 / _sl, 0.60 / _sl];
+// 月光从画面左侧斜掠过村子，约 32° 的仰角拉长地面投影。
+const moonDirection = [-0.42, 0.56, 0.78];
+const moonLength = Math.hypot(...moonDirection);
+export const MOON = moonDirection.map(component => component / moonLength);
+
+// 篝火的道具、火焰和光源共用同一组地面坐标。
+export const CAMPFIRE = [205, 205];
+export const CRYSTAL = [60, 9.5, 120];
 
 // 屏幕基向量（世界坐标）
 export const SCREEN_R = [0.70710678, 0, -0.70710678];

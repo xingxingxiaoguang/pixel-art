@@ -1,5 +1,6 @@
 // 地形：地面瓦片绘制（沙地 / 裂纹 / 道路 / 广场砖 / 农田）+ 崖壁、岩石、远景台地
 import { M } from './palette.js';
+import { CRYSTAL } from './config.js';
 import { fbm, vnoise } from './ground.js';
 import { mulberry32 } from './kit.js';
 
@@ -132,23 +133,16 @@ export function paintGround(gp) {
   road(gp, 'x', 135, 159, 400, 6, 101);        // 街道 A（右下）
   road(gp, 'z', 135, 159, 400, 6, 102);        // 街道 B（左下）
   gp.rect(114, 108, 12, 4, M.road);             // 主屋门口
-  gp.line(159, 114, 186, 82, M.road, 4);        // 去水塔
-  gp.line(111, 118, 30, 96, M.road, 4);         // 去风车
-  gp.line(129, 204, 108, 232, M.road, 5);       // 去农田
-  gp.line(205, 142, 205, 198, M.road, 4);       // 去营地
-  gp.line(238, 128, 250, 100, M.road, 5);       // 去废料场
-  gp.line(96, 92, 44, 72, M.road, 3);           // 去巴士屋
-  gp.line(178, 112, 176, 128, M.road, 4);       // 集市
-  gp.line(129, 135, 96, 124, M.road, 4);        // 去复活点
 
   // 5) 广场
   plaza(gp, 111, 111, 48, 8, 111);
 
   // 6) 复活点石台
+  const [crystalX, , crystalZ] = CRYSTAL;
   for (let j = -11; j <= 11; j++) for (let i = -11; i <= 11; i++) {
     const r = Math.hypot(i, j);
     if (r > 10.5) continue;
-    const x = 60 + i, z = 120 + j;
+    const x = crystalX + i, z = crystalZ + j;
     let m = (i + j) % 6 === 0 ? M.joint : M.concreteB;
     if (Math.abs(r - 7.5) < 0.6) m = M.joint;
     if (h2(x, z, 131) < 0.05) m = M.concrete;

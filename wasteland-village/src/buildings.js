@@ -3,18 +3,26 @@ import { M } from './palette.js';
 import { F_NOLINE, F_EMIT } from './kit.js';
 
 // 墙面窗：框 + 玻璃（亮窗自发光）+ 十字窗棂
-export function winZ(k, z, x, y, w, h, lit) {
+const GLASS_LIFT = 0.16;
+
+export function winZ(k, z, x, y, w, h, lit, lights) {
   k.wallZ(z, x - 1, x + w + 1, y - 1, y + h + 1, M.woodDark, 1, 0.1);
-  if (lit) k.f(F_EMIT);
-  k.wallZ(z, x, x + w, y, y + h, lit ? M.windowLit : M.glass, 1, 0.16);
+  if (lit) {
+    k.f(F_EMIT);
+    lights?.push([x + w / 2, y + h / 2, z + GLASS_LIFT, 'z']);
+  }
+  k.wallZ(z, x, x + w, y, y + h, lit ? M.windowLit : M.glass, 1, GLASS_LIFT);
   k.f(0);
   k.wallZ(z, x + (w >> 1), x + (w >> 1) + 1, y, y + h, M.woodDark, 1, 0.22);
   k.wallZ(z, x, x + w, y + (h >> 1), y + (h >> 1) + 1, M.woodDark, 1, 0.22);
 }
-export function winX(k, x, z, y, w, h, lit) {
+export function winX(k, x, z, y, w, h, lit, lights) {
   k.wallX(x, z - 1, z + w + 1, y - 1, y + h + 1, M.woodDark, 1, 0.1);
-  if (lit) k.f(F_EMIT);
-  k.wallX(x, z, z + w, y, y + h, lit ? M.windowLit : M.glass, 1, 0.16);
+  if (lit) {
+    k.f(F_EMIT);
+    lights?.push([x + GLASS_LIFT, y + h / 2, z + w / 2, 'x']);
+  }
+  k.wallX(x, z, z + w, y, y + h, lit ? M.windowLit : M.glass, 1, GLASS_LIFT);
   k.f(0);
   k.wallX(x, z + (w >> 1), z + (w >> 1) + 1, y, y + h, M.woodDark, 1, 0.22);
   k.wallX(x, z, z + w, y + (h >> 1), y + (h >> 1) + 1, M.woodDark, 1, 0.22);
@@ -56,7 +64,7 @@ export function ladder(k, x, z, y0, y1, w = 4, m = M.iron) {
 }
 
 // ── 主屋 ──
-function mainHall(k) {
+function mainHall(k, windowLights) {
   k.group(kk => {
     kk.box(95, 65, 50, 44, 0, 1, M.concreteB);
     kk.box(96, 66, 48, 42, 1, 17, M.sheet);
@@ -70,9 +78,9 @@ function mainHall(k) {
     kk.wallZ(108, 117, 123, 1, 13, M.dark, 1, 0.16);
     kk.wallZ(108, 117, 120, 1, 13, M.wood, 1, 0.22);
     kk.wallZ(108, 120, 121, 6, 7, M.yellow, 1, 0.28);
-    winZ(kk, 108, 102, 8, 7, 6, true);
-    winZ(kk, 108, 130, 8, 7, 6, true);
-    winX(kk, 144, 82, 8, 6, 6, true);
+    winZ(kk, 108, 102, 8, 7, 6, true, windowLights);
+    winZ(kk, 108, 130, 8, 7, 6, true, windowLights);
+    winX(kk, 144, 82, 8, 6, 6, true, windowLights);
     // 墙面招牌
     kk.wallZ(108, 125, 129, 5, 13, M.red, 1, 0.1);
     kk.wallZ(108, 126, 128, 8, 10, M.yellow, 1, 0.16);
@@ -354,7 +362,8 @@ function gate(k, x) {
 }
 
 export function buildBuildings(k) {
-  mainHall(k);
+  const windowLights = [];
+  mainHall(k, windowLights);
   workshop(k);
   waterTower(k, 190, 70);
   watchtower(k, 215, 30, 17);
@@ -367,4 +376,5 @@ export function buildBuildings(k) {
   stall(k, 168, 112, M.red, M.canvas, [[1, 1, 3, 3, 2, M.yellow], [1, 5, 3, 2, 1.5, M.red], [1, 9, 3, 3, 2.5, M.cactus], [4, 12, 2, 2, 1, M.bone]]);
   stall(k, 168, 92, M.yellow, M.tealCloth, [[1, 1, 2, 2, 3, M.teal], [1, 4, 2, 2, 3, M.glass], [1, 8, 3, 3, 2, M.wood], [4, 11, 2, 2, 2, M.rust]]);
   gate(k, 260);
+  return windowLights;
 }

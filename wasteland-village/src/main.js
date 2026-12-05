@@ -1,6 +1,6 @@
 // 入口：渲染管线（阴影 → 颜色 → 法线 → ID → 后期）、相机与交互
 import * as THREE from 'three';
-import { G, VIEW_W, VIEW_H, PAN_LIMIT, CAM_TARGET, CAM_DIST, SUN, SCREEN_R, SCREEN_U } from './config.js';
+import { G, VIEW_W, VIEW_H, PAN_LIMIT, CAM_TARGET, CAM_DIST, MOON, SCREEN_R, SCREEN_U } from './config.js';
 import { shared, sharedId, makeToonMat, makeNormalMat, makeIdMat, makeShadowMat, makePostMat } from './shaders.js';
 import { buildWorld } from './world.js';
 
@@ -63,9 +63,9 @@ const shadowMat = makeShadowMat();
 
 function fitShadow() {
   const b = world.bounds; // 像素单位 [x0,y0,z0,x1,y1,z1]
-  const sun = new THREE.Vector3(...SUN);
+  const moon = new THREE.Vector3(...MOON);
   const c = new THREE.Vector3((b[0] + b[3]) / 2 * G, (b[1] + b[4]) / 2 * (2 / Math.sqrt(3)), (b[2] + b[5]) / 2 * G);
-  shadowCam.position.copy(c).addScaledVector(sun, 1500);
+  shadowCam.position.copy(c).addScaledVector(moon, 1500);
   shadowCam.lookAt(c);
   shadowCam.updateMatrixWorld(true);
   const inv = shadowCam.matrixWorldInverse;
@@ -79,12 +79,12 @@ function fitShadow() {
   shadowCam.near = -mx.z - 10; shadowCam.far = -mn.z + 10;
   shadowCam.updateProjectionMatrix();
   shared.uShadowMat.value.multiplyMatrices(shadowCam.projectionMatrix, shadowCam.matrixWorldInverse);
-  shared.uShadowPx.value.set(0.25 / (mx.x - mn.x), 0.25 / (mx.y - mn.y));
+  shared.uShadowPx.value.set(0.9 / (mx.x - mn.x), 0.9 / (mx.y - mn.y));
   shared.tShadow.value = shadowRT.depthTexture;
 }
 
 // ── 后期 ──
-const postMat = makePostMat();
+const postMat = makePostMat(world.streetLamps, world.windowLights, world.campfireLight);
 const postScene = new THREE.Scene();
 const postCam = new THREE.Camera();
 {
@@ -101,7 +101,7 @@ scene.traverse(o => { if (o.isMesh && o.userData.mats) meshes.push(o); });
 
 const clearColor = new THREE.Color();
 const clearNormal = new THREE.Color(0.5, 0.5, 1.0);
-const clearHaze = new THREE.Color(world.skyColor || '#f8e2b8');
+const clearHaze = new THREE.Color(world.skyColor || '#485669');
 
 function pass(key, rt, clear) {
   for (const m of meshes) m.material = m.userData.mats[key];

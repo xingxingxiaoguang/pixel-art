@@ -20,8 +20,6 @@ const defs = {
   soilDark:   ['#8e5c40', '#744634', '#54322e'],
   yard:       ['#caac84', '#b6936b', '#936e58'],
   road:       ['#e7d4b2', '#d1bb98', '#aa8c75'],
-  glowGround: ['#ffcf7a', '#f0a858', '#c87a4c'],
-  glowDim:    ['#f2c684', '#dcae6c', '#b8845c'],
 
   // ── 岩石 ──
   rock:       ['#bd8d70', '#9e6c55', '#754d45'],
@@ -70,15 +68,13 @@ const defs = {
   fire:       ['#ffe07c', '#ffa040', '#e45c2c'],
   fireCore:   ['#fff4c0', '#ffe07c', '#ffc050'],
   lamp:       ['#fff0a8', '#ffe07c', '#f0b050'],
+  streetLamp: ['#eddfb8', '#b9a876', '#82754a'],
   crystal:    ['#b4f8e8', '#74dccc', '#48b0b4'],
   windowLit:  ['#ffd98a', '#f0b060', '#c88048'],
-  glowTeal:   ['#b8f8e8', '#8ce8d8', '#5cc8c4'],
   // ── 空中的浮尘（尘带 / 尘团用）──
   dust:       ['#f6d9ac', '#e8c193', '#cfa98a'],
   dustLight:  ['#fceac6', '#f2d3a4', '#dcb894'],
   sandWisp:   ['#f7ddaa', '#e9c08c', '#c9996d'],
-  glowTealDim:['#dcd29c', '#bcb086', '#94886a'],   // 沙地被青色光映亮的外圈
-  glowTealIn: ['#a8e0c8', '#84c0ac', '#5c9488'],   // 内圈
   dustDark:   ['#e8c69c', '#d6ad80', '#b8936c'],   // 尘团底部
 };
 
@@ -89,7 +85,7 @@ const lines = {
   bone: '#80706a', rock: '#54302e', rockB: '#44282c', rockPale: '#6c4034', stone: '#4c4044',
   sheet: '#5c4c4c', sheetDark: '#4c3c40', teal: '#1e3c48', tealDark: '#1c3440',
   water: '#28505c', rubber: '#1c141c', crystal: '#2c8c94', fire: '#a83c1c', fireCore: '#e08030',
-  lamp: '#c88030', windowLit: '#a86028', glowGround: '#c87a4c', red: '#4c1c28', yellow: '#6c3c20',
+  lamp: '#c88030', windowLit: '#a86028', red: '#4c1c28', yellow: '#6c3c20',
   tealCloth: '#24484c', iron: '#2a2028',
 };
 
@@ -103,7 +99,7 @@ function hex(h) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-// ── HSL 小工具：用来生成“冷调投射阴影”色（暗部偏蓝紫，亮部偏暖）──
+// ── HSL 小工具：用来生成月光下偏蓝灰的投射阴影色 ──
 function rgb2hsl([r, g, b]) {
   r /= 255; g /= 255; b /= 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
@@ -128,11 +124,10 @@ function hsl2rgb([h, s, l]) {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
   return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(v => Math.round(v * 255));
 }
-// 冷调阴影：色相朝蓝紫（约 250°）靠、略加饱和、压暗
+// 冷调阴影：沿色环短边朝蓝灰（约 223°）靠。
 function coolTone(c) {
   const [h, s, l] = rgb2hsl(c);
-  // 沿色环“短边”朝蓝紫（250° ≈ 0.694）靠，避免绕经绿色
-  let d = 0.80 - h;
+  let d = 0.62 - h;
   if (d > 0.5) d -= 1; else if (d < -0.5) d += 1;
   const nh = ((h + d * 0.9) + 1) % 1;
   return hsl2rgb([nh, Math.min(1, s * 0.50 + 0.03), Math.max(0.05, l * 0.70 + 0.01)]);
@@ -161,5 +156,5 @@ export function rampHex(name, row) {
   return '#' + [data[o], data[o + 1], data[o + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-export const HAZE1 = '#cfb892';   // 近处浮尘（比画面主色略灰，压对比）
-export const HAZE2 = '#e6d4b6';   // 逆光方向 / 高空：更亮更浅
+export const HAZE1 = '#8d99af';   // 背光处的蓝灰薄尘
+export const HAZE2 = '#b8c5d2';   // 迎着月光的较亮薄尘

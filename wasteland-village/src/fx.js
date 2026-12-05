@@ -1,4 +1,4 @@
-// 动态元素：篝火、炊烟、旗帜、水晶脉动光晕、风车叶轮、滚草
+// 动态元素：篝火、炊烟、旗帜、风车叶轮、滚草
 // 全部用「多帧网格 + 步进切换」实现；一律用实色块，不做抖动，画面上不会出现点阵。
 import { MathUtils } from 'three';
 import { M } from './palette.js';
@@ -7,10 +7,10 @@ import { Kit, F_NOLINE, F_EMIT, mulberry32 } from './kit.js';
 // 篝火：4 帧火舌，每帧三层实色（外焰 / 内焰 / 焰心）+ 一粒火星
 export function fireFrames(x, z) {
   const specs = [
-    { dx: 0, a: [6, 9], b: [4, 11], c: [2, 6], spark: [-4, 12] },
-    { dx: 1, a: [6, 8], b: [4, 12], c: [2, 5], spark: [3, 13] },
-    { dx: 0, a: [6, 10], b: [4, 10], c: [2, 7], spark: [-2, 14] },
-    { dx: -1, a: [6, 8], b: [4, 11], c: [2, 5], spark: [4, 12] },
+    { dx: 0, a: [6, 9], b: [4, 11], c: [2, 6], spark: [-4, 12], intensity: 0.95 },
+    { dx: 1, a: [6, 8], b: [4, 12], c: [2, 5], spark: [3, 13], intensity: 0.88 },
+    { dx: 0, a: [6, 10], b: [4, 10], c: [2, 7], spark: [-2, 14], intensity: 1.04 },
+    { dx: -1, a: [6, 8], b: [4, 11], c: [2, 5], spark: [4, 12], intensity: 0.89 },
   ];
   return specs.map(sp => {
     const k = new Kit();
@@ -19,7 +19,7 @@ export function fireFrames(x, z) {
     k.vq(x - 2 + sp.dx, z, sp.b[0], 0, sp.b[1], M.fire, 1, 1, 0.35);
     k.vq(x - 1 + sp.dx, z, sp.c[0], 0, sp.c[1], M.fireCore, 1, 1, 0.5);
     k.vq(x + sp.spark[0], z, 1, sp.spark[1], 1, M.fire, 1, 1, 0.5);
-    return k;
+    return { kit: k, light: [x + 1.5 * sp.dx, sp.c[1] + 1, z - 0.65 * sp.dx, sp.intensity] };
   });
 }
 
@@ -52,15 +52,6 @@ export function flagFrames(x, y, z, len, h, m, m2) {
     const pts = [];
     for (let i = 0; i <= n; i++) pts.push([x + i * d, y + w[i] * 0.8, z - i * d]);
     for (let i = 0; i < n; i++) k.ribbon(pts[i], pts[i + 1], h, i === n - 1 && m2 ? m2 : m);
-    return k;
-  });
-}
-
-// 水晶脉动光晕：2 帧（半径不同，内外两圈实色）
-export function glowFrames(x, z, r0, r1, m, m2) {
-  return [0, 1].map(i => {
-    const k = new Kit();
-    k.f(F_EMIT | F_NOLINE).glow(x, z, i ? r1 : r0, 0, m, m2);
     return k;
   });
 }

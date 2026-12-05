@@ -1,24 +1,28 @@
 // 摆件：灯、电线杆、围栏、作物、水井、篝火、复活水晶、废旧车、废料堆、路牌、公告板、枯树、仙人掌、骨头、灌木等
 import { M } from './palette.js';
+import { CAMPFIRE, CRYSTAL } from './config.js';
 import { F_NOLINE, F_EMIT, mulberry32 } from './kit.js';
 import { h2 } from './terrain.js';
 import { crate, barrel, tires } from './buildings.js';
 
-function lamp(k, deco, x, z) {
-  k.group(kk => {
-    kk.box(x, z, 1, 1, 0, 13, M.iron);
-    kk.box(x, z, 4, 1, 12, 1, M.iron);
-    kk.box(x + 3, z - 0.5, 2, 2, 9.5, 2.5, M.iron);
-    kk.f(F_EMIT).box(x + 3.3, z - 0.2, 1.4, 1.4, 8.8, 1, M.lamp).f(0);
-  });
+function hangStreetLamp(k, lights, x, z, dx, dz, y, arm) {
+  const cx = x + 0.5, cz = z + 0.5;
+  const lx = cx + dx * arm, lz = cz + dz * arm;
+  k.box(Math.min(cx, lx) - 0.5, Math.min(cz, lz) - 0.5,
+    Math.abs(lx - cx) + 1, Math.abs(lz - cz) + 1, y + 2.5, 1, M.iron);
+  k.tbox(lx - 1.5, lz - 1.5, 3, 3, y + 1.5, 1.5, 0.5, 0.5, M.iron);
+  k.f(F_EMIT | F_NOLINE).box(lx - 1, lz - 1, 2, 2, y, 1.5, M.streetLamp).f(0);
+  lights.push([lx, y + 0.75, lz]);
 }
 
-function pole(k, x, z, h = 22) {
+function pole(k, lights, x, z, dx, dz) {
+  const h = 22;
   k.group(kk => {
     kk.box(x, z, 1, 1, 0, h, M.woodDark);
     kk.box(x - 3, z, 7, 1, h - 4, 1, M.woodDark);
     kk.box(x - 3, z, 1, 1, h - 3, 2, M.sheet);
     kk.box(x + 3, z, 1, 1, h - 3, 2, M.sheet);
+    hangStreetLamp(kk, lights, x, z, dx, dz, h - 8, 6);
   });
 }
 export function wire(k, a, b, sag = 3) {
@@ -147,7 +151,7 @@ function well(k, x, z) {
   });
 }
 
-function campfire(k, deco, x, z) {
+function campfire(k, x, z) {
   k.group(kk => {
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * 6.283 + 0.3;
@@ -167,26 +171,24 @@ function campfire(k, deco, x, z) {
     crate(kk, x - 16, z - 4, 4, 4, 3, M.wood);
     barrel(kk, x + 14, z - 12, M.rust);
   });
-  deco.f(F_EMIT | F_NOLINE).glow(x, z, 12, 0, M.glowGround, M.glowDim, 0.55);
 }
 
-function beacon(k, deco, x, z) {
+function beacon(k, x, y, z) {
   k.group(kk => {
     kk.cyl(x, z, 5, 0, 1, 8, M.stone);
     kk.cyl(x, z, 3.6, 1, 1.5, 8, M.stone);
     kk.cyl(x, z, 2.6, 2.5, 1, 8, M.iron);
-    kk.octa(x, 9.5, z, 2.4, 6, 2.4, M.crystal);
-    kk.f(F_EMIT).octa(x - 3.5, 2.5, z + 2.5, 1, 2.5, 1, M.crystal).f(0);
-    kk.f(F_EMIT).octa(x + 3.5, 2, z - 1.5, 0.9, 2, 0.9, M.crystal).f(0);
+    kk.f(F_EMIT).octa(x, y, z, 2.4, 6, 2.4, M.crystal).f(0);
+    kk.octa(x - 3.5, 2.5, z + 2.5, 1, 2.5, 1, M.crystal);
+    kk.octa(x + 3.5, 2, z - 1.5, 0.9, 2, 0.9, M.crystal);
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * 6.283 + 0.5;
       const sx = Math.round(x + Math.cos(a) * 9), sz = Math.round(z + Math.sin(a) * 9);
       const h = 3 + (i % 3);
       kk.box(sx - 1, sz - 1, 2, 2, 0, h, M.stone);
-      kk.f(F_EMIT).wallZ(sz + 1, sx - 0.5, sx + 0.5, 1, h - 1, M.glowTeal, 1, 0.08).f(0);
+      kk.wallZ(sz + 1, sx - 0.5, sx + 0.5, 1, h - 1, M.tealDark, 1, 0.08);
     }
   });
-  deco.f(F_EMIT | F_NOLINE).glow(x, z, 9, 0, M.glowTealIn, M.glowTealDim, 0.5);
 }
 
 function carWreck(k, x, z, m = M.rust) {
@@ -375,22 +377,32 @@ function fallenSign(k, x, z) {
   });
 }
 
-export function buildProps(k, deco, gp) {
+export function buildProps(k, gp) {
+  const streetLamps = [];
   well(k, 135, 135);
-  campfire(k, deco, 205, 205);
-  beacon(k, deco, 60, 120);
+  campfire(k, ...CAMPFIRE);
+  beacon(k, ...CRYSTAL);
 
-  // 路灯
-  for (const [x, z] of [[184, 127], [204, 143], [236, 127], [292, 143], [127, 172], [143, 204], [127, 240], [143, 296]]) lamp(k, deco, x, z);
+  // 路灯的挑臂朝向各自的路面。
+  for (const [x, z, dx, dz] of [
+    [184, 127, 0, 1], [204, 143, 0, -1], [236, 127, 0, 1], [292, 143, 0, -1],
+    [127, 172, 1, 0], [143, 204, -1, 0], [127, 240, 1, 0], [143, 296, -1, 0],
+  ]) {
+    k.group(kk => {
+      kk.box(x, z, 1, 1, 0, 13, M.iron);
+      hangStreetLamp(kk, streetLamps, x, z, dx, dz, 9, 4);
+    });
+  }
 
   // 电线杆与电线
-  pole(k, 176, 146); pole(k, 232, 146); pole(k, 288, 146);
+  const farmJunction = [146.5, 19, 190];
+  for (const x of [176, 232, 288]) pole(k, streetLamps, x, 146, 0, -1);
   wire(k, [176, 19, 146.5], [232, 19, 146.5], 3);
   wire(k, [232, 19, 146.5], [288, 19, 146.5], 3);
-  wire(k, [176, 19, 146.5], [146, 21, 178], 2);
-  pole(k, 146, 190); pole(k, 146, 246);
-  wire(k, [146.5, 19, 190], [146.5, 19, 246], 3);
-  wire(k, [146.5, 19, 190], [101, 22, 168], 2);
+  wire(k, [176, 19, 146.5], farmJunction, 2);
+  for (const z of [190, 246]) pole(k, streetLamps, 146, z, -1, 0);
+  wire(k, farmJunction, [146.5, 19, 246], 3);
+  wire(k, farmJunction, [101, 22, 168], 2);
 
   // 农田：围栏、作物、稻草人、手推车
   k.group(kk => {
@@ -480,4 +492,5 @@ export function buildProps(k, deco, gp) {
     else k.group(kk => kk.rock(x + 0.5, 1, z + 0.5, 1.5 + rnd() * 2, 1 + rnd() * 1.6, 1.5 + rnd() * 2, rnd() < 0.5 ? M.rock : M.rockPale, n));
     placed++;
   }
+  return streetLamps;
 }

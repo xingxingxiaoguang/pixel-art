@@ -1,6 +1,6 @@
 // 场景编排：地面 + 地形 + 建筑 + 摆件 + 动态元素 → 网格与逐帧更新器
 import * as THREE from 'three';
-import { G, V, VIEW_W, PAN_LIMIT, CANYON_GUST } from './config.js';
+import { G, V, VIEW_W, PAN_LIMIT, CANYON_GUST, CAMPFIRE } from './config.js';
 import { M } from './palette.js';
 import { Kit, SCREEN_R, SCREEN_U } from './kit.js';
 import { GroundPainter } from './ground.js';
@@ -8,7 +8,7 @@ import { shared, makeToonMat, makeNormalMat, makeIdMat } from './shaders.js';
 import { paintGround, buildTerrain } from './terrain.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
-import { fireFrames, smokeFrames, flagFrames, glowFrames, buildWheel, buildTumbleweed, buildDryLeaf, buildPlasticBag, nearSand } from './fx.js';
+import { fireFrames, smokeFrames, flagFrames, buildWheel, buildTumbleweed, buildDryLeaf, buildPlasticBag, nearSand } from './fx.js';
 
 const VIEW = [0.61237244, 0.5, 0.61237244];
 
@@ -47,11 +47,11 @@ export function buildWorld() {
   ground.material = gmats.toon;
   scene.add(ground);
 
-  // ── 实体（投影）与贴花 / 光晕（不投影）──
-  const k = new Kit(), deco = new Kit();
+  // ── 静态实体 ──
+  const k = new Kit();
   buildTerrain(k);
-  buildBuildings(k);
-  buildProps(k, deco, gp);
+  const windowLights = buildBuildings(k);
+  const streetLamps = buildProps(k, gp);
 
   // 空气透视：按「物体平均深度」算一个雾量，把实体拆成若干网格，每个网格整体淡出
   const hazeOf = (x, y, z) => {
@@ -61,22 +61,35 @@ export function buildWorld() {
   };
   const buckets = k.splitByDepth((x, y, z) => Math.round(hazeOf(x, y, z) / 0.08), 12);
   for (const [b, kit] of [...buckets].sort((a, c) => a[0] - c[0])) addMesh(kit, true, mats, b * 0.08);
-  addMesh(deco, false);
 
   // ── 动态元素 ──
   const updaters = [];
-  const anim = (kits, fps, cast = false) => {
-    const ms = kits.map(kk => addMesh(kk, cast));
-    updaters.push(t => { const i = Math.floor(t * fps + 1e-4) % ms.length; for (let j = 0; j < ms.length; j++) ms[j].visible = j === i; });
-    return ms;
+  const anim = (kits, fps, onFrame) => {
+    const ms = kits.map(kk => addMesh(kk, false));
+    updaters.push((t, seconds) => {
+      const i = Math.floor(t * fps + 1e-4) % ms.length;
+      for (let j = 0; j < ms.length; j++) ms[j].visible = j === i;
+      onFrame?.(i, seconds);
+    });
   };
 
-  anim(fireFrames(205, 205), 8);                                          // 篝火
+  const flames = fireFrames(...CAMPFIRE);
+  const flameLights = flames.map(({ light: [x, y, z, intensity] }) => new THREE.Vector4(x * G, y * V, z * G, intensity));
+  const campfireLight = flameLights[0].clone();
+  let lastFireTime = 0;
+  anim(flames.map(({ kit }) => kit), 8, (i, seconds) => {
+    // 火光稍慢地跟随火舌，亮度过渡比位置更柔和。
+    const dt = seconds - lastFireTime;
+    const target = flameLights[i];
+    const intensity = THREE.MathUtils.damp(campfireLight.w, target.w, 7, dt);
+    campfireLight.lerp(target, 1 - Math.exp(-11 * dt));
+    campfireLight.w = intensity;
+    lastFireTime = seconds;
+  });
   anim(smokeFrames(132.5, 37, 75.5, 4), 8);                               // 主屋烟囱
   anim(smokeFrames(26.5, 21, 47.5, 4), 8);                                // 巴士屋烟囱
   anim(flagFrames(190.5, 46, 69.5, 9, 4, M.red, M.yellow), 8);            // 水塔旗
   anim(flagFrames(215.5, 62, 29.5, 9, 4, M.tealCloth, M.canvas), 8);      // 瞭望塔旗
-  anim(glowFrames(60, 120, 9, 11, M.glowTealIn, M.glowTealDim), 2);            // 水晶脉动
 
   // 谷口的局部阵风带动叶轮，转速带一点惯性。
   const wheel = addMesh(buildWheel(), true);
@@ -165,5 +178,8 @@ export function buildWorld() {
     updaters,
     bounds: [-125, 0, -125, 412, 70, 412],
     ground,
+    streetLamps,
+    windowLights,
+    campfireLight,
   };
 }

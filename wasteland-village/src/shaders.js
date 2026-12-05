@@ -1,18 +1,18 @@
-// 着色器：Toon（三阶色 + 硬边阴影）、法线、ID、后期（描边 / 棱线高光 / 雾 / 风沙）
+// 着色器：Toon（三阶色 + 像素阴影）、法线、ID、后期（描边 / 棱线高光 / 雾 / 风沙）
 import * as THREE from 'three';
-import { G, V, SUN, VIEW_W, VIEW_H, CANYON_GUST } from './config.js';
-import { lutTexture, LUT_N, HAZE1, HAZE2 } from './palette.js';
+import { G, V, MOON, VIEW_W, VIEW_H, CANYON_GUST, CAMPFIRE, CRYSTAL } from './config.js';
+import { M, lutTexture, LUT_N, HAZE1, HAZE2 } from './palette.js';
 
 // 所有材质共用的 uniform（同一个对象引用，改一处全部生效）
 export const shared = {
   tLut: { value: lutTexture },
   uLutN: { value: LUT_N },
-  uSun: { value: new THREE.Vector3(...SUN) },
+  uMoon: { value: new THREE.Vector3(...MOON) },
   tShadow: { value: null },
   uShadowMat: { value: new THREE.Matrix4() },
-  uHazeCol: { value: new THREE.Color('#e8c08a') },
+  uHazeCol: { value: new THREE.Color(HAZE1) },
   uShadowBias: { value: 0.0006 },
-  uShadowPx: { value: new THREE.Vector2(0.25 / 1024, 0.25 / 1024) },
+  uShadowPx: { value: new THREE.Vector2() },
   tGround: { value: null },
   uGround: { value: new THREE.Vector3() },
 };
@@ -40,7 +40,7 @@ void main() {
 const TOON_FS = /* glsl */`
 uniform sampler2D tLut;
 uniform float uLutN;
-uniform vec3 uSun;
+uniform vec3 uMoon;
 uniform sampler2D tShadow;
 uniform mat4 uShadowMat;
 uniform float uShadowBias;
@@ -65,7 +65,7 @@ float shadowAt(vec3 p) {
     vec2 o = vec2((i == 0 || i == 2) ? -1.0 : 1.0, (i < 2) ? -1.0 : 1.0) * uShadowPx;
     acc += step(texture2D(tShadow, s.xy + o).r, s.z - uShadowBias);
   }
-  return 1.0 - step(1.5, acc);   // acc 统计的是“被遮挡”的采样数：多数被遮挡才算在阴影里
+  return 1.0 - 0.25 * acc;   // 边缘按遮挡比例过渡，保留像素阶梯
 }
 void main() {
   float flags = floor(vInfo.z + 0.5);
@@ -80,15 +80,19 @@ void main() {
     col = ramp(idx, 0.0);
   } else {
     vec3 n = normalize(vN);
-    float ndl = dot(n, uSun);
+    float ndl = dot(n, uMoon);
     // 背光面本身就不受光，不必再查阴影图（否则会在掠射的背光面上产生自阴影）
     float lit = ndl > 0.02 ? shadowAt(vWorld + n * (0.35 * ndl)) : 1.0;
-    // 朝下的面接收地面反弹的暖光，不会直接掉到最暗阶
-    float bounce = clamp(-n.y, 0.0, 1.0) * 0.30;
-    if (lit < 0.5) { col = mix(ramp(idx, 4.0), ramp(idx, 2.0), 0.42); tone = 1.0; }  // 投射阴影：冷调 + 本物体暗阶，避免整片发紫
-    else if (ndl + bounce <= 0.02) { col = ramp(idx, 2.0); tone = 1.0; }   // 背光面：暖暗
-    else if (ndl > 0.66) { col = ramp(idx, 0.0); }                 // 受光面
-    else { col = ramp(idx, 1.0); tone = 0.5; }
+    float bounce = clamp(-n.y, 0.0, 1.0) * 0.17;
+    if (ndl + bounce <= 0.02) {
+      col = ramp(idx, 2.0);
+      tone = 1.0;
+    } else {
+      float litTone = ndl > 0.64 ? 0.0 : 0.5;
+      vec3 shadow = mix(ramp(idx, 4.0), ramp(idx, 2.0), 0.68);
+      col = mix(shadow, ramp(idx, litTone * 2.0), lit);
+      tone = mix(1.0, litTone, lit);
+    }
   }
   // 立面比水平面略压暗（廉价 AO）：墙体与大顶面分开，形体更立得住
   if (mod(flags, 8.0) < 4.0) {
@@ -178,9 +182,18 @@ uniform vec2 uRes;
 uniform vec2 uFog;
 uniform mat4 uInvViewProj;
 uniform mat4 uView;
-uniform vec3 uSun;
+uniform vec3 uMoon;
 uniform vec3 uHaze1;
 uniform vec3 uHaze2;
+uniform vec3 uCampfire;
+uniform vec4 uFireLight;
+uniform vec3 uCrystal;
+#if STREET_LAMP_COUNT > 0
+uniform vec3 uStreetLamps[STREET_LAMP_COUNT];
+#endif
+#if WINDOW_LIGHT_COUNT > 0
+uniform vec4 uWindowLights[WINDOW_LIGHT_COUNT];  // xyz = 窗心，w = 朝 +X (1) 或 +Z (0)
+#endif
 uniform float uDebug;
 uniform mat4 uShadowMat;
 uniform sampler2D tShadow;
@@ -241,6 +254,131 @@ vec4 idAt(vec2 uv) {
   vec4 t = texture2D(tId, uv);
   return vec4(floor(t.r * uIdScale + 0.5), floor(t.g * uIdScale + 0.5), 0.0, floor(t.a * uIdScale + 0.5));
 }
+
+float firelightAt(vec3 surface, vec3 normal) {
+  vec3 toFire = uFireLight.xyz - surface;
+  float distanceToFire = length(toFire);
+  float reach = 1.0 - smoothstep(3.0, 50.0, distanceToFire / ${G.toFixed(8)});
+  if (reach <= 0.0) return 0.0;
+
+  // 朝向火堆的面接收直射光，背光侧只接收少量反弹光。
+  float facing = dot(normal, toFire / max(distanceToFire, 0.01));
+  float direct = mix(0.16, 1.0, smoothstep(-0.45, 0.68, facing));
+  return min(1.0, reach * direct * uFireLight.w);
+}
+
+vec2 streetLightingAt(vec3 surface, vec3 normal) {
+  float direct = 0.0;
+  float ambient = 0.0;
+#if STREET_LAMP_COUNT > 0
+  const float ambientRadius = 50.0 * ${G.toFixed(8)};
+  const float ambientRadius2 = ambientRadius * ambientRadius;
+  for (int i = 0; i < STREET_LAMP_COUNT; i++) {
+    vec3 lamp = uStreetLamps[i];
+    vec3 toLamp = lamp - surface;
+    float across2 = dot(toLamp.xz, toLamp.xz);
+    if (across2 >= ambientRadius2) continue;
+
+    // 柔和的环境光在灯头以下扩散，几盏灯重叠时平滑合并。
+    float height = 0.45 * lamp.y - surface.y;
+    float ambientDist2 = across2 + 2.6 * height * height;
+    float spill = 0.75 * (1.0 - smoothstep(64.0, ambientRadius2, ambientDist2));
+    ambient += (1.0 - ambient) * spill;
+
+    if (toLamp.y <= 0.0 || across2 >= 440.0) continue;
+
+    vec3 direction = normalize(toLamp);
+    float cone = smoothstep(0.44, 0.94, direction.y);
+    float reach = 1.0 - smoothstep(4.0, 440.0, across2);
+    float facing = max(0.0, dot(normal, direction));
+    // 临近灯光重叠时取较强的一盏，保持每盏灯下的小光区。
+    direct = max(direct, cone * reach * facing);
+  }
+#endif
+  return vec2(direct, ambient);
+}
+
+float windowAmbientAt(vec3 surface) {
+  float ambient = 0.0;
+#if WINDOW_LIGHT_COUNT > 0
+  for (int i = 0; i < WINDOW_LIGHT_COUNT; i++) {
+    vec4 pane = uWindowLights[i];
+    vec3 fromPane = surface - pane.xyz;
+    // 光往墙外散，墙面和窗框也能接到暖光。
+    float outside = smoothstep(-1.8, 0.0, mix(fromPane.z, fromPane.x, pane.w));
+    if (outside <= 0.0) continue;
+
+    float above = 1.0 - smoothstep(5.0, 18.0, fromPane.y);
+    fromPane.y *= 1.35;
+    float distanceFromPane = length(fromPane) / ${G.toFixed(8)};
+    float falloff = 1.0 - smoothstep(5.0, 33.0, distanceFromPane);
+    float edgeGlow = 1.0 - smoothstep(2.0, 14.0, distanceFromPane);
+    float warmth = outside * above * (0.66 * falloff + 0.26 * edgeGlow);
+    ambient += (1.0 - ambient) * warmth;
+  }
+#endif
+  return ambient;
+}
+
+// 最大水平半径略大于石柱的位置，光在它们外侧淡尽。
+const float CRYSTAL_LIGHT_RADIUS = 12.5;
+
+vec3 crystalMistSpace(vec3 p) {
+  return p / vec3(CRYSTAL_LIGHT_RADIUS, 7.5, CRYSTAL_LIGHT_RADIUS);
+}
+
+float crystalMistAt(vec3 offset) {
+  // 只累计镜头与表面之间、穿过水晶周围薄雾的路程。
+  vec3 toCamera = vec3(uView[0][2], uView[1][2], uView[2][2]);
+  vec3 ray = crystalMistSpace(toCamera);
+  float rayScale = length(ray);
+  vec3 direction = ray / rayScale;
+  vec3 start = crystalMistSpace(offset + vec3(0.0, 4.5, 0.0));
+  float along = dot(start, direction);
+  float crossSection = 1.0 - dot(start, start) + along * along;
+  if (crossSection <= 0.0) return 0.0;
+
+  float halfChord = sqrt(crossSection);
+  float exit = halfChord - along;
+  if (exit <= 0.0) return 0.0;
+  float enter = max(0.0, -halfChord - along);
+
+  vec3 samplePoint = offset + toCamera * ((enter + exit) * 0.5 / rayScale);
+  vec2 flow = vec2(samplePoint.x - samplePoint.z - 4.0 * uWindTime,
+                   samplePoint.y + 0.19 * (samplePoint.x + samplePoint.z));
+  float sheets = vnoise(flow / vec2(68.0, 12.0));
+  float wisps = vnoise((flow - vec2(2.3 * uWindTime, 0.0)) / vec2(134.0, 6.0));
+  float density = 0.32 + 0.45 * smoothstep(0.22, 0.78, mix(sheets, wisps, 0.32));
+  // 用柔和的截面权重让雾在边缘自然散开。
+  return 0.5 * (exit - enter) * crossSection * density;
+}
+
+vec3 applyCrystalLight(vec3 col, vec3 surface, vec3 normal, vec4 id, float visibility) {
+  const float brightness = 1.10;
+  vec3 offset = (surface - uCrystal) / ${G.toFixed(8)};
+  // 晶体缓缓亮起，短暂停留，再渐暗。石台和薄雾跟随同一个周期。
+  float phase = fract(uWindTime / 4.4 + 0.14);
+  float breath = smoothstep(0.0, 0.40, phase) * (1.0 - smoothstep(0.48, 1.0, phase));
+  float level = brightness * mix(0.85, 1.12, breath);
+  float mist = crystalMistAt(offset) * brightness * mix(0.82, 1.11, breath);
+  col = mix(col, vec3(0.255, 0.49, 0.61), mist);
+
+  float groundDistance = length(offset.xz);
+  if (groundDistance >= CRYSTAL_LIGHT_RADIUS) return col;
+
+  if (id.y == ${M.crystal.toFixed(1)} && mod(id.w, 8.0) >= 4.0) {
+    float facet = 0.77 + 0.23 * max(0.0, dot(normal, uMoon));
+    vec3 emission = vec3(0.57, 0.89, 1.0) * (facet * level);
+    return mix(col, emission, 0.84 * visibility);
+  }
+
+  float falloff = 1.0 - smoothstep(6.0, CRYSTAL_LIGHT_RADIUS, groundDistance);
+  float heightFalloff = 1.0 - smoothstep(6.0, 13.0, abs(offset.y));
+  float facing = max(0.0, dot(normal, -offset / max(length(offset), 0.01)));
+  float light = falloff * heightFalloff * mix(0.42, 1.0, facing) * level * visibility;
+  return col + vec3(0.09, 0.22, 0.28) * light;
+}
+
 void main() {
   vec2 uv = vUv;
   vec4 c0 = texture2D(tColor, uv);
@@ -268,28 +406,31 @@ void main() {
     float dev = zn - (z0 + pred);
     float dz = zn - z0;
     if (dev < -0.7 && dz > 1.6 && dev < silDev) { silDev = dev; silId = inx; }
-    if (i0.w < 1.5 && dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uSun) > dot(n0, uSun) + 0.12) crease = 1.0;
+    if (i0.w < 1.5 && dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uMoon) > dot(n0, uMoon) + 0.12) crease = 1.0;
     if (inx.x != i0.x && i0.w < 1.5) {
       if (zn < z0 - 0.02 || (abs(zn - z0) <= 0.02 && inx.x < i0.x)) { idEdge = 1.0; idMat = inx.y; }
     }
   }
+  bool silhouette = silDev < 0.0;
   vec3 col = c0.rgb;
-  if (silDev < 0.0) col = ramp(silId.y, 3.0);
-  else if (crease > 0.5) col = c0.a > 0.75 ? ramp(i0.y, 1.0) : ramp(i0.y, 0.0);
-  else if (idEdge > 0.5) col = ramp(idMat, 2.0);
+  if (silhouette) col = ramp(silId.y, 3.0);
+  else if (crease > 0.5) col = mix(c0.rgb, ramp(i0.y, c0.a > 0.75 ? 1.0 : 0.0), 0.74);
+  else if (idEdge > 0.5) col = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
 
   vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
   vec3 wp = wp4.xyz / wp4.w;
   // 世界坐标投到相机的横轴 / 纵轴，镜头平移和缩放时风场仍然连续。
   vec2 windPos = (mat3(uView) * wp).xy;
-  float sunSide = smoothstep(0.28, 1.05, dot(vec2(1.0 - uv.x, uv.y), vec2(0.82, 0.58)));
-  vec3 haze = mix(uHaze1, uHaze2, 0.32 + 0.48 * sunSide);
+  vec2 moonInView = normalize((mat3(uView) * uMoon).xy);
+  float moonSide = smoothstep(-0.66, 0.66, dot(uv * 2.0 - 1.0, moonInView));
+  vec3 haze = mix(uHaze1, uHaze2, 0.28 + 0.47 * moonSide);
 
   // 谷口整片沙墙从岩壁前经过，远处岩体仍保留空气透视。
   float farDepth = z0 + 0.5 * max(wp.y, 0.0);
   float far = smoothstep(uFog.x, uFog.y, farDepth);
   float skyDust = vnoise((windPos - vec2(uWindTime * 3.0, 0.0)) / vec2(150.0, 54.0));
-  col = mix(col, haze, far * (0.19 + 0.28 * skyDust));
+  float farHaze = far * (0.19 + 0.28 * skyDust);
+  col = mix(col, haze, farHaze * (silhouette ? 0.85 : 1.0));
   col = canyonDustWall(col, wp);
 
   // 中景：贴地的尘带较厚，高处的薄流略快，叠出疏密和剪切。
@@ -310,12 +451,53 @@ void main() {
     else dbg = vec3(stored - sz.z + 0.5, clamp((sz.z - stored) * 20.0 + 0.5, 0.0, 1.0), 0.0);
     gl_FragColor = vec4(dbg, 1.0); return;
   }
-  // 雾和浮尘合成后，统一压低场景亮度
-  gl_FragColor = vec4(col * 0.88, 1.0);
+  // 冷月光与背光面拉开亮度，薄雾和扬尘也随环境落进蓝灰色阶。
+  float luminance = dot(col, vec3(0.299, 0.587, 0.114));
+  vec3 moonTone = mix(vec3(0.39, 0.47, 0.59), vec3(0.44, 0.545, 0.68), 1.0 - c0.a);
+  vec3 ambient = mix(vec3(luminance), col, 0.52) * moonTone;
+  if (i0.y == ${M.fire.toFixed(1)} || i0.y == ${M.fireCore.toFixed(1)}) {
+    gl_FragColor = vec4(col, 1.0);
+    return;
+  }
+  if (i0.y == ${M.streetLamp.toFixed(1)}) {
+    gl_FragColor = vec4(mix(ambient, c0.rgb, 0.67), 1.0);
+    return;
+  }
+  if (i0.y == ${M.windowLit.toFixed(1)}) {
+    gl_FragColor = vec4(mix(ambient, col, 0.67), 1.0);
+    return;
+  }
+
+  vec2 street = streetLightingAt(wp, n0);
+  vec3 localFill = mix(vec3(luminance), col, 0.60) * vec3(0.52, 0.56, 0.63);
+  vec3 streetAmbient = localFill * vec3(1.13, 1.06, 0.91) + vec3(0.015, 0.010, 0.0);
+  vec3 windowAmbient = localFill * vec3(1.22, 1.08, 0.82) + vec3(0.04, 0.015, 0.0);
+
+  // 火堆的环境光更暖。重叠时越靠近火堆，越偏向火光的颜色。
+  vec3 fireOffset = wp - uCampfire;
+  fireOffset.y *= 1.35;
+  float fireAmbient = 1.0 - smoothstep(14.0, 124.0, length(fireOffset) / ${G.toFixed(8)});
+  vec3 campAmbient = localFill * vec3(1.26, 1.07, 0.77) + vec3(0.018, 0.008, 0.0);
+  ambient = mix(ambient, streetAmbient, street.y);
+  ambient = mix(ambient, windowAmbient, windowAmbientAt(wp));
+  float campGlow = mix(1.0, uFireLight.w / 0.94, 0.18);
+  ambient = mix(ambient, campAmbient * campGlow, fireAmbient);
+
+  float transmission = (1.0 - 0.39 * low) * (1.0 - 0.23 * high);
+  float streetlight = street.x * transmission;
+  ambient += streetlight * vec3(0.238, 0.176, 0.076) * (0.35 + 0.65 * luminance);
+  float firelight = firelightAt(wp, n0) * transmission;
+  // 火光仍能照亮落在月影里的沙地和道具。
+  vec3 fireSurface = col * mix(1.0, 1.26, smoothstep(0.5, 1.0, c0.a));
+  vec3 firelit = fireSurface * vec3(1.03, 0.78, 0.50) + vec3(0.21, 0.087, 0.018) * (0.33 + 0.67 * luminance);
+  vec3 litScene = mix(ambient, firelit, firelight);
+  gl_FragColor = vec4(applyCrystalLight(litScene, wp, n0, i0, transmission * (1.0 - 0.45 * farHaze)), 1.0);
 }`;
 
-export function makePostMat() {
+export function makePostMat(streetLamps = [], windowLights = [], fireLight) {
+  const campfire = new THREE.Vector3(CAMPFIRE[0] * G, 7 * V, CAMPFIRE[1] * G);
   return new THREE.ShaderMaterial({
+    defines: { STREET_LAMP_COUNT: streetLamps.length, WINDOW_LIGHT_COUNT: windowLights.length },
     uniforms: {
       ...shared, ...sharedId,
       tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, tId: { value: null },
@@ -326,6 +508,11 @@ export function makePostMat() {
       uFog: { value: new THREE.Vector2(1020, 1190) },
       uHaze1: { value: new THREE.Color(HAZE1) },
       uHaze2: { value: new THREE.Color(HAZE2) },
+      uCampfire: { value: campfire },
+      uFireLight: { value: fireLight ?? new THREE.Vector4(campfire.x, campfire.y, campfire.z, 0.94) },
+      uCrystal: { value: new THREE.Vector3(CRYSTAL[0] * G, CRYSTAL[1] * V, CRYSTAL[2] * G) },
+      uStreetLamps: { value: streetLamps.map(([x, y, z]) => new THREE.Vector3(x * G, y * V, z * G)) },
+      uWindowLights: { value: windowLights.map(([x, y, z, axis]) => new THREE.Vector4(x * G, y * V, z * G, axis === 'x' ? 1 : 0)) },
       uWindTime: { value: 0 },
       uDebug: { value: 0 },
     },
