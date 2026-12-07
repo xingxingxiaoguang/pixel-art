@@ -1,6 +1,7 @@
 // 调色板：每个材质 = 亮 / 中 / 暗三阶 + 描边色 + 自动推导的冷调投影色。
-// 光照只在这几阶里选，所以最终画面不会出界色。换风格 = 换这张表和 art.json。
+// 这些色阶定义材质基色；阴影覆盖、描边混合和题材光还会改变最终 RGB。
 import * as THREE from 'three';
+import { createPalette } from '../core/palette.js';
 
 const LINE_DEFAULT = '#2c1c24';
 
@@ -80,62 +81,14 @@ const lines = Object.fromEntries(parse(LINES).flatMap(row => {
   return pairs;
 }));
 
-export const MAT_NAMES = Object.keys(defs);
-export const M = Object.fromEntries(MAT_NAMES.map((n, i) => [n, i]));
-export const LUT_N = MAT_NAMES.length;
-
-const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-
-// HSL：从暗阶推导月光下的偏蓝灰投影色
-function rgb2hsl([r, g, b]) {
-  r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-  let h = 0, s = 0;
-  if (mx !== mn) {
-    const d = mx - mn;
-    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h /= 6;
-  }
-  return [h, s, l];
+// 仅本主题把暗阶偏向冷灰。
+function coolTone(hex) {
+  const space = THREE.LinearSRGBColorSpace;
+  const color = new THREE.Color().setHex(parseInt(hex.slice(1), 16), space);
+  const { h, s, l } = color.getHSL({});
+  const delta = THREE.MathUtils.euclideanModulo(0.62 - h + 0.5, 1) - 0.5;
+  color.setHSL(h + delta * 0.9, Math.min(1, s * 0.50 + 0.03), Math.max(0.05, l * 0.70 + 0.01));
+  return '#' + color.getHexString(space);
 }
-function hsl2rgb([h, s, l]) {
-  const f = (p, q, t) => {
-    t = (t + 1) % 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
-  return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(v => Math.round(v * 255));
-}
-function coolTone(c) {
-  const [h, s, l] = rgb2hsl(c);
-  let d = 0.62 - h;
-  if (d > 0.5) d -= 1; else if (d < -0.5) d += 1;
-  return hsl2rgb([((h + d * 0.9) + 1) % 1, Math.min(1, s * 0.50 + 0.03), Math.max(0.05, l * 0.70 + 0.01)]);
-}
-
-const ROWS = 5;   // 0=亮 1=中 2=暗 3=描边 4=冷调投影
-const data = new Uint8Array(LUT_N * ROWS * 4);
-MAT_NAMES.forEach((name, i) => {
-  const [l, m, sd] = defs[name].map(hex);
-  [l, m, sd, hex(lines[name] || LINE_DEFAULT), coolTone(sd)].forEach((c, row) => {
-    const o = (row * LUT_N + i) * 4;
-    data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
-  });
-});
-
-export const lutTexture = new THREE.DataTexture(data, LUT_N, ROWS, THREE.RGBAFormat);
-lutTexture.minFilter = lutTexture.magFilter = THREE.NearestFilter;
-lutTexture.needsUpdate = true;
-
-export function rampHex(name, row) {
-  const o = (row * LUT_N + MAT_NAMES.indexOf(name)) * 4;
-  return '#' + [data[o], data[o + 1], data[o + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
-}
-
-export const HAZE1 = '#8d99af';   // 背光处的蓝灰薄尘
-export const HAZE2 = '#b8c5d2';   // 迎着月光的较亮薄尘
+for (const [name, rows] of Object.entries(defs)) rows.push(lines[name] ?? LINE_DEFAULT, coolTone(rows[2]));
+export const { M, MAT_NAMES, LUT_N, lutTexture, rampHex } = createPalette(defs);

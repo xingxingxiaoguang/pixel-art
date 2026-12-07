@@ -249,11 +249,11 @@ function mesa(k, x, z, w, d, h, seed) {
       // 崖面突出岩块与阶脚碎石
       for (let n = 0; n < Math.floor(lw / 16); n++) {
         const bx = lx + 4 + rnd() * Math.max(1, lw - 10), r = 3 + rnd() * 4, by = y + 2 + rnd() * Math.max(1, hh - 5);
-        kk.rock(bx, by, lz + ld - 1.5, r, r * 0.8, 2.2, rnd() < 0.5 ? M.rockPale : M.rockB, seed * 11 + n);
+        kk.rock(bx, by, lz + ld - 1.5, r, r * 0.8, 2.2, rnd() < 0.5 ? M.rockPale : M.rockB, seed * 11 + n, true);
       }
       for (let n = 0; n < Math.floor(lw / 20); n++) {
         const bx = lx + 3 + rnd() * Math.max(1, lw - 8), r = 1.5 + rnd() * 2.5;
-        kk.rock(bx, r * 0.5, lz + ld + 1, r, r * 0.8, r, rnd() < 0.5 ? M.rock : M.rockB, seed * 13 + n);
+        kk.rock(bx, r * 0.5, lz + ld + 1, r, r * 0.8, r, rnd() < 0.5 ? M.rock : M.rockB, seed * 13 + n, true);
       }
       for (let n = 0; n < Math.floor(ld / 7); n++) {
         const pz = lz + 1 + Math.floor(rnd() * (ld - 2)), y0 = y + Math.floor(rnd() * 2), y1 = Math.min(y + hh - 1, y0 + 3 + Math.floor(rnd() * 8));
@@ -273,7 +273,7 @@ function mesa(k, x, z, w, d, h, seed) {
     }
     for (let n = 0; n < 5; n++) {
       const rx = x + 12 + rnd() * (w - 26), rz = z + 12 + rnd() * (d - 26), r = 2 + rnd() * 3;
-      kk.rock(rx, y + r * 0.5, rz, r, r * 0.9, r, rnd() < 0.5 ? M.rock : M.rockPale, seed * 7 + n);
+      kk.rock(rx, y + r * 0.5, rz, r, r * 0.9, r, rnd() < 0.5 ? M.rock : M.rockPale, seed * 7 + n, true);
     }
   });
 }
@@ -296,12 +296,12 @@ export function buildTerrain(k) {
   for (let i = 0; i < 44; i++) {
     const t = 62 + rnd() * 330, r = 2 + rnd() * 4, near = rnd() < 0.5;
     const x = near ? t : -56 + rnd() * 6, z = near ? -56 + rnd() * 6 : t;
-    k.group(kk => kk.rock(x, r * 0.4, z, r, r * 0.8, r * (0.7 + rnd() * 0.5), rnd() < 0.5 ? M.rock : M.rockB, 100 + i));
+    k.group(kk => kk.rock(x, r * 0.4, z, r, r * 0.8, r * (0.7 + rnd() * 0.5), rnd() < 0.5 ? M.rock : M.rockB, 100 + i, true));
   }
   // 瞭望塔下的岩石台
   k.group(kk => {
     kk.box(203, 19, 24, 22, 0, 7, M.rock); kk.box(206, 21, 19, 17, 7, 6, M.rockB); kk.box(208, 23, 14, 13, 13, 4, M.rockPale);
-    kk.rock(201, 2, 40, 5, 4, 5, M.rock, 31); kk.rock(228, 2, 36, 4, 3, 4, M.rockB, 32); kk.rock(216, 2, 44, 5, 3, 4, M.rock, 33);
+    kk.rock(201, 2, 40, 5, 4, 5, M.rock, 31, true); kk.rock(228, 2, 36, 4, 3, 4, M.rockB, 32, true); kk.rock(216, 2, 44, 5, 3, 4, M.rock, 33, true);
   });
   // 后方台地：把村子围成一个小峡谷；远景台地预混浮尘色
   mesa(k, -30, -30, 84, 70, 58, 301); mesa(k, 96, -44, 72, 46, 44, 302); mesa(k, -46, 66, 42, 62, 40, 303);
@@ -311,6 +311,6 @@ export function buildTerrain(k) {
     kk.box(74, 6, 9, 9, 0, 17, M.rockB); kk.box(74, 6, 9, 9, 17, 5, M.rock); kk.box(74, 6, 5, 6, 22, 6, M.rockB); kk.box(79, 11, 3, 3, 22, 3, M.rock);
     for (let y = 4; y < 20; y += 5) for (let x = 75; x < 82; x += 3) kk.wallZ(15, x, x + 2, y, y + 3, M.dark, 1, 0.07);
     for (let y = 4; y < 20; y += 5) for (let z = 7; z < 14; z += 3) kk.wallX(83, z, z + 2, y, y + 3, M.dark, 1, 0.07);
-    kk.box(83, 6, 5, 3, 0, 4, M.rock); kk.rock(87, 1.5, 13, 2.5, 2, 2.5, M.rockPale, 77);
+    kk.box(83, 6, 5, 3, 0, 4, M.rock); kk.rock(87, 1.5, 13, 2.5, 2, 2.5, M.rockPale, 77, true);
   });
 }

@@ -1,15 +1,15 @@
 // 渲染管线：4 趟离屏（阴影/颜色/法线/ID）+ 1 趟后期，相机、缩放、机位都在这里。
 // 场景通过 world = buildWorld() 注入；换题材只换 scene/，换视觉语言改 theme/。
 import * as THREE from 'three';
-import { ART, G, V, VIEW_W, VIEW_H, PAN_LIMIT, CAM_TARGET, CAM_DIST, CAM_DIR, FRAMES, SCREEN_R, SCREEN_U } from '../config.js';
-import { shared, sharedId, makeNormalMat, makeIdMat, makeShadowMat, makePostMat } from './shaders.js';
+import { ART, G, V, PAN_LIMIT, CAM_TARGET, CAM_DIST, CAM_DIR, FRAMES, viewSizes, SCREEN_R, SCREEN_U } from '../config.js';
+import { shared, makeShadowMat, makePostMat } from './shaders.js';
 
 THREE.ColorManagement.enabled = false;   // 像素画按 sRGB 字节直出，不做线性化
 const NEAREST = THREE.NearestFilter;
 
 export function createPipeline(canvas, world) {
   const renderer = new THREE.WebGLRenderer({
-    canvas, antialias: false, alpha: false, depth: false, stencil: false,
+    canvas, antialias: false, alpha: true, depth: false, stencil: false,
     preserveDrawingBuffer: true, powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -17,12 +17,13 @@ export function createPipeline(canvas, world) {
   const scene = world.scene;
 
   // ── 相机：正交 45°/30°，平移沿屏幕 R/U，保证永远落在整像素 ──
-  const camera = new THREE.OrthographicCamera(-VIEW_W / 2, VIEW_W / 2, VIEW_H / 2, -VIEW_H / 2, 1, 2000);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
   const camDir = new THREE.Vector3(...CAM_DIR), baseTarget = new THREE.Vector3(CAM_TARGET[0] * G, 0, CAM_TARGET[1] * G);
   const screenR = new THREE.Vector3(...SCREEN_R), screenU = new THREE.Vector3(...SCREEN_U);
-  let frameName = FRAMES[0]?.name ?? null, panX = 0, panY = 0, zoom = 0, viewW = VIEW_W, viewH = VIEW_H;
+  let frameName = null, panX = 0, panY = 0, zoom = 0, viewW = 0, viewH = 0;
   function placeCamera() {
-    camera.left = -viewW / 2; camera.right = viewW / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2;
+    camera.left = -Math.floor(viewW / 2); camera.right = camera.left + viewW;
+    camera.top = Math.floor(viewH / 2); camera.bottom = camera.top - viewH;
     panX = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panX));
     panY = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panY));
     const t = baseTarget.clone().addScaledVector(screenR, panX).addScaledVector(screenU, panY);
@@ -32,15 +33,13 @@ export function createPipeline(canvas, world) {
     camera.updateProjectionMatrix();
   }
 
-  // ── 离屏目标：全 Nearest，ID 用 HalfFloat（不支持时退回 8bit 编码）──
+  // RGBA8：R/B 存物体 ID 的低/高字节，G 存材质，A 存标志。
   let colorRT, normalRT, idRT;
-  const floatOK = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
-  sharedId.uIdScale.value = floatOK ? 1 : 255;
   function makeRTs() {
     colorRT?.dispose(); normalRT?.dispose(); idRT?.dispose();
     colorRT = new THREE.WebGLRenderTarget(viewW, viewH, { minFilter: NEAREST, magFilter: NEAREST, depthTexture: new THREE.DepthTexture(viewW, viewH) });
     normalRT = new THREE.WebGLRenderTarget(viewW, viewH, { minFilter: NEAREST, magFilter: NEAREST });
-    idRT = new THREE.WebGLRenderTarget(viewW, viewH, { minFilter: NEAREST, magFilter: NEAREST, type: floatOK ? THREE.HalfFloatType : THREE.UnsignedByteType });
+    idRT = new THREE.WebGLRenderTarget(viewW, viewH, { minFilter: NEAREST, magFilter: NEAREST });
   }
 
   // ── 阴影：按世界包围盒 8 角点拟合正交视锥，贴图 4096 ──
@@ -50,8 +49,7 @@ export function createPipeline(canvas, world) {
   shadowCam.layers.set(1);
   const shadowMat = makeShadowMat();
   function fitShadow() {
-    const b = world.bounds, moon = new THREE.Vector3(...(world.lightDir ?? [0.35, 0.8, 0.5])).normalize();
-    shared.uMoon.value.copy(moon);
+    const b = world.bounds, moon = shared.uLightDir.value;
     const c = new THREE.Vector3((b[0] + b[3]) / 2 * G, (b[1] + b[4]) / 2 * V, (b[2] + b[5]) / 2 * G);
     shadowCam.position.copy(c).addScaledVector(moon, 1500);
     shadowCam.lookAt(c);
@@ -70,21 +68,23 @@ export function createPipeline(canvas, world) {
     shared.tShadow.value = shadowRT.depthTexture;
   }
 
-  // ── 后期 + 对象组描边色（id→组→色 两张 1D 查询纹理）──
+  // 每个对象直接查 RGBA 描边色；未登记的对象沿用材质描边。
   const postMat = makePostMat(world.atmosphere);
-  const outline = ART.outline ?? {}, groupNames = Object.keys(outline.groups ?? {});
-  const groupIndex = new Map(groupNames.map((n, i) => [n, i + 1]));
-  const idGroup = new Uint8Array(1024);
-  for (const [id, name] of Object.entries(world.groups ?? {})) { const gi = groupIndex.get(name); if (gi) idGroup[+id] = gi; }
-  const groupTex = new THREE.DataTexture(idGroup, 1024, 1, THREE.RedFormat);
-  const colorBytes = new Uint8Array(8 * 4), fallback = new THREE.Color(outline.default ?? '#241d18');
-  for (let i = 0; i < 8; i++) {
-    const c = i < groupNames.length ? new THREE.Color(outline.groups[groupNames[i]]) : fallback;
-    colorBytes.set([Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255), 255], i * 4);
+  const outline = ART.outline ?? {}, groups = Object.entries(world.groups ?? {});
+  const count = groups.reduce((n, [id]) => Math.max(n, Number(id) + 1), 1);
+  if (count > 65536) throw new RangeError('物体 ID 超过 16 位范围');
+  const width = Math.min(count, renderer.capabilities.maxTextureSize), height = Math.ceil(count / width);
+  const colors = new Uint8Array(width * height * 4);
+  for (const [id, name] of groups) {
+    const hex = outline.groups?.[name] ?? outline.default;
+    if (!hex) continue;
+    const { r, g, b } = new THREE.Color(hex);
+    colors.set([Math.round(r * 255), Math.round(g * 255), Math.round(b * 255), 255], Number(id) * 4);
   }
-  const groupColorTex = new THREE.DataTexture(colorBytes, 8, 1, THREE.RGBAFormat);
-  for (const t of [groupTex, groupColorTex]) { t.minFilter = t.magFilter = NEAREST; t.needsUpdate = true; }
-  Object.assign(postMat.uniforms, { tGroup: { value: groupTex }, tGroupColor: { value: groupColorTex }, uGroupBlend: { value: outline.blend ?? 0.7 } });
+  const lines = new THREE.DataTexture(colors, width, height);
+  lines.needsUpdate = true;
+  postMat.uniforms.tOutline.value = lines;
+  postMat.uniforms.uGroupBlend.value = outline.blend ?? 0.7;
 
   const postScene = new THREE.Scene(), postCam = new THREE.Camera();
   const tri = new THREE.BufferGeometry();
@@ -96,7 +96,7 @@ export function createPipeline(canvas, world) {
   const meshes = [];
   scene.traverse(o => { if (o.isMesh && o.userData.mats) meshes.push(o); });
 
-  const clearColor = new THREE.Color(), clearNormal = new THREE.Color(0.5, 0.5, 1), clearHaze = new THREE.Color(world.skyColor || '#485669');
+  const clearColor = new THREE.Color(0), clearNormal = new THREE.Color(0.5, 0.5, 1), clearHaze = new THREE.Color(world.skyColor ?? ART.background ?? 0);
   function pass(key, rt, clear, alpha) {
     for (const m of meshes) m.material = m.userData.mats[key];
     renderer.setRenderTarget(rt);
@@ -105,9 +105,11 @@ export function createPipeline(canvas, world) {
     renderer.render(scene, camera);
   }
   function render() {
-    scene.overrideMaterial = shadowMat;
-    renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, shadowCam);
-    scene.overrideMaterial = null;
+    if (shared.uHasShadow.value) {
+      scene.overrideMaterial = shadowMat;
+      renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, shadowCam);
+      scene.overrideMaterial = null;
+    }
     pass('toon', colorRT, clearHaze, 0);
     pass('normal', normalRT, clearNormal, 1);
     pass('id', idRT, clearColor, 0);
@@ -124,16 +126,20 @@ export function createPipeline(canvas, world) {
 
   // ── 画布整数倍放大 ──
   function layout() {
+    const views = viewSizes([innerWidth, innerHeight]);
+    zoom = Math.min(zoom, views.length - 1);
+    const [w, h] = views[zoom];
+    if (w !== viewW || h !== viewH) { viewW = w; viewH = h; makeRTs(); }
+    placeCamera();
     const scale = Math.max(1, Math.floor(Math.min(innerWidth / viewW, innerHeight / viewH)));
-    canvas.width = viewW; canvas.height = viewH;
     canvas.style.width = viewW * scale + 'px';
     canvas.style.height = viewH * scale + 'px';
     renderer.setSize(viewW, viewH, false);
   }
   function setZoom(z) {
-    zoom = Math.max(0, Math.min(2, z));
-    viewW = VIEW_W >> zoom; viewH = VIEW_H >> zoom;
-    makeRTs(); layout(); placeCamera();
+    if (!Number.isInteger(z)) throw new RangeError('缩放档位须为整数');
+    zoom = Math.max(0, z);
+    layout();
   }
   function setFrame(name) {
     const f = FRAMES.find(x => x.name === name);
@@ -144,23 +150,40 @@ export function createPipeline(canvas, world) {
     setZoom(f.zoom ?? 0);
     return f;
   }
+  function setPass(name) {
+    if (name !== 'base' && name !== 'final') throw new RangeError(`未知渲染层: ${name}`);
+    const base = postMat.uniforms.uBaseView;
+    if (base.value === (name === 'base')) return;
+    base.value = name === 'base';
+    render();
+  }
   const frameNames = () => FRAMES.map(f => f.name);
   const panBy = (dx, dy) => { panX += dx; panY += dy; placeCamera(); };
   const reset = () => { panX = panY = 0; setZoom(0); };
 
   // 截图/金标：同一 t 必须得到同一画面
   let frozenAt = null;
+  function sampleTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('动画时间须为非负有限秒数');
+    const fps = ART.animation?.stepFps;
+    const step = fps ? Math.floor(seconds * fps) / fps : seconds;
+    for (const update of world.updaters ?? []) update(step, seconds);
+    postMat.uniforms.uTime.value = seconds;
+  }
   function freeze(t = 0.75) {
+    sampleTime(t);
     frozenAt = t;
-    for (const u of world.updaters) u(t, t);
-    postMat.uniforms.uWindTime.value = t;
     render();
   }
-  setZoom(0);   // 首帧前完成布局与阴影拟合
-  fitShadow();
+  const lightDir = world.lightDir ?? ART.lightDir;
+  shared.uLightDir.value.fromArray(lightDir ?? [0, 0, 0]).normalize();
+  shared.uHasShadow.value = Boolean(lightDir && world.bounds);
+  postMat.uniforms.uOpaqueSky.value = (world.skyColor ?? ART.background) != null;
+  layout();
+  if (shared.uHasShadow.value) fitShadow();
 
   return {
-    renderer, scene, camera, world, postMat, setZoom, setFrame, frameNames, panBy, render, layout, freeze,
+    renderer, scene, camera, world, postMat, setZoom, setFrame, setPass, frameNames, panBy, render, layout, sampleTime, freeze,
     unfreeze() { frozenAt = null; },
     reset,
     get frozen() { return frozenAt; },

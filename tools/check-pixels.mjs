@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 像素相位守门：机位与相机如果没落在整数像素上，整个场景的棱边都会糊 1px。
 // 做法不依赖渲染：用 SCREEN_R / SCREEN_U 正交基把世界点投到屏幕坐标，
-// 要求每一帧的注视点、以及地面上任意整数像素点都落在整像素上。
+// 要求注视点位于整数相位，地面沿轴每步横移 1 像素、纵移半行。
 //
 //   node tools/check-pixels.mjs <scene-dir>
 //
@@ -12,15 +12,20 @@ import { pathToFileURL } from 'node:url';
 const EPS = 1e-6;
 const dir = path.resolve(process.argv[2] ?? process.cwd());
 const cfgUrl = pathToFileURL(path.join(dir, 'src/config.js')).href;
-const { G, VIEW_W, VIEW_H, SCREEN_R, SCREEN_U, CAM_TARGET, FRAMES } = await import(cfgUrl);
+const { G, VIEW_W, VIEW_H, SCREEN_R, SCREEN_U, CAM_DIR, CAM_TARGET, FRAMES, ZOOM_VIEWS: legacyViews, viewSizes, ART } = await import(cfgUrl);
 
+// 自动预览的实际视口由浏览器提供；此处只验证投影基与配置。
+const ZOOM_VIEWS = viewSizes ? viewSizes([2, 2]) : legacyViews;
+if (viewSizes && ART.resolution !== undefined &&
+    !(Array.isArray(ART.resolution) && ART.resolution.length === 2 && ART.resolution.every(n => Number.isSafeInteger(n) && n > 0)))
+  throw new Error('art.json.resolution 需要两个正整数');
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const near = (v, n) => Math.abs(v - Math.round(v)) < EPS;
+const near = v => Math.abs(v - Math.round(v)) < EPS;
 
 // 世界点 → 屏幕像素（正交相机，view 宽度 = VIEW_W 世界单位）
 function project(p, target) {
   const d = [p[0] - target[0], p[1] - target[1], p[2] - target[2]];
-  return [VIEW_W / 2 + dot(d, SCREEN_R), VIEW_H / 2 - dot(d, SCREEN_U)];
+  return [Math.floor((VIEW_W ?? 0) / 2) + dot(d, SCREEN_R), Math.floor((VIEW_H ?? 0) / 2) - dot(d, SCREEN_U)];
 }
 
 const errors = [];
@@ -54,18 +59,32 @@ for (const f of FRAMES ?? []) {
     if (!near(sx) || !near(sy * 2)) errors.push(`frame "${f.name}" ground(${xg},${zg}): (${sx.toFixed(3)}, ${sy.toFixed(3)}) 脱离半像素网格`);
   }
   const z = f.zoom ?? 0;
-  const w = VIEW_W >> z, h = VIEW_H >> z;
-  if (!Number.isInteger(w) || !Number.isInteger(h) || w <= 0) errors.push(`frame "${f.name}": zoom ${z} 产生非整数画幅`);
-  if (Math.abs(w / h - VIEW_W / VIEW_H) > 1e-9) errors.push(`frame "${f.name}": 画幅 ${w}×${h} 与 16:9 不一致`);
+  if (ZOOM_VIEWS) {
+    if (!Number.isInteger(z) || !ZOOM_VIEWS[z]) errors.push(`frame "${f.name}": 未声明的缩放档位 ${z}`);
+  } else {
+    // 老场景仍按右移计算分辨率。
+    const w = VIEW_W >> z, h = VIEW_H >> z;
+    if (w <= 0 || h <= 0 || w * VIEW_H !== h * VIEW_W) errors.push(`frame "${f.name}": 非法画幅 ${w}×${h}`);
+  }
 }
 
-// 相机方向必须是单位向量，否则正交基会轻微失配
-const dirLen = Math.hypot(...(await import(cfgUrl)).CAM_DIR ?? [1, 0, 0]);
-if (Math.abs(dirLen - 1) > 1e-3) errors.push(`camera.dir 不是单位向量（长度 ${dirLen.toFixed(6)}）`);
-
+if (ZOOM_VIEWS) {
+  if (!ZOOM_VIEWS.length) errors.push('camera.zooms 至少要有一个档位');
+  for (const [w, h] of ZOOM_VIEWS) {
+    if (![w, h].every(n => Number.isSafeInteger(n) && n > 0) || (VIEW_W && w * VIEW_H !== h * VIEW_W))
+      errors.push(`camera.zooms: ${w}×${h} 不是有效的等比整数画幅`);
+  }
+}
+const normal = [
+  SCREEN_R[1] * SCREEN_U[2] - SCREEN_R[2] * SCREEN_U[1],
+  SCREEN_R[2] * SCREEN_U[0] - SCREEN_R[0] * SCREEN_U[2],
+  SCREEN_R[0] * SCREEN_U[1] - SCREEN_R[1] * SCREEN_U[0],
+];
+if (normal.some((v, i) => Math.abs(CAM_DIR[i] - v) > EPS))
+  errors.push('camera.dir 与屏幕基向量不匹配，2:1 像素投影已偏离');
 if (errors.length) {
   for (const e of errors) console.error(`❌ ${e}`);
   console.error(`像素相位检查未通过（${errors.length} 项）`);
   process.exit(1);
 }
-console.log(`✅ 像素相位  ${path.basename(dir)}  ${(FRAMES ?? []).length} 帧全部对齐全像素`);
+console.log(`✅ 像素相位  ${path.basename(dir)}  主相机及 ${(FRAMES ?? []).length} 个命名机位`);

@@ -39,6 +39,7 @@ for (const scene of scenes) {
   try {
     const { GroundPainter } = await imp(existsSync(join(base, 'src/core/ground.js')) ? 'src/core/ground.js' : 'src/ground.js');
     const { paintGround } = await imp(terrainOf(scene));
+    if (paintGround === null) { console.log(`— ${key} 未使用索引地面`); continue; }
     const palette = ['src/theme/palette.js', 'src/palette.js'].find(f => existsSync(join(base, f)));
     const { MAT_NAMES, rampHex } = await imp(palette);
     const gp = new GroundPainter();

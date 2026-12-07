@@ -4,12 +4,11 @@
 // aInfo 四通道 = (物体ID, 材质索引, 标志, 抖动阈值)；F_NOLINE 跳过描边，F_EMIT 跳过光照。
 // ribbon/vq 是屏幕系图元（旗、烟、沙粒）：顶点先在屏幕 R/U 平面排好，再乘像素尺度。
 import * as THREE from 'three';
-import { G, V } from '../config.js';
+import { G, V, CAM_DIR as VIEW } from '../config.js';
 
 export const F_NOLINE = 2;   // 不参与描边（细线、烟、尘）
 export const F_EMIT = 4;     // 自发光
 
-const VIEW = [0.61237244, 0.5, 0.61237244];   // 视线方向（从场景指向相机）
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
@@ -26,12 +25,12 @@ export function mulberry32(seed) {
 }
 
 export class Kit {
-  constructor() {
+  constructor(defaultTag = null) {
     this.pos = []; this.nor = []; this.info = [];
     this.nextId = 2; this._id = 1;
     this.mat = 0; this.flags = 0; this.dither = 1;
     this.scale = [G, V, G];   // 像素→世界；等比屏幕系用 setScale(1,1,1)
-    this._tag = 'prop'; this._tagNext = null;
+    this._tag = defaultTag; this._tagNext = null;
     this.groupNames = {};      // id → 组名（描边色按组查）
   }
   group(fn) {
@@ -237,7 +236,7 @@ export class Kit {
     const v = base.map(p => {
       const n = norm(p), j = 0.78 + rnd() * 0.44;
       let y = cy + n[1] * ry * j;
-      if (squash !== false) y = Math.max(y, 0);
+      if (squash) y = Math.max(y, 0);
       return [cx + n[0] * rx * j, y, cz + n[2] * rz * j];
     });
     const c = [cx, cy, cz];
@@ -295,22 +294,22 @@ export class Kit {
     }
     for (const o of openings) {
       const a0 = o.at, a1 = o.at + o.w, oy = y0 + (o.y ?? 0), oh = o.h ?? 10, frame = o.frame ?? this.mat;
-      const glass = o.kind === 'window' && o.glass, oldFlags = this.flags;
+      const glass = o.kind === 'window' && o.glass != null, oldFlags = this.flags;
       if (glass && o.lit) this.flags = oldFlags | F_EMIT;
       put(a0, a1, oy, oh, glass ? o.glass : (o.fill ?? frame), lift + (o.kind === 'window' ? 0.14 : 0.1));
       this.flags = oldFlags;
-      if (o.inner) put(a0 + 2, a1 - 2, oy, oh - 2, o.inner, lift + 0.16);
-      const fw = o.frameW ?? 1;
+      if (o.inner != null) put(a0 + 2, a1 - 2, oy, oh - 2, o.inner, lift + 0.16);
+      const fw = o.frameW ?? (o.frame != null ? 1 : 0);
       put(a0 - fw, a0, oy - fw, oh + fw * 2, frame, lift + 0.22);
       put(a1, a1 + fw, oy - fw, oh + fw * 2, frame, lift + 0.22);
       put(a0 - fw, a1 + fw, oy + oh, fw, frame, lift + 0.22);
       put(a0 - fw, a1 + fw, oy - fw, fw, frame, lift + 0.22);
-      if (o.kind === 'window') {
+      if (o.kind === 'window' && o.mullions) {
         const mx = a0 + Math.floor((a1 - a0) / 2), my = oy + Math.floor(oh / 2);
         put(mx, mx + 1, oy, oh, frame, lift + 0.32);
         put(a0, a1, my, 1, frame, lift + 0.32);
       }
-      if (o.kind === 'door' && o.knob !== false) put(a1 - 3, a1 - 2, oy + Math.floor(oh / 2), 1, o.knobMat ?? frame, lift + 0.34);
+      if (o.kind === 'door' && (o.knob ?? (o.knobMat != null))) put(a1 - 3, a1 - 2, oy + Math.floor(oh / 2), 1, o.knobMat ?? frame, lift + 0.34);
       o._px = [a0, a1, oy, oy + oh];
     }
     return openings;

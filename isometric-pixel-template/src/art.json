@@ -1,4 +1,23 @@
 {
+  "title": "等距像素场景模板 · 暖风废土示例",
+  "resolution": [
+    480,
+    270
+  ],
+  "ground": {
+    "x0": -168,
+    "z0": -168,
+    "size": 576
+  },
+  "animation": {
+    "renderFps": 15,
+    "stepFps": 8
+  },
+  "exportRamp": 0,
+  "exportMaterial": {
+    "roughness": 0.92,
+    "metalness": 0
+  },
   "$comment": "美术配置：相机、机位、空气透视、描边分组。改这里不用碰代码。",
   "camera": {
     "target": [
@@ -31,7 +50,11 @@
       "curve": 0.9,
       "max": 0.86
     },
-    "skyColor": "#485669"
+    "skyColor": "#485669",
+    "hazeColors": [
+      "#8d99af",
+      "#b8c5d2"
+    ]
   },
   "outline": {
     "default": "#241d18",
@@ -84,5 +107,27 @@
       ],
       "zoom": 1
     }
-  ]
+  ],
+  "lightDir": [
+    -0.42,
+    0.56,
+    0.78
+  ],
+  "scene": {
+    "campfire": [
+      205,
+      205
+    ],
+    "crystal": [
+      60,
+      9.5,
+      120
+    ],
+    "gust": {
+      "lane": 60,
+      "speed": 12,
+      "spacing": 205,
+      "phase": 0.02
+    }
+  }
 }

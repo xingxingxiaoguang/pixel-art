@@ -26,6 +26,8 @@ export function fbm(x, y, seed = 0, oct = 3) {
 
 export class GroundPainter {
   constructor() {
+    if (!GROUND || !Number.isSafeInteger(GROUND.size) || GROUND.size < 1 ||
+        !Number.isSafeInteger(GROUND.x0) || !Number.isSafeInteger(GROUND.z0)) throw new Error('索引地面需要 art.json.ground 的整数 x0、z0 和正整数 size');
     this.x0 = GROUND.x0; this.z0 = GROUND.z0; this.n = GROUND.size;
     this.d = new Uint8Array(this.n * this.n);
   }

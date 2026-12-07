@@ -1,5 +1,6 @@
-// 共用的截图底座：playwright 打开 index.html，按 art.json 的机位出原生 480×270 帧。
+// 共用的截图底座：playwright 打开 index.html，按 art.json 的机位出原生分辨率帧。
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const PW_CANDIDATES = [
@@ -8,7 +9,9 @@ const PW_CANDIDATES = [
   '/Users/xxxg/.npm/_npx/31e32ef8478fbf80/node_modules/playwright-core/index.mjs',
 ].filter(Boolean);
 
-export async function loadPlaywright() {
+export async function loadPlaywright(sceneDir = process.cwd()) {
+  const local = createRequire(path.join(sceneDir, 'package.json'));
+  try { return local('playwright'); } catch { /* 继续找仓库依赖 */ }
   try { return await import('playwright'); } catch { /* 继续找本地缓存 */ }
   for (const c of PW_CANDIDATES) {
     try { return await import(pathToFileURL(c).href); } catch { /* 下一个 */ }
@@ -17,48 +20,37 @@ export async function loadPlaywright() {
 }
 
 export async function openScene(htmlPath) {
-  const { chromium } = await loadPlaywright();
+  const { chromium } = await loadPlaywright(path.dirname(path.resolve(htmlPath)));
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1200, height: 760 } });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(pathToFileURL(path.resolve(htmlPath)).href);
-  await page.waitForFunction('window.__frames > 6', null, { timeout: 30000 });
+  await page.waitForFunction('window.__pixelScene || window.__frames > 6', null, { timeout: 30000 });
   return { browser, page, errors };
 }
 
 export async function frameNames(page) {
-  return page.evaluate(() => window.__wasteland.frameNames());
+  return page.evaluate(() => (window.__pixelScene ?? window.__wasteland).frameNames());
 }
 
-// 切到某帧并等两帧渲染完成，返回原生 480×270 的 dataURL
-export async function grab(page, name) {
-  return page.evaluate(async (frame) => {
-    const w = window.__wasteland;
-    if (frame) w.setFrame(frame);
-    else w.setZoom(0);
-    w.freeze(0.75);
-    await new Promise(r => setTimeout(r, 220));
-    return document.getElementById('view').toDataURL('image/png');
-  }, name ?? null);
-}
-
-export async function grabPreview(page, name, width = 960) {
-  return page.evaluate(async ({ frame, width }) => {
-    const w = window.__wasteland;
-    if (frame) w.setFrame(frame); else w.setZoom(0);
-    w.freeze(0.75);
-    await new Promise(r => setTimeout(r, 220));
+// 两张 PNG 取自同一次定帧；预览只放大原图像素。
+export async function grabPair(page, name, { pass = 'final', time = 0.75 } = {}) {
+  return page.evaluate(({ frame, pass, time }) => {
+    const scene = window.__pixelScene ?? window.__wasteland;
+    if (frame) scene.setFrame(frame); else scene.setZoom(0);
+    if (scene.setPass) scene.setPass(pass);
+    else if (pass !== 'final') throw new Error('当前场景只支持 final 渲染层');
+    scene.freeze(time);
     const src = document.getElementById('view');
-    const scale = Math.max(1, Math.round(width / src.width));
-    const c = document.createElement('canvas');
-    c.width = src.width * scale; c.height = src.height * scale;
-    const ctx = c.getContext('2d');
+    const preview = document.createElement('canvas');
+    preview.width = src.width * 2; preview.height = src.height * 2;
+    const ctx = preview.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(src, 0, 0, c.width, c.height);
-    return c.toDataURL('image/png');
-  }, { frame: name ?? null, width });
+    ctx.drawImage(src, 0, 0, preview.width, preview.height);
+    return { raw: src.toDataURL('image/png'), preview: preview.toDataURL('image/png') };
+  }, { frame: name ?? null, pass, time });
 }
 
 export function dataUrlToBuffer(url) {

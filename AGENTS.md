@@ -6,7 +6,7 @@
 
 仓库里是三个旧场景和一个模板：旧场景各有自己的一份管线，渲染分辨率固定 480×270，
 `node build.mjs` 用 esbuild 打包成自包含的 `index.html`。`isometric-pixel-template` 是模板，
-分三层：技术要点在 `src/core/`（≤1000 行），视觉语言在 `src/theme/`（palette + atmosphere），
+分三层：技术要点在 `src/core/`（≤1000 行），视觉语言在 `src/theme/`（项目色板与可选材质、后期效果），
 创作意图在 `src/scene/`。阅读顺序见 `isometric-pixel-template/ARCHITECTURE.md`。
 
 ```
@@ -15,7 +15,7 @@ node tools/check-ground.mjs                      # 全仓库地面检查
 node tools/check-ground.mjs wasteland-factory    # 只查一个
 ```
 
-## 地面：唯一推荐的画法
+## 使用索引地面时的画法
 
 地面不是贴图，是一张 **材质索引图**（旧场景 `src/terrain.js`、模板 `src/scene/terrain.js`
 里的 `paintGround(gp)`）。每个格点
@@ -56,14 +56,10 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 
 ## 新增场景清单
 
-1. **结构**复制 `isometric-pixel-template`：`src/core/` 与 `src/theme/` 原样带走，`src/scene/`
-   清空重写；只改 `name`、标题、`README` 和 `theme/palette.js`。引擎不许复制进 `scene/`，
-   视觉语言不要塞进 `core/`。
-2. **地面**复制 `wasteland-factory` 的合规画法（`isometric-pixel-template/src/scene/terrain.js` 是反例，
-   不要抄）；碎石/浮土只走 `tools/groundkit.mjs`。
-3. 复用别的场景的 `node_modules` 或 `npm i`（缺 `three` / `esbuild` 就没法构建）。
-4. 改 `theme/palette.js` / `theme/atmosphere.js` / `config.js` / `art.json` / `src/scene/`；
-   地面画完先跑 `node tools/check-ground.mjs <场景>`。
+1. 在仓库根运行 `npm run scene:new -- <name>`。新目录复制共享 core 和空白 starter，正式示例可作为题材参考。
+2. 在 `src/scene/` 和 `src/theme/` 实现用户选择的内容和视觉语言。画幅、机位、动画和灯光按项目配置。
+3. 复用场景依赖或安装 three / esbuild。
+4. 采用索引地面时在 `art.json.ground` 指定范围，碎石/浮土走 groundkit，画完运行 `node tools/check-ground.mjs <场景> --strict`。
 5. `node build.mjs`：地面、像素相位、行数三项全过才出 `index.html`。
 6. 更新根 `README.md` 的场景表。
 7. 不要通过 `--force`、改 `HARD_CAP`、删掉 `build.mjs` 里的检查来过门。
@@ -78,20 +74,20 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 - 确有改进才 `node tools/check-lines.mjs isometric-pixel-template --update`；它拒绝把基线改差。
 - 新场景如果没有登记基线，第一次 `--update` 登记当前值，之后同样只能变少。
 - 已知一次性例外：把题材光从 core 拆到 `theme/atmosphere.js` 后，core 965→820，
-  总量 2491→2538（+47）；基线已同步到 2538，之后仍然只降。
+  总量 2491→2538（+47）；后续总量已收紧，当前基线见 `tools/line-baseline.json`。
 
 ## 场景工具链（`tools/`）
 
 `isometric-pixel-template`、`mining-village`、`wasteland-factory` 三个场景都已接线（`jiangnan-town` 待装依赖后补）；
-新场景照抄 `isometric-pixel-template` 的 `src/art.json`、`package.json` 脚本和三层结构：
+新场景沿用三层结构与工具脚本，美术配置由项目提供：
 
 | 工具 | 作用 | 什么时候跑 |
 | --- | --- | --- |
 | `check-ground.mjs` | 地面孤立高对比像素预算 | `build.mjs` 自动跑 |
 | `check-pixels.mjs` | `art.json` 的相机/机位是否落在整像素相位 | `build.mjs` 自动跑 |
 | `check-lines.mjs` | `src/core/` ≤1000 行 + 总行数棘轮 | `build.mjs` 自动跑 |
-| `shot.mjs` | 按 `frames[]` 出 480×270 帧 + @2x 预览 | `npm run shot` |
-| `golden.mjs` | 32×18 亮度指纹金标（JSON，不是 PNG） | `npm run golden` |
+| `shot.mjs` | 按项目画幅出原图和 @2x 预览；机位可选 | `npm run shot` |
+| `golden.mjs` | 模板按机位记录原生尺寸及 base/final 两层 32×18 亮度指纹，旧场景沿用单层 | `npm run golden` |
 | `export-glb.mjs` | `export/{index.html, model.glb, manifest.json}` | `npm run export` |
 
 约定：
@@ -108,5 +104,5 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | --- | --- | --- |
 | `wasteland-factory` | 0.000% | 已按新规则重画 |
 | `mining-village` | 0.568% | 老场景，基线锁住不再恶化，待清理 |
-| `isometric-pixel-template` | 0.780% | 模板场景；地面是反例，core 820 行锁在 1000 内 |
+| `isometric-pixel-template` | 0.780% | 模板示例地面；core 预算 1000 行 |
 | `jiangnan-town` | — | 本机未装依赖，检查跳过 |

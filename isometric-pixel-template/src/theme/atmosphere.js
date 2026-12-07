@@ -1,5 +1,5 @@
 // 题材光照层：把「废土村」的光源和大气写成一段可插拔的后期 GLSL。
-// core 只负责描边/空气透视/雾；这里负责篝火、水晶、路灯、窗光、谷口尘墙。
+// 本主题从对象和深度信息合成远雾、风尘和题材光。
 // 换视觉语言时改这个文件，不必碰 core/shaders.js。
 import * as THREE from 'three';
 import { G, V, ART } from '../config.js';
@@ -7,11 +7,7 @@ import { M } from './palette.js';
 
 // 这一版的视觉语言参数：雾/天空、主光方向、光源坐标、谷口风。
 export const ATMOSPHERE = ART.atmosphere;
-const moon = [-0.42, 0.56, 0.78];
-export const MOON = moon.map(c => c / Math.hypot(...moon));
-export const CAMPFIRE = [205, 205];
-export const CRYSTAL = [60, 9.5, 120];
-export const CANYON_GUST = { lane: 60, speed: 12, spacing: 205, phase: 0.02 };
+export const { campfire: CAMPFIRE, crystal: CRYSTAL, gust: CANYON_GUST } = ART.scene;
 
 const GF = G.toFixed(8), VF = V.toFixed(8), LANE = CANYON_GUST.lane.toFixed(1);
 const FIRE = M.fire.toFixed(1), FIRE_CORE = M.fireCore.toFixed(1);
@@ -20,6 +16,7 @@ const STREET_LAMP = M.streetLamp.toFixed(1), WINDOW_LIT = M.windowLit.toFixed(1)
 export function makeAtmosphere({ streetLamps = [], windowLights = [], fireLight } = {}) {
   const campfire = new THREE.Vector3(CAMPFIRE[0] * G, 7 * V, CAMPFIRE[1] * G);
   const uniforms = {
+    uHaze1: { value: new THREE.Color(ATMOSPHERE.hazeColors[0]) }, uHaze2: { value: new THREE.Color(ATMOSPHERE.hazeColors[1]) },
     uFog: { value: new THREE.Vector2(ATMOSPHERE.fog[0], ATMOSPHERE.fog[1]) },
     uCampfire: { value: campfire },
     uFireLight: { value: fireLight ?? new THREE.Vector4(campfire.x, campfire.y, campfire.z, 0.94) },
@@ -29,7 +26,7 @@ export function makeAtmosphere({ streetLamps = [], windowLights = [], fireLight 
   };
 
   const uniformsGLSL = /* glsl */`
-uniform vec3 uCampfire, uCrystal;
+uniform vec2 uFog; uniform vec3 uHaze1, uHaze2, uCampfire, uCrystal;
 uniform vec4 uFireLight;
 #if STREET_LAMP_COUNT > 0
 uniform vec3 uStreetLamps[STREET_LAMP_COUNT];
@@ -40,11 +37,16 @@ uniform vec4 uWindowLights[WINDOW_LIGHT_COUNT];  // xyz = 窗心，w = 朝 +X(1)
 
   // 谷口连续尘墙：向上、向两侧延伸，只按视线与地形的前后关系决定覆盖
   const functions = /* glsl */`
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 vec3 canyonDustWall(vec3 col, vec3 surface) {
   vec2 ground = surface.xz / ${GF};
   float lane = 0.5 * (ground.x + ground.y);
   if (lane > ${LANE} + 15.0) return col;
-  float along = ground.x - ground.y, x = along - uWindTime * 15.0;
+  float along = ground.x - ground.y, x = along - uTime * 15.0;
   float drift = vnoise(vec2(x / 116.0 + 0.4, 3.7)) - 0.5;
   float front = ${LANE} + 5.0 * drift, clearance = front - lane;
   if (clearance <= -4.0) return col;
@@ -52,7 +54,7 @@ vec3 canyonDustWall(vec3 col, vec3 surface) {
   float sheet = vnoise(vec2(x / 138.0 + 2.4, h / 26.0 + 5.2));
   float flowH = h + 7.0 * drift + 5.0 * (sheet - 0.5);
   float ribbons = vnoise(vec2(x / 58.0, flowH / 6.5));
-  float wisps = vnoise(vec2((along - uWindTime * 21.0) / 31.0 + 7.3, flowH / 3.6 + 2.2));
+  float wisps = vnoise(vec2((along - uTime * 21.0) / 31.0 + 7.3, flowH / 3.6 + 2.2));
   float grainFlow = smoothstep(0.18, 0.82, mix(ribbons, wisps, 0.32));
   float opticalDepth = 0.48 + 0.24 * sheet + 0.88 * grainFlow;
   float path = smoothstep(-4.0, 12.0, clearance) * smoothstep(-7.0, 12.0, h);
@@ -119,16 +121,16 @@ float crystalMistAt(vec3 offset) {
   if (exit <= 0.0) return 0.0;
   float enter = max(0.0, -halfChord - along);
   vec3 samplePoint = offset + toCamera * ((enter + exit) * 0.5 / rayScale);
-  vec2 flow = vec2(samplePoint.x - samplePoint.z - 4.0 * uWindTime, samplePoint.y + 0.19 * (samplePoint.x + samplePoint.z));
+  vec2 flow = vec2(samplePoint.x - samplePoint.z - 4.0 * uTime, samplePoint.y + 0.19 * (samplePoint.x + samplePoint.z));
   float sheets = vnoise(flow / vec2(68.0, 12.0));
-  float wisps = vnoise((flow - vec2(2.3 * uWindTime, 0.0)) / vec2(134.0, 6.0));
+  float wisps = vnoise((flow - vec2(2.3 * uTime, 0.0)) / vec2(134.0, 6.0));
   float density = 0.32 + 0.45 * smoothstep(0.22, 0.78, mix(sheets, wisps, 0.32));
   return 0.5 * (exit - enter) * crossSection * density;
 }
 vec3 applyCrystalLight(vec3 col, vec3 surface, vec3 normal, vec4 id, float visibility) {
   const float brightness = 1.10;
   vec3 offset = (surface - uCrystal) / ${GF};
-  float phase = fract(uWindTime / 4.4 + 0.14);
+  float phase = fract(uTime / 4.4 + 0.14);
   float breath = smoothstep(0.0, 0.40, phase) * (1.0 - smoothstep(0.48, 1.0, phase));
   float level = brightness * mix(0.85, 1.12, breath);
   float mist = crystalMistAt(offset) * brightness * mix(0.82, 1.11, breath);
@@ -136,7 +138,7 @@ vec3 applyCrystalLight(vec3 col, vec3 surface, vec3 normal, vec4 id, float visib
   float groundDistance = length(offset.xz);
   if (groundDistance >= CRYSTAL_LIGHT_RADIUS) return col;
   if (id.y == ${CRYSTAL_ID} && mod(id.w, 8.0) >= 4.0) {
-    float facet = 0.77 + 0.23 * max(0.0, dot(normal, uMoon));
+    float facet = 0.77 + 0.23 * max(0.0, dot(normal, uLightDir));
     return mix(col, vec3(0.57, 0.89, 1.0) * (facet * level), 0.84 * visibility);
   }
   float falloff = 1.0 - smoothstep(6.0, CRYSTAL_LIGHT_RADIUS, groundDistance);
@@ -150,7 +152,7 @@ float driftLayer(vec2 p, float surfaceY, float depth, float height, float speed)
   float layerDepth = depth - clearance * 2.0;   // 正交俯角 30°：抬高 1，沿视线前移 2
   float visible = smoothstep(0.0, 5.0, clearance) * smoothstep(823.0, 920.0, layerDepth)
                 * (1.0 - smoothstep(1040.0, 1140.0, layerDepth));
-  vec2 flow = vec2(p.x - uWindTime * speed, p.y - height);
+  vec2 flow = vec2(p.x - uTime * speed, p.y - height);
   float curl = vnoise(flow / vec2(82.0, 31.0)) * 11.0;
   float body = vnoise(vec2(flow.x / 56.0, (flow.y + curl) / 7.0));
   float wisps = vnoise(vec2(flow.x / 23.0, (flow.y + curl) / 3.5));
@@ -158,7 +160,15 @@ float driftLayer(vec2 p, float surfaceY, float depth, float height, float speed)
 }
 // core 已完成描边/远雾；这里接题材光、谷口尘墙与两层贴地尘带，顺序与重构前一致。
 vec3 applySceneFx(vec3 col, vec3 raw, float tone, vec3 wp, vec3 n0, vec4 id,
-                  float z0, vec2 windPos, float farHaze, vec3 haze) {
+                  float z0, vec2 uv, bool silhouette) {
+  vec2 windPos = (mat3(uView) * wp).xy;
+  vec2 moonInView = normalize((mat3(uView) * uLightDir).xy);
+  float moonSide = smoothstep(-0.66, 0.66, dot(uv * 2.0 - 1.0, moonInView));
+  vec3 haze = mix(uHaze1, uHaze2, 0.28 + 0.47 * moonSide);
+  float farDepth = z0 + 0.5 * max(wp.y, 0.0), far = smoothstep(uFog.x, uFog.y, farDepth);
+  float skyDust = vnoise((windPos - vec2(uTime * 3.0, 0.0)) / vec2(150.0, 54.0));
+  float farHaze = far * (0.19 + 0.28 * skyDust);
+  col = mix(col, haze, farHaze * (silhouette ? 0.85 : 1.0));
   col = canyonDustWall(col, wp);
   // 中景贴地尘带较厚，高处薄流略快，叠出疏密与剪切
   float low = driftLayer(windPos, wp.y, z0, 8.0, 24.0), high = driftLayer(windPos, wp.y, z0, 21.0, 33.0);
@@ -196,6 +206,6 @@ vec3 applySceneFx(vec3 col, vec3 raw, float tone, vec3 wp, vec3 n0, vec4 id,
     uniforms,
     uniformsGLSL,
     functions,
-    call: 'applySceneFx(col, c0.rgb, c0.a, wp, n0, i0, z0, windPos, farHaze, haze)',
+    call: 'applySceneFx(col, c0.rgb, c0.a, wp, n0, i0, z0, uv, silhouette)',
   };
 }

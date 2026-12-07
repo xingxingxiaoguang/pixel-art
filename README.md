@@ -1,6 +1,6 @@
 # pixel-art
 
-用 three.js 做的「像素风 3 渲 2」等距场景合集。渲染分辨率固定 480×270，所有几何按像素单位建模，颜色取自手调调色板，最终打包成单文件 HTML——双击即可运行，不依赖网络。
+用 three.js 做的「像素风 3 渲 2」等距场景合集。各作品自行选择像素画幅，所有几何按像素单位建模，颜色取自手调调色板，最终打包成单文件 HTML——双击即可运行，不依赖网络。
 
 | 场景 | 说明 |
 | --- | --- |
@@ -11,24 +11,22 @@
 
 三个旧场景各有自己的一份管线；`isometric-pixel-template` 是最新重构过的模板，分三层：
 `src/core/`（技术要点）、`src/theme/`（视觉语言：palette + atmosphere）、`src/scene/`（创作意图）。
-换题材重写 scene，换画风改 theme，core 不动。两条阅读主线和霓虹都市迁移示例见
+场景内容由项目定义，画风写在 theme 中。两条阅读主线和霓虹都市迁移示例见
 [`isometric-pixel-template/ARCHITECTURE.md`](isometric-pixel-template/ARCHITECTURE.md)。
 
 ## 用等距像素场景模板创作新项目
 
+AI 创作入口见 [模板 AGENTS.md](isometric-pixel-template/AGENTS.md)。
+
 ```bash
-cd isometric-pixel-template
-node build.mjs          # 地面 + 像素相位 + 行数预算，全过才出 index.html
-npm run check           # 单独跑三项检查
-npm run shot            # 按 art.json 的 frames 出 480×270 帧
+npm run scene:new -- my-scene
+cd my-scene
+npm install
+npm run build
 ```
 
-- **读什么**：`src/core/`（820 行）是技术要点，`src/theme/`（342 行）是这一版的视觉语言，
-  `src/scene/`（1237 行）是废土村的创作意图。新项目复制 `src/core` + `src/theme` + `config.js` +
-  `main.js` + `export.js` + `art.json`，重写 `src/scene/` 即可。
-- **换风格**：先填 `scene/README.md` 的 10 行 brief → `theme/palette.js`（气质）→
-  `theme/atmosphere.js`（光）→ `scene/terrain.js` → `scene/buildings.js` / `scene/props.js` →
-  `scene/world.js`；相机和后期描边不用碰。
+- **起步内容**：空场景、空色板与空美术配置。新项目可直接构建，画幅、几何、地面、机位和动画由作品选择。完整的废土村保存在模板目录中供参考。
+- **创作入口**：将用户的意图记入 `src/scene/README.md`，按需要定义几何、材质与 `art.json` 参数。
 - **预算**：`tools/check-lines.mjs` 卡 `src/core/` ≤1000 行，总行数对基线只许变少。
 - 完整说明见 [`isometric-pixel-template/README.md`](isometric-pixel-template/README.md) 和
   [`ARCHITECTURE.md`](isometric-pixel-template/ARCHITECTURE.md)。
@@ -43,6 +41,7 @@ isometric-pixel-template/   等距像素场景模板 · 内含暖风废土示例
 ├── ARCHITECTURE.md         两条阅读主线、三档知识、霓虹都市迁移示例
 ├── src/
 │   ├── core/               技术要点（与题材无关）
+│   │   ├── world.js        地面、材质和网格接入
 │   │   ├── kit.js          像素单位建模（box/gable/cyl/ribbon/rock + 建筑原语）
 │   │   ├── shaders.js      三阶 LUT 光照、阴影、ID/法线 pass、后期描边/雾
 │   │   ├── pipeline.js     五趟渲染、RT、阴影拟合、整数缩放、机位、freeze
@@ -51,14 +50,14 @@ isometric-pixel-template/   等距像素场景模板 · 内含暖风废土示例
 │   │   ├── palette.js      53 个材质 × 5 行调色板（亮/中/暗/描边/冷调投影）
 │   │   └── atmosphere.js   题材光：篝火、水晶、路灯、窗光、尘墙
 │   ├── scene/              创作意图（换题材重写）
-│   │   ├── README.md       10 行创作 brief 模板 + 废土/霓虹示例
+│   │   ├── README.md       废土/霓虹创作示例
 │   │   ├── terrain.js      地面绘制、崖壁、台地
 │   │   ├── buildings.js    主屋、工坊、水塔、瞭望塔、集市、帐篷
 │   │   ├── props.js        路灯、围栏、井、篝火、载具残骸、前景大件
 │   │   ├── fx.js           火、烟、旗、尘卷风、近景沙粒
 │   │   └── world.js        场景编排、按深度分桶的整块空气透视、动画
 │   ├── config.js           像素单位、相机、地面网格、大气
-│   ├── main.js             浏览器入口（事件 + 15fps 循环）
+│   ├── main.js             脚本入口与可选动画循环
 │   ├── export.js           GLB 导出 + 顶点色烘焙
 │   └── art.json            相机 / 大气 / 描边分组 / 机位
 └── shots/                  过程截图（不纳入版本库）
@@ -116,7 +115,7 @@ node build.mjs          # 输出 index.html
 node build.mjs --watch  # 监听改动
 ```
 
-## 操作
+## 旧场景的页面操作
 
 | 操作 | 说明 |
 | --- | --- |
@@ -128,7 +127,7 @@ node build.mjs --watch  # 监听改动
 
 ## 地面质感：约定与自动检查
 
-地面是 512² 的材质索引图，1 个格点 = 屏幕上 2×1 的亮点。**单像素的高对比细节**放大后就是一颗“芝麻点”，
+使用索引地面的作品自行定义覆盖范围，1 个格点 = 屏幕上 2×1 的亮点。**单像素的高对比细节**放大后就是一颗“芝麻点”，
 整片撒开就是满屏噪点——这类画法很容易被下一个场景照抄。因此仓库把规则做进了工具链：
 
 - `tools/groundkit.mjs`：成团碎石 `speckle()`、浮土 `dustPatch()`、去孤岛 `denoise()`、量化 `measureNoise()`；
@@ -143,7 +142,7 @@ node tools/check-ground.mjs mining-village
 
 细节规则与新增场景清单见 [AGENTS.md](AGENTS.md)。
 
-## 技术要点
+## 随附场景采用的画法
 
 1. **像素网格**：正交相机 45° 方位 / 30° 俯角，1 地面像素 = √2 世界单位、1 垂直像素 = 2/√3，几何坐标取整到像素，棱边落在像素边界。
 2. **颜色**：每个材质只有 3 阶明暗 + 描边 + 冷调投影，存进 5 行 LUT；明暗靠门限切档，不做平滑光照，也没有抗锯齿。

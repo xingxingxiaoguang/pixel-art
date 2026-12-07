@@ -4,6 +4,7 @@
   "description": "像素风 3 渲 2 等距场景合集：构建守门与共享工具",
   "scripts": {
     "check": "node tools/check-ground.mjs",
-    "check:update": "node tools/check-ground.mjs --update"
+    "check:update": "node tools/check-ground.mjs --update",
+    "scene:new": "node tools/new-scene.mjs"
   }
 }

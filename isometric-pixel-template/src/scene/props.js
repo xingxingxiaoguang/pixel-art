@@ -130,7 +130,7 @@ function well(k, x, z) {
 
 function campfire(k, x, z) {
   k.group(kk => {
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.3; kk.rock(x + Math.cos(a) * 5, 0.8, z + Math.sin(a) * 5, 1.4, 1.1, 1.4, M.stone, 300 + i); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.3; kk.rock(x + Math.cos(a) * 5, 0.8, z + Math.sin(a) * 5, 1.4, 1.1, 1.4, M.stone, 300 + i, true); }
     kk.cylX(x - 4, x + 4, 1, z - 1, 1, 6, M.woodDark); kk.cylX(x - 3, x + 3, 1.7, z + 1.5, 1, 6, M.woodDark, 0.5);
     kk.cylZ(z - 9, z - 3, x - 10, 1.3, 1.3, 6, M.wood); kk.cylZ(z + 2, z + 8, x + 10, 1.3, 1.3, 6, M.wood);
     kk.f(F_NOLINE);
@@ -204,8 +204,8 @@ function scarecrow(k, x, z) {
 
 function bush(k, x, z, r, seed) {
   k.group(kk => {
-    kk.rock(x, r * 0.5, z, r, r * 0.75, r, M.bush, seed);
-    if (seed % 3 === 0) kk.rock(x + r, r * 0.3, z + 1, r * 0.6, r * 0.5, r * 0.6, M.cactusDark, seed + 1);
+    kk.rock(x, r * 0.5, z, r, r * 0.75, r, M.bush, seed, true);
+    if (seed % 3 === 0) kk.rock(x + r, r * 0.3, z + 1, r * 0.6, r * 0.5, r * 0.6, M.cactusDark, seed + 1, true);
   });
 }
 function tuft(k, x, z, seed) {
@@ -250,7 +250,7 @@ function rockCluster(k, x, z, n, seed) {
   k.group(kk => {
     for (let i = 0; i < n; i++) {
       const r = 2 + rnd() * 4, ox = (rnd() - 0.5) * 10, oz = (rnd() - 0.5) * 8;
-      kk.rock(x + ox, r * 0.55, z + oz, r, r * (0.7 + rnd() * 0.5), r * (0.7 + rnd() * 0.5), rnd() < 0.4 ? M.rockPale : (rnd() < 0.5 ? M.rock : M.rockB), seed + i * 13);
+      kk.rock(x + ox, r * 0.55, z + oz, r, r * (0.7 + rnd() * 0.5), r * (0.7 + rnd() * 0.5), rnd() < 0.4 ? M.rockPale : (rnd() < 0.5 ? M.rock : M.rockB), seed + i * 13, true);
     }
   });
 }
@@ -272,16 +272,16 @@ function brokenWall(k, x, z, len, seed) {
       kk.box(x + i, z, w, 4, 0, Math.max(2, hh), M.stone);
       for (let y = 1; y < hh; y += 2) kk.wallZ(z + 4, x + i, x + i + w, y, y + 1, M.joint, 1, 0.07);
     }
-    kk.rock(x - 1, 1, z + 1, 2.5, 2, 2.5, M.stone, seed);
-    kk.rock(x + len - 1, 0.8, z + 3, 2, 1.6, 2, M.rockB, seed + 3);
+    kk.rock(x - 1, 1, z + 1, 2.5, 2, 2.5, M.stone, seed, true);
+    kk.rock(x + len - 1, 0.8, z + 3, 2, 1.6, 2, M.rockB, seed + 3, true);
   });
 }
 
 function bigRock(k, x, z, r, seed) {
   const rnd = mulberry32(seed);
   k.group(kk => {
-    kk.rock(x, r * 0.42, z, r, r * 0.75, r * (0.8 + rnd() * 0.4), M.rock, seed);
-    kk.rock(x + r * 0.7, r * 0.22, z + r * 0.5, r * 0.55, r * 0.5, r * 0.6, M.rockB, seed + 1);
+    kk.rock(x, r * 0.42, z, r, r * 0.75, r * (0.8 + rnd() * 0.4), M.rock, seed, true);
+    kk.rock(x + r * 0.7, r * 0.22, z + r * 0.5, r * 0.55, r * 0.5, r * 0.6, M.rockB, seed + 1, true);
     kk.tbox(x - r * 1.2, z - r * 1.1, r * 2.6, r * 1.6, 0, 2, 3, 3, M.sand);
   });
 }
@@ -343,8 +343,8 @@ export function buildProps(k, gp) {
   for (const [x, z, h, s] of [[100, 198, 12, 1], [300, 130, 13, 2], [40, 140, 11, 3], [190, 40, 12, 4], [140, 300, 10, 5], [340, 96, 12, 6], [70, 60, 9, 7]]) deadTree(k, x, z, h, s);
   for (const [x, z, r, s] of [[70, 132, 5, 1], [100, 146, 4, 2], [172, 168, 5, 3], [240, 152, 6, 4], [282, 150, 5, 5], [350, 122, 7, 6], [20, 200, 5, 7], [55, 284, 5, 8], [180, 284, 6, 9], [120, 62, 5, 10], [170, 52, 4, 11], [62, 100, 4, 12], [34, 112, 5, 13], [310, 220, 6, 14], [268, 176, 5, 15]]) {
     k.group(kk => {
-      kk.rock(x, r * 0.45, z, r, r * 0.8, r * 0.85, s % 2 ? M.rock : M.rockPale, 500 + s);
-      kk.rock(x + r * 0.8, r * 0.25, z + r * 0.5, r * 0.5, r * 0.45, r * 0.5, M.rockB, 600 + s);
+      kk.rock(x, r * 0.45, z, r, r * 0.8, r * 0.85, s % 2 ? M.rock : M.rockPale, 500 + s, true);
+      kk.rock(x + r * 0.8, r * 0.25, z + r * 0.5, r * 0.5, r * 0.45, r * 0.5, M.rockB, 600 + s, true);
     });
   }
 
@@ -363,7 +363,7 @@ export function buildProps(k, gp) {
     const r = rnd();
     if (r < 0.62) tuft(k, x, z, n);
     else if (r < 0.87) bush(k, x + 0.5, z + 0.5, 1.5 + rnd() * 1.8, n);
-    else k.group(kk => kk.rock(x + 0.5, 1, z + 0.5, 1.5 + rnd() * 2, 1 + rnd() * 1.6, 1.5 + rnd() * 2, rnd() < 0.5 ? M.rock : M.rockPale, n));
+    else k.group(kk => kk.rock(x + 0.5, 1, z + 0.5, 1.5 + rnd() * 2, 1 + rnd() * 1.6, 1.5 + rnd() * 2, rnd() < 0.5 ? M.rock : M.rockPale, n, true));
     placed++;
   }
   return streetLamps;

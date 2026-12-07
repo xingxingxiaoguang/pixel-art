@@ -48,8 +48,8 @@ function mainHall(k, windowLights) {
     // 南立面：墙板 + 竖向压型缝 + 门/窗，一次声明
     const face = kk.wallWithOpenings('z', 108, 96, 144, 1, 17, M.sheet, [
       { at: 116, w: 8, y: 0, h: 13, kind: 'door', fill: M.dark, frame: M.woodDark, knobMat: M.yellow, inner: M.wood },
-      { at: 102, w: 7, y: 7, h: 6, kind: 'window', glass: M.windowLit, frame: M.woodDark },
-      { at: 130, w: 7, y: 7, h: 6, kind: 'window', glass: M.windowLit, frame: M.woodDark },
+      { at: 102, w: 7, y: 7, h: 6, kind: 'window', mullions: true, glass: M.windowLit, frame: M.woodDark },
+      { at: 130, w: 7, y: 7, h: 6, kind: 'window', mullions: true, glass: M.windowLit, frame: M.woodDark },
     ], { seams: { step: 4, mat: M.sheetDark, from: 3 }, skirt: { h: 3, mat: M.rustDark } });
     for (const o of face) if (o.kind === 'window') windowLights.push([(o._px[0] + o._px[1]) / 2, (o._px[2] + o._px[3]) / 2, 108.3, 'z']);
     winX(kk, 144, 82, 8, 6, 6, true, windowLights);
@@ -95,7 +95,7 @@ function workshop(k) {
     // +z 面：侧门、窗、警示条
     kk.wallWithOpenings('z', 190, 56, 100, 1, 11, M.sheetDark, [
       { at: 62, w: 6, y: 0, h: 9, kind: 'door', fill: M.wood, frame: M.woodDark, knobMat: M.yellow },
-      { at: 78, w: 10, y: 5, h: 5, kind: 'window', glass: M.glass, frame: M.woodDark },
+      { at: 78, w: 10, y: 5, h: 5, kind: 'window', mullions: true, glass: M.glass, frame: M.woodDark },
     ]);
     for (let x = 56; x < 100; x += 4) kk.wallZ(190, x, x + 2, 11, 12, M.yellow, 1, 0.1);
     kk.box(58, 190, 1, 1, 1, 12, M.iron);

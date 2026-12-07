@@ -3,46 +3,17 @@ import * as THREE from 'three';
 import { G, V, VIEW_W, PAN_LIMIT, CAM_DIR, SCREEN_R, SCREEN_U } from '../config.js';
 import { M } from '../theme/palette.js';
 import { Kit } from '../core/kit.js';
-import { GroundPainter } from '../core/ground.js';
-import { shared, makeToonMat, makeNormalMat, makeIdMat } from '../core/shaders.js';
+import { surface } from '../theme/surface.js';
+import { createWorld } from '../core/world.js';
 import { paintGround, buildTerrain } from './terrain.js';
 import { buildBuildings } from './buildings.js';
 import { buildProps } from './props.js';
 import { fireFrames, smokeFrames, flagFrames, buildWheel, buildTumbleweed, buildDryLeaf, buildPlasticBag, nearSand } from './fx.js';
-import { makeAtmosphere, ATMOSPHERE, CAMPFIRE, CANYON_GUST, MOON } from '../theme/atmosphere.js';
+import { makeAtmosphere, ATMOSPHERE, CAMPFIRE, CANYON_GUST } from '../theme/atmosphere.js';
 
 export function buildWorld() {
-  const scene = new THREE.Scene();
-  const gp = new GroundPainter();
-  paintGround(gp);
-  shared.tGround.value = gp.texture();
-  shared.uGround.value.set(gp.x0, gp.z0, gp.n);   // 地面贴图：像素坐标 → uv
-
-  const mats = { toon: makeToonMat(false), normal: makeNormalMat(), id: makeIdMat(false) };
-  const gmats = { toon: makeToonMat(true), normal: makeNormalMat(), id: makeIdMat(true) };
-  // 每个网格一份 toon 材质，只把 uHaze 独立出来；normal/id 共用
-  const addMesh = (kit, cast, mm = mats, haze = 0) => {
-    const m = new THREE.Mesh(kit.toGeometry(), null);
-    if (cast) m.layers.enable(1);
-    const toon = mm.toon.clone();
-    toon.uniforms = Object.assign({}, mm.toon.uniforms, { uHaze: { value: haze } });
-    m.userData.mats = { toon, normal: mm.normal, id: mm.id };
-    m.material = toon;
-    scene.add(m);
-    return m;
-  };
-
-  // 地面：一张 576×576 材质索引图，盖住整个地面范围
-  const x0 = gp.x0 * G, x1 = (gp.x0 + gp.n) * G;
-  const gg = new THREE.BufferGeometry();
-  gg.setAttribute('position', new THREE.Float32BufferAttribute([x0, 0, x0, x1, 0, x1, x1, 0, x0, x0, 0, x0, x0, 0, x1, x1, 0, x1], 3));
-  gg.setAttribute('normal', new THREE.Float32BufferAttribute(Array(18).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-  gg.setAttribute('aInfo', new THREE.Float32BufferAttribute(Array(24).fill(0).map((_, i) => i % 4 === 3 ? 1 : 0), 4));
-  const ground = new THREE.Mesh(gg, gmats.toon);
-  ground.userData.mats = gmats;
-  scene.add(ground);
-
-  const k = new Kit();
+  const { scene, ground, gp, addMesh } = createWorld(paintGround, surface);
+  const k = new Kit('prop');
   buildTerrain(k);
   const windowLights = buildBuildings(k);
   const streetLamps = buildProps(k, gp);
@@ -54,7 +25,7 @@ export function buildWorld() {
     return Math.min(H.max, Math.round((H.base + f * f * H.curve) / 0.08) * 0.08);
   };
   const buckets = k.splitByDepth((x, y, z) => Math.round(hazeOf(x, y, z) / 0.08), 12);
-  for (const [b, kit] of [...buckets].sort((a, c) => a[0] - c[0])) addMesh(kit, true, mats, b * 0.08);
+  for (const [b, kit] of [...buckets].sort((a, c) => a[0] - c[0])) addMesh(kit, true, { uHaze: { value: b * 0.08 } });
 
   // ── 动态元素：多帧网格 + 步进切换 ──
   const updaters = [];
@@ -70,13 +41,10 @@ export function buildWorld() {
   const flames = fireFrames(...CAMPFIRE);
   const flameLights = flames.map(({ light: [x, y, z, intensity] }) => new THREE.Vector4(x * G, y * V, z * G, intensity));
   const campfireLight = flameLights[0].clone();
-  let lastFireTime = 0;
   anim(flames.map(({ kit }) => kit), 8, (i, seconds) => {
-    const dt = seconds - lastFireTime, target = flameLights[i];
-    const intensity = THREE.MathUtils.damp(campfireLight.w, target.w, 7, dt);
-    campfireLight.lerp(target, 1 - Math.exp(-11 * dt));
-    campfireLight.w = intensity;
-    lastFireTime = seconds;
+    const previous = (i + flameLights.length - 1) % flameLights.length;
+    const phase = (seconds * 8) % 1;
+    campfireLight.lerpVectors(flameLights[previous], flameLights[i], 1 - Math.exp(-4 * phase));
   });
   anim(smokeFrames(132.5, 37, 75.5, 4), 8);
   anim(smokeFrames(26.5, 21, 47.5, 4), 8);
@@ -89,18 +57,12 @@ export function buildWorld() {
   const B = new THREE.Matrix4().makeBasis(new THREE.Vector3(...SCREEN_R), new THREE.Vector3(...SCREEN_U), new THREE.Vector3(...CAM_DIR));
   const hub = new THREE.Vector3(22 * G, 34 * V, 92 * G), Rz = new THREE.Matrix4();
   const hubAlongWind = (hub.x - hub.z) / G;
-  let wheelAngle = 0, wheelSpeed = 0.55, lastWheelTime = 0;
+  const gustRate = 2 * Math.PI * CANYON_GUST.speed / CANYON_GUST.spacing;
+  const gustPhase = 2 * Math.PI * (hubAlongWind / CANYON_GUST.spacing + CANYON_GUST.phase);
   updaters.push((_, seconds) => {
-    const dt = Math.min(0.25, seconds - lastWheelTime);
-    lastWheelTime = seconds;
-    const travel = (hubAlongWind - seconds * CANYON_GUST.speed) / CANYON_GUST.spacing + CANYON_GUST.phase;
-    const phase = travel - Math.round(travel);
-    const gust = THREE.MathUtils.smoothstep(phase, -0.48, -0.06) * (1 - THREE.MathUtils.smoothstep(phase, 0.04, 0.31));
-    wheelSpeed = THREE.MathUtils.damp(wheelSpeed, 0.55 + 1.15 * gust, 1.3, dt);
-    wheelAngle = (wheelAngle + wheelSpeed * dt) % (2 * Math.PI);
-    const c = Math.cos(wheelAngle), s = Math.sin(wheelAngle);
-    Rz.set(c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-    wheel.matrix.copy(B).multiply(Rz).setPosition(hub);
+    // 对随阵风周期变化的角速度积分，任意时间都可直接求姿态。
+    const angle = 1.1 * seconds + 0.55 * (Math.sin(gustPhase) - Math.sin(gustPhase - seconds * gustRate)) / gustRate;
+    wheel.matrix.copy(B).multiply(Rz.makeRotationZ(angle)).setPosition(hub);
     wheel.matrixWorldNeedsUpdate = true;
   });
 
@@ -158,5 +120,5 @@ export function buildWorld() {
   });
 
   const atmosphere = makeAtmosphere({ streetLamps, windowLights, fireLight: campfireLight });
-  return { scene, updaters, bounds: [-125, 0, -125, 412, 70, 412], lightDir: MOON, ground, streetLamps, windowLights, campfireLight, atmosphere, skyColor: ATMOSPHERE.skyColor, groups: k.groupNames };
+  return { scene, updaters, bounds: [-125, 0, -125, 412, 70, 412], ground, streetLamps, windowLights, campfireLight, atmosphere, skyColor: ATMOSPHERE.skyColor, groups: k.groupNames };
 }

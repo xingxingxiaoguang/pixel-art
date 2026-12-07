@@ -36,7 +36,7 @@ const manifest = {
   camera: art.camera,
   atmosphere: art.atmosphere,
   outline: art.outline,
-  frames: art.frames,
+  frames: art.frames ?? [],
   assets: { glb: 'model.glb', page: 'index.html' },
   builtAt: new Date().toISOString(),
 };

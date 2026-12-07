@@ -1,23 +1,6 @@
-# 创作意图 brief（先填这个，再写代码）
+# 题材参考
 
-`scene/` 回答的是“这里有什么、在哪、什么在动”，不是“像素怎么渲染”。
-渲染契约在 `src/core/`，视觉语言在 `src/theme/`。换题材时先填完下面 10 行，再动
-`terrain/buildings/props/fx/world`。
-
-## 10 行 brief
-
-```md
-一句话：<谁在这里、做什么、为什么值得看>
-地标：<第一眼认出的 3 个东西>
-色板：<主色 / 辅色 / 自发光 / 阴影偏色>
-光：<主光方向与颜色；补光；哪些东西自己发光>
-地面：<硬/软、干/湿、干净/脏；人走哪里>
-建筑语言：<盒子/坡顶/圆柱/塔；屋顶和立面特征>
-生活痕迹：<3 样能说明有人住的物件>
-动态：<3 样会动的东西，节奏是多少>
-不做什么：<明确排除的风格/元素>
-验收机位：<hero / 街角 / 巷口 / 远景，各自证明什么>
-```
+以下为两份独立作品的创作选择。新项目的 brief 由用户的题意决定。
 
 ## 废土村示例（当前版本）
 
@@ -32,7 +15,7 @@
 - 不做什么：不要霓虹、不要玻璃幕墙、不要满屏单像素噪点。
 - 验收机位：hero 看全村；house/tower/gate 看三处地标。
 
-## 霓虹都市示例（换题材时这样填）
+## 另一种题材：霓虹都市
 
 - 一句话：雨夜下等客的街角，霓虹比人更亮。
 - 地标：退台塔顶招牌、天桥、巷口自动售货机。
@@ -44,36 +27,3 @@
 - 动态：雨丝、蒸汽、招牌闪烁、车流光带，全部 8fps。
 - 不做什么：不要沙地/锈红/篝火；不要真 bloom/真反射（当前管线没有）。
 - 验收机位：街角看塔顶招牌；天桥看纵深；巷口看生活痕迹。
-
-## 写完 brief 之后的文件顺序
-
-1. `terrain.js`：先画地面，跑 `node ../tools/check-ground.mjs .`。
-2. `buildings.js`：先做 1 个地标剪影，再做 2 个陪衬体量。
-3. `props.js`：先放 3 样生活痕迹，不要先铺满。
-4. `fx.js`：只做 brief 里列出的动态；每样都要能 8fps 演。
-5. `world.js`：最后拼装，返回下面的契约。
-
-## `world.js` 的返回契约
-
-```js
-{
-  scene, updaters, bounds, ground, lightDir,
-  streetLamps, windowLights, campfireLight,
-  atmosphere, skyColor, groups
-}
-```
-
-- `updaters(t, seconds)`：`t` 是 8 步/秒的量化时间；截图时会被 `freeze(t)` 固定。
-- `bounds`：`[minX, minY, minZ, maxX, maxY, maxZ]`，给 4096 阴影相机拟合。
-- `lightDir`：主光方向；不传时 core 用中性默认方向。
-- `streetLamps / windowLights / campfireLight`：题材光的位置/颜色；没有就空数组/`null`。
-- `atmosphere`：`theme/atmosphere.js` 的 `makeAtmosphere()` 返回值；没有就省略。
-- `groups`：`kit.tag()` 收集的组名，必须和 `art.json` 的 `outline.groups` 对得上。
-
-## 不要做的事
-
-- 不要在 `scene/` 里重写渲染 pass、描边、抖动；那些是 `core/`。
-- 不要把题材光直接写进 `core/shaders.js`；走 `theme/atmosphere.js` 的 fx 注入。
-- 不要用逐像素高对比点画地面细节；用 `groundkit` 的 `speckle/dustPatch/denoise`。
-- 不要给每盏灯加 shadow map；当前只有一盏方向光投影。
-- 不要承诺模板没有的效果（bloom、SSR、骨骼动画）；先看 `ARCHITECTURE.md` 的“需要你补的东西”。
