@@ -5,6 +5,7 @@
 | 场景 | 说明 |
 | --- | --- |
 | [`isometric-pixel-template/`](isometric-pixel-template) | **等距像素场景模板** · [修帆所选项预览](isometric-pixel-template/preview.html)，在相同机位比较铺地、边线与投影配色 |
+| [`wasteland-village/`](wasteland-village) | 暖风废土 · 新手村：月夜篝火、屋顶哨塔、水塔与风车，索引地面上的废土聚落 |
 | [尘港 · 07 号聚落](dusthaven/index.html) | 从原三维模型、UV 材质与 24×24 地块烘焙的二维村落，含全景、入口与修理铺。[场景源文件](dusthaven) |
 | [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
 | [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |

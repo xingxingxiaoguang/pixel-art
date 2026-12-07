@@ -1,0 +1,88 @@
+{
+  "$comment": "美术配置：相机、机位、空气透视、描边分组。改这里不用碰代码。",
+  "camera": {
+    "target": [
+      135,
+      135
+    ],
+    "dist": 1000,
+    "dir": [
+      0.61237244,
+      0.5,
+      0.61237244
+    ],
+    "panLimit": 106,
+    "zooms": [
+      480,
+      240,
+      160
+    ]
+  },
+  "atmosphere": {
+    "fog": [
+      1020,
+      1190
+    ],
+    "haze": {
+      "origin": 1234,
+      "near": 930,
+      "far": 1290,
+      "base": 0.04,
+      "curve": 0.9,
+      "max": 0.86
+    },
+    "skyColor": "#485669"
+  },
+  "outline": {
+    "default": "#241d18",
+    "blend": 0.7,
+    "groups": {
+      "house": "#2a2119",
+      "workshop": "#2a2119",
+      "waterTower": "#2a2119",
+      "lookout": "#2a2119",
+      "bus": "#8f4f2c",
+      "windmill": "#2a2119",
+      "market": "#2a2119",
+      "tents": "#2a2119",
+      "arch": "#2a2119",
+      "fence": "#2a2119",
+      "tree": "#1d2418",
+      "prop": "#241d18"
+    }
+  },
+  "frames": [
+    {
+      "name": "hero",
+      "target": [
+        135,
+        135
+      ],
+      "zoom": 0
+    },
+    {
+      "name": "house",
+      "target": [
+        120,
+        88
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "tower",
+      "target": [
+        200,
+        56
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "gate",
+      "target": [
+        256,
+        136
+      ],
+      "zoom": 1
+    }
+  ]
+}

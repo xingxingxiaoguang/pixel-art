@@ -1,0 +1,22 @@
+{
+  "name": "wasteland-village",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "暖风废土 · 新手村（Three.js 3渲2）：480×270 等距像素场景资产，分三层组织并打包为单文件 HTML",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "node ../tools/check-ground.mjs . && node ../tools/check-pixels.mjs . && node ../tools/check-lines.mjs .",
+    "shot": "node ../tools/shot.mjs .",
+    "golden": "node ../tools/golden.mjs .",
+    "golden:update": "node ../tools/golden.mjs . --update",
+    "export": "node ../tools/export-glb.mjs ."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
