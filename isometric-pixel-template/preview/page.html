@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创作选项</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#263a36;--quiet:#52645e;--rule:#cad0c1;--paper:#f7f7ed;--deep:#2d554b}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1580px;margin:auto;padding:clamp(16px,3vw,40px)}
+header,nav,.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:24px}
+h1{margin:0;font:600 clamp(24px,3vw,40px)/1.25 ui-serif,serif;letter-spacing:.04em}
+a{color:var(--deep);text-underline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(242px,290px);gap:clamp(20px,3vw,40px)}
+.stage{height:clamp(560px,64vh,760px);display:grid;place-items:center;background:#e9e6d5;overflow:hidden}
+img{display:block;image-rendering:pixelated}
+.bar{justify-content:space-between;margin-top:14px}
+label,legend,summary{font-weight:650}
+fieldset{border:0;border-bottom:1px solid var(--rule);padding:0 0 17px;margin:0 0 16px;min-width:0}
+legend{padding:0;margin-bottom:8px}
+select,button{font:inherit;color:inherit}
+select{background:var(--paper);padding:4px 8px;border:1px solid #9aab9e;border-radius:4px}
+.buttons{display:flex;gap:4px;flex-wrap:wrap}
+button{border:1px solid #b2bbae;background:transparent;border-radius:4px;padding:5px 9px;cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #8f5d25;outline-offset:3px}
+p,figcaption{color:var(--quiet);margin:8px 0 0;font-size:14px}figure{margin:0;min-width:0}
+details{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;background:#ebeede;padding:12px}
+@media(max-width:1319px){.layout{grid-template-columns:1fr}#controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+@media(max-width:780px){.stage{height:clamp(240px,62vw,480px)}#controls{display:block}header{gap:10px}.bar{gap:8px}}
+</style>
+<main>
+<header><h1></h1><nav><a id="play" href="index.html">播放此机位的原作动画</a><a href="CAPABILITIES.md">完整能力地图</a><a href="references/README.md">单项实验</a></nav></header>
+<div class="layout">
+<figure>
+<div class="stage" id="stage"><img id="view" alt="修帆所定帧"></div>
+<div class="bar"><label>机位 <select id="frame"></select></label><figcaption id="caption"></figcaption></div>
+<p id="study"></p>
+</figure>
+<section aria-label="创作选项"><div id="controls"></div><button id="reset" type="button">恢复作品选择</button>
+<details><summary>在新项目中使用这组选择</summary><pre id="command"></pre><pre id="config"></pre></details>
+</section></div>
+</main>
+<script>
+const {title,catalog,authored,frames,time,variants}=/*__PIXELS__*/;
+document.querySelector('h1').textContent=title;
+document.title=title+' · 创作选项';
+const axes=Object.keys(catalog), get=id=>document.getElementById(id);
+const frameSelect=get('frame'), image=get('view'), stage=get('stage');
+const groups=new Map();
+for(const frame of frames) frameSelect.add(new Option(frame.label,frame.name));
+for(const [key,{label,options}] of Object.entries(catalog)){
+  const field=document.createElement('fieldset'), legend=document.createElement('legend');
+  const buttons=document.createElement('div'), note=document.createElement('p');
+  legend.textContent=label;buttons.className='buttons';
+  for(const [value,[name]] of Object.entries(options)){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=name;button.dataset.value=value;
+    button.onclick=()=>select({...state,[key]:value});
+    buttons.append(button);
+  }
+  field.append(legend,buttons,note);get('controls').append(field);
+  groups.set(key,{buttons,note});
+}
+let state={}, frame;
+function readHash(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  const choices={...authored};
+  for(const k of axes) if(Object.hasOwn(catalog[k].options,p.get(k))) choices[k]=p.get(k);
+  return {...choices,frame:frames.some(f=>f.name===p.get('frame'))?p.get('frame'):frames[0].name};
+}
+function select(next){
+  const p=new URLSearchParams();
+  for(const k of axes) if(next[k]!==authored[k]) p.set(k,next[k]);
+  if(next.frame!==frames[0].name) p.set('frame',next.frame);
+  location.hash=p.toString();
+  render(next);
+}
+function fit(){
+  if(!image.naturalWidth) return;
+  const dpr=devicePixelRatio, fit=Math.min(stage.clientWidth*dpr/image.naturalWidth,stage.clientHeight*dpr/image.naturalHeight);
+  const scale=fit<1?1/Math.ceil(1/fit):Math.floor(fit);
+  image.style.width=image.naturalWidth*scale/dpr+'px';
+  image.style.height=image.naturalHeight*scale/dpr+'px';
+}
+function render(next){
+  state=next;frame=frames.find(f=>f.name===state.frame);frameSelect.value=frame.name;
+  get('study').textContent=frame.study??'';
+  get('play').hash=frame.name;
+  const choices=Object.fromEntries(axes.map(k=>[k,state[k]]));
+  for(const k of axes){
+    const {buttons,note}=groups.get(k);
+    for(const b of buttons.children) b.setAttribute('aria-pressed',String(b.dataset.value===state[k]));
+    note.textContent=catalog[k].options[state[k]][1];
+  }
+  image.alt=title+' · '+frame.label+' · '+axes.map(k=>catalog[k].options[state[k]][0]).join('、');
+  image.src=variants[axes.map(k=>state[k]).join('/')][frame.name];
+  get('config').textContent=JSON.stringify({choices},null,2);
+  get('command').textContent='npm run scene:new -- my-scene --example harbour '+axes.map(k=>'--choose '+k+'='+state[k]).join(' ');
+}
+image.onload=()=>{fit();get('caption').textContent=image.naturalWidth+' × '+image.naturalHeight+' px · '+time+' 秒';};
+frameSelect.onchange=()=>select({...state,frame:frameSelect.value});
+get('reset').onclick=()=>select({...authored,frame:state.frame});
+addEventListener('hashchange',()=>render(readHash()));
+new ResizeObserver(fit).observe(stage);
+render(readHash());
+</script>
+</html>

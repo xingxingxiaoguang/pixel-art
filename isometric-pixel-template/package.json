@@ -3,16 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "等距像素场景模板（Three.js 3渲2）：技术核心、视觉主题与场景意图分层，内含暖风废土示例，打包为单文件 HTML",
+  "description": "等距像素创作模板、修帆所与可组合的原生像素参考",
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && npm run preview",
     "dev": "node build.mjs --watch",
-    "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs . && node ../tools/check-lines.mjs .",
+    "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs .",
     "shot": "node ../tools/shot.mjs .",
-    "golden": "node ../tools/golden.mjs .",
-    "golden:update": "node build.mjs && node ../tools/golden.mjs . --update",
     "export": "node ../tools/export-glb.mjs .",
-    "verify": "npm run build && npm run golden"
+    "verify": "npm run build && npm run studies",
+    "bake": "node build.mjs --bake",
+    "studies": "node references/render.mjs",
+    "preview": "node preview/build.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

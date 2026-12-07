@@ -1,0 +1,9 @@
+node_modules/
+shots/
+.DS_Store
+export/
+
+# 烘焙帧是可独立消费的作品交付物。
+!baked/*.png
+!baked/*.webp
+render.html

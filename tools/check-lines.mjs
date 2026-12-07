@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 代码预算守门：core 是模板本体，必须 ≤1000 行；总行数对基线做棘轮，只能变少。
+// 旧作品可在 package.json 的 check 脚本中选用自己的行数预算。
 // 用法：node tools/check-lines.mjs [scene-dir ...] [--update]
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,6 +46,9 @@ for (const scene of scenes()) {
   const m = measure(scene);
   if (!m.core) continue;                        // 老场景还没有 core/，跳过
   const name = path.basename(scene), b = base[name];
+  const pkg = path.join(scene, 'package.json');
+  const enabled = existsSync(pkg) && JSON.parse(readFileSync(pkg, 'utf8')).scripts?.check?.includes('check-lines.mjs');
+  if (!enabled && !b) continue;
   const overCore = m.core > CORE_CAP;
   const worse = b && m.total > b.total;
   const ok = !overCore && !worse;

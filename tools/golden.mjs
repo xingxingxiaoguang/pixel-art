@@ -1,21 +1,22 @@
 // node tools/golden.mjs <scene-dir> [--frame hero] [--update]
 // v2：每个机位保存原生尺寸和 base/final 两张亮度指纹。旧场景沿用 v1。
 import assert from 'node:assert/strict';
+import { verifyBake } from './lib/verify-bake.mjs';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { openScene, frameNames } from './lib/capture.mjs';
+import { renderPage, openScene, frameNames } from './lib/capture.mjs';
 
 const GRID = [32, 18], TIME = 0.75, TOLERANCE = 0.06;
 const { positionals, values } = parseArgs({
   allowPositionals: true, options: { frame: { type: 'string' }, update: { type: 'boolean' } },
 });
 const dir = path.resolve(positionals[0] ?? '.');
-const html = path.join(dir, 'index.html'), file = path.join(dir, 'test/golden.json');
+const html = renderPage(dir), file = path.join(dir, 'test/golden.json');
 if (!existsSync(html)) throw new Error('缺少 index.html，请先构建场景');
-const { ZOOM_VIEWS: legacyViews, viewSizes, FRAMES } = await import(pathToFileURL(path.join(dir, 'src/config.js')).href);
+const { ZOOM_VIEWS: legacyViews, viewSizes, FRAMES, ART } = await import(pathToFileURL(path.join(dir, 'src/config.js')).href);
 let ZOOM_VIEWS = legacyViews;
 const version = viewSizes || legacyViews ? 2 : 1;
 const declared = FRAMES.map(f => f.name);
@@ -96,6 +97,7 @@ try {
     assert.deepEqual(actual, ZOOM_VIEWS, '页面缩放尺寸与源码不一致');
   }
   for (const name of names) current[name ?? 'view'] = await capture(page, name);
+  if (ART?.bake) await verifyBake(dir, page, names, ART.bake);
   assert.deepEqual(errors, [], '页面渲染报错');
 } finally {
   await browser.close();

@@ -1,72 +1,60 @@
-# 架构与题材参考
+# 一根电缆和一台绞盘怎样变成一张图
 
-## 可复用的技术
+搭景时最常用的是两个入口。电缆由 Kit 根据两端位置生成，交给 `world.addMesh`。绞盘是预先建好的模型，保留自己的贴图，交给 `world.addModel`。它们在同一台相机前接受遮挡，最后出现在同一张图片里。下面按这个顺序读，就能看清哪些代码新作品可以沿用。[按效果查能力](CAPABILITIES.md)
 
-- `config.js` 定义 2:1 正交投影的基向量和像素单位；`viewSizes()` 从作品配置或当前视口确定缓冲尺寸。
-- `core/kit.js` 把作者调用的原语转换为网格。顶点的 `aInfo` 编码对象 ID、材质索引、标志和像素覆盖率。`core/palette.js` 把项目颜色编成 GPU 查询表。
-- `core/world.js` 接入网格和可选索引地面。`core/pipeline.js` 管理相机、离屏纹理和绝对时间采样。`core/shaders.js` 让颜色、法线、深度和 ID 使用同一套可见面覆盖规则。
-- `src/main.js` 暴露可重复调用的取景和定帧接口。`export.js` 将几何及顶点色写入 GLB。
+## 第一步　由作品组装场景
 
-## 工程入口与可选效果
+应用从 [main.js](src/main.js) 启动，等 [scene/world.js](src/scene/world.js) 的 `buildWorld()` 返回完整的场景，才开始第一帧。修帆所在这里选了哪块地用索引图、哪几棵树需要淡化、绞盘放在哪里。生成一个空白项目的时候，这个位置换成很短的 [starter/scene/world.js](starter/scene/world.js)。把自己的东西加在这里即可。
 
-`scene/world.js` 的 `buildWorld()` 最小可以只返回 `createWorld()`。场景通过 `addMesh(kit)` 添加几何，通过 `updaters` 列表提供动画。`lightDir` 决定照明方向；同时提供 `bounds` 时渲染器为这个区域拟合阴影相机。`groups` 可将几何与本项目的描边组色关联。
+`createWorld({ palette, paintGround, groundArea, surface, coverageSpace })` 是两种项目共用的入口。这些参数都可选。只做基于色板的几何时，给它一份作品色板就能开始。需要平地时再给绘制函数和范围，需要自己的 Kit 明暗处理时再给 `surface`。每个场景各自持有地面和光照参数。[core/world.js](src/core/world.js)
 
-表面处理通过 `createWorld(paintGround, surface)` 注入，后期处理通过 `world.atmosphere` 注入。材质只需提供 LUT 与宽度。接口见 [视觉语言说明](src/theme/README.md)。
+## 第二步　把物件放到同一把尺上
 
-## 随附作品怎样使用这些能力
+**电缆的尺是成品像素。** 在固定的 2:1 等距投影中，沿地面 x 或 z 轴走一格，画面横移一像素、纵移半像素；高度加一格，画面上移一像素。Kit 内部把地面一格换算成 √2 个世界单位，把高度一格换算成 2/√3 个世界单位。船厂用这一约定定位两根电杆，再用 `cable` 指定一像素宽的导线。收紧或放松电缆时，夹点也通过 `cablePoint` 从同一条弧上取。[坐标换算](src/config.js) · [线宽的实现](src/core/kit.js) · [挂帆夹点](src/scene/ropewalk.js)
 
-废土村选择了具名材质、冷色投影、立面锈痕与成片风沙；相应代码在 `src/theme/`，其颜色、远近雾带和风场参数属于本作品。`src/scene/` 决定营火与塔楼的位置、尘雾分桶、道具和步进动画。`src/art.json` 指定了这套构图的画幅、时序和机位。该作品的地面保存了旧画法；新索引地面应使用仓库的 groundkit。
+**绞盘的尺来自源模型。** 先量底座有多长，决定一米等于场景里多少世界单位，再选支脚中心作为枢轴。`placeModel` 先抵消源枢轴的偏移，等比缩放和旋转，再把这个点放到以 Kit 格子表示的目标位置。`yaw` 使用弧度。最后交给 `addModel` 时提供独立对象编号和边线所用的材质编号。原来的贴图继续决定绞盘表面的颜色。[绞盘实际调用](src/scene/winch.js) · [落点换算](src/core/placement.js) · [子网格如何保留原材质](src/core/models.js)
 
-下面是另一个指定题材的推演，供需要这些效果的项目参考。
+**坡面的尺来自实际画出来的三角形。** 搭一条从岸上降到水面的轨道时，可以沿轨道多取几个点，用同一个断面的 `heightAt(x,z)` 查询脚下高度。遇到桥面和桥下两层支撑时，由场景决定道具应查询哪一层。[断面与插值](src/core/sections.js) · [下水滑轨](src/scene/ropewalk.js)
 
-## 实例：把废土村换成霓虹都市夜景
+## 第三步　先画表面，再合成一张图
 
-### 先判断：哪些直接搬，哪些重写
+离屏绘制的意思是先把中间结果画到几张临时图里。颜色图回答“这里原本是什么颜色”，深度记录“最先看到多远的表面”，法线表示“这片面朝哪个方向”，对象编号表示“这个像素属于哪个物件”。合成时才有条件区分船身的外缘、一块船板的折角和相邻两艘船的接缝。[绘制顺序](src/core/pipeline.js) · [像素合成](src/core/shaders.js)
 
-| 模块 | 霓虹都市怎么做 | 类别 |
-| --- | --- | --- |
-| `core/` | 复用像素坐标、离屏缓冲、LUT 与按需启用的描边 | 直接参考 |
-| `config.js` | 保留像素坐标约定，在 art.json 选择城市画幅与镜头 | 直接参考 |
-| `theme/atmosphere.js` 的常量 | 此例可在 art.json 指定主光方向，再定义霓虹灯位/雨 | 自行实现 |
-| `art.json` | 雾更蓝、更近；描边组按“塔楼/店招/天桥/车流”分；机位改街角/天桥 | 参考范式 |
-| `theme/palette.js` | 按城市题意定义材质：湿沥青、混凝土、青/品红霓虹、钠灯橙、窗光暖黄、金属 | 自行实现 |
-| `theme/atmosphere.js` | 重写：霓虹招牌光、湿地反光、雨丝、光污染、车灯扫过 | 自行实现 |
-| `scene/terrain.js` | 湿沥青 + 人行道 + 路缘 + 水洼；用 `groundkit` 成团，不要单像素雨点 | 参考范式 |
-| `scene/buildings.js` | 塔楼退台、窗格、店招、雨棚、天桥；`wallWithOpenings` 做窗，`ribbon` 做电缆 | 参考范式 |
-| `scene/props.js` | 霓虹灯箱、自动售货机、空调外机、垃圾袋、路障、积水桶 | 自行实现 |
-| `scene/fx.js` | 雨丝、蒸汽、招牌闪烁、车流灯带、纸片 | 自行实现 |
-| `scene/world.js` | 城市布局、地标塔、街道走向、灯位列表、动态编排 | 自行实现 |
+| 作品想改变什么 | 应在哪一层接入 |
+| --- | --- |
+| 改木柱的亮暗或雨痕 | 给 `createWorld` 传 `surface`。`shade` 负责 Kit 的光照分阶，`finish` 可对表面颜色作最后处理。场景可在 `addMesh` 时给一组几何单独的参数。[coastalSurface](src/theme/coastal-light.js) |
+| 让导入模型和 Kit 的投影方向一致 | 作品提供光向和 `world.bounds`，管线按范围安排阴影相机。将作品的 Three 方向光设为 `world.keyLight`，再为要投影或接收阴影的模型设置相应属性。[lightHarbour](src/theme/lighting.js) · [船厂的范围](src/scene/world.js) |
+| 让同一艘船用一组线色 | 在场景里标出对象 ID 对应的组，在作品里给组取色。管线使用 `world.outline` 或配置中的 `outline`，没有登记组色的对象可以沿用材质线色。[对象分组](src/scene/world.js) · [线色查询](src/core/pipeline.js) |
+| 让灯泡旁边的墙也变暖 | 灯泡本身可标 `F_EMIT`。墙上的光池交给 `world.atmosphere`。它在合成时根据深度还原墙面位置，再按距离和朝向决定亮度。灯的位置和光色都由作品提供。[lampSpill](src/theme/coastal-light.js) |
 
-### 霓虹都市的最小可行顺序
+写自定义着色时再关心通道如何存。颜色图的 alpha 留给真实透明度。法线图的 RGB 保存世界法线，A 保存 Kit 已经算好的明暗阶，原生模型在这一项给出朝向光源的近似值。后期表达式可以分别读取 `alpha` 和 `surfaceTone`。旧式后期表达式在 `fx.call` 内仍可从 `c0.a` 读明暗阶。[着色器接口](src/core/shaders.js)
 
-1. 从仓库根运行 `npm run scene:new -- neon-city`。从生成的 `src/scene/world.js` 加入城市主体，保留 `createWorld(paintGround)` 和 `addMesh`。
-2. 先只改 `theme/palette.js`：湿沥青、混凝土、青、品红、钠橙、暖窗，各 5 行。先跑一张空地面，确认夜色不脏。
-3. 用 `groundkit` 画一条街：沥青底、成团水洼、路缘、井盖；跑 `check-ground`。
-4. 做一栋可辨认的塔（退台 + 窗格 + 顶部招牌），再复制成 3 栋不同高度，形成天际线。
-5. 加一块霓虹招牌：`wallZ` 发光面 + 外围 `vq` 光晕；先不做 bloom，看 LUT 亮色够不够。
-6. 把招牌光写进 `theme/atmosphere.js`：沿墙面和地面做光池；雨丝用 `ribbon`/`vq` 的 8fps 帧。
-7. 加生活痕迹：空调、电缆、垃圾、售货机、路障；先剪影，后细节。
-8. 用 `art.json` 定 3 个验收机位：街角（地标）、天桥（纵深）、巷口（生活痕迹）。
-9. 跑 `build.mjs`、`golden`、`shot`；金标只记录你自己的基线，不要拿废土村的金标比。
-10. 最后再调 `theme/atmosphere.js` 的光比；先保证剪影和色块，再谈“赛博”。
+## 从哪张图查问题
 
-### 霓虹都市里，模板没有、需要你补的东西
+在构建好的修帆所目录运行下面的命令，每次保持同一机位与同一时刻。如果基础色里的杆还在，而最终图里看不清，先检查线色和免描边标志。若基础色中已经断了，先检查杆的投影宽度。
 
-- **Bloom/泛光**：当前管线没有 bloom。霓虹的“发光”只能靠 LUT 亮阶 + 外围 `vq` 光晕 + 后期光池伪造；要真 bloom 得加一趟后期，属于改 `core/`。
-- **真实反射**：没有平面反射/SSR。湿地反光要用地面材质 + 竖向光带贴片伪造；别承诺“水能照出整栋楼”。
-- **文字系统**：没有字体/文本渲染。招牌要么用 3×5/4×6 像素字模拼，要么用几何色块；先定 8～12 个常用字。
-- **多光源阴影**：只有一盏方向光投影。霓虹灯、车灯、店招都用光池/自发光伪造，不要给每盏灯加 shadow map。
-- **人群/车辆动画**：没有骨骼/蒙皮。用 2～4 帧剪影卡片 + 8fps 位移；车流用光带和色块，不建真车。
-- **雨**：没有粒子系统。用 `ribbon/vq` 的短竖线 + 屏幕系位移 + dither，注意别做成满屏单像素噪点。
+```sh
+npm run shot -- --frame rigging --time 0 --pass base
+npm run shot -- --frame rigging --time 0 --pass final
+```
 
-### 不要从废土村抄的东西
+- **base** 能看见已经着色、受光的表面。适合查材质、贴图和过细的几何。
+- **normal** 用颜色表示朝向。亮暗面颠倒或屋脊折角怪异时，先看相邻面的朝向是否如预期。
+- **id** 给不同编号显示不同颜色。两件物体意外共享了编号，在这里容易发现。它也适合查透明裁切与物件遮挡。
+- **final** 是带选用边线和画面级效果的结果，用来判断成品尺寸下仍然能否认出主体。
 
-- 沙地/龟裂/夯土的地面配方（`scene/terrain.js` 本身就是地面反例，见 `AGENTS.md`）。
-- 篝火/水晶/谷口尘墙的题材光（`theme/atmosphere.js` 整段是废土专用）。
-- 锈红/沙黄/青绿的色板关系。
-- 帐篷、摊位、水塔、巴士屋的形体语言。
-- 风滚草、枯叶、塑料袋的动态节奏。
+调试页上 `window.__pixelScene` 提供 `frameNames()`、`setFrame(name)`、`setPass(name)`、`panBy(dx,dy)`、`freeze(seconds)` 与 `unfreeze()`。升级已有项目时还能看到兼容名 `__wasteland`。截图工具从三维取景页采样。[截图命令](../tools/shot.mjs) · [成对输出原图及放大图](../tools/lib/capture.mjs)
 
-## 出图与验收
+## 第四步　选择交给下一位的文件
 
-从项目目录运行 `npm run build` 和 `npm run shot`。建立本项目金标后，`npm run verify` 会在实际画幅下检查配置、定帧和两个渲染层。验收机位与作品一同定义；没有命名机位时使用主相机。
+| 要交付的东西 | 构建后取什么 |
+| --- | --- |
+| 可以继续实时取景的三维场景 | 省略 `art.bake` 时是 `index.html`。启用二维烘焙后，三维取景页改叫 `render.html`。[build.mjs](build.mjs) |
+| 完全用图片播放的场景 | 配置 `art.bake` 后取顶层 `index.html`。每个机位的静帧 PNG 和可选的循环 WebP 也保存在 `baked/`。动画采样时刻是 `time + i / fps`，时长为 `count / fps`。用页面片段如 `#shore` 切换已烘好的机位。[烘焙脚本](../tools/bake-scene.mjs) |
+| 供美术继续编辑的模型 | `npm run export` 生成 `export/model.glb`、`manifest.json` 和配套三维页。GLB 只收当前可见网格。Kit 面色按 `exportRamp` 选行导成线性顶点色，默认选中间色；索引地面展开为最近邻彩色贴图；原生网格保留 UV 和基础贴图。作品也可用 `exportMaterial` 指定 Kit 的标准材质参数。[导出转换](src/export.js) |
+
+开发时可以用 `npm run dev` 监听修改并重写取景页。想刷新二维成品时运行正式构建。学习用的 `preview.html` 还有独立用途，它从修帆所的选项声明枚举组合，按同一时刻取景，最后把 PNG 嵌入页面。生成自己的项目时，项目里只留作品本身。[预览构建](preview/build.mjs) · [项目生成器](../tools/lib/scaffold.mjs)
+
+## 搬到其他仓库时带哪些东西
+
+复制可继续创作的工程时，保留项目的 `src/`、构建脚本、依赖清单和锁文件。把仓库的 `tools/` 放在项目旁边，或同步修改所有相关引用。构建、截图、GLB 导出和烘焙命令会查找 `../tools/`，选用船厂画地法的源码也会引用其中的 `groundkit.mjs`。单独交付已经烘好的二维作品，只需复制自包含的顶层 `index.html`。图库和教学预览可以在原模板里保留。[共享工具](../tools) · [画地工具的实际调用](src/scene/yard.js)

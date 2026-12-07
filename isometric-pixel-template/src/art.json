@@ -1,133 +1,136 @@
 {
-  "title": "等距像素场景模板 · 暖风废土示例",
+  "title": "潮汐修帆所",
   "resolution": [
-    480,
-    270
+    448,
+    280
   ],
-  "ground": {
-    "x0": -168,
-    "z0": -168,
-    "size": 576
-  },
-  "animation": {
-    "renderFps": 15,
-    "stepFps": 8
-  },
-  "exportRamp": 0,
-  "exportMaterial": {
-    "roughness": 0.92,
-    "metalness": 0
-  },
-  "$comment": "美术配置：相机、机位、空气透视、描边分组。改这里不用碰代码。",
   "camera": {
     "target": [
-      135,
-      135
+      -28,
+      -18
     ],
-    "dist": 1000,
-    "dir": [
-      0.61237244,
-      0.5,
-      0.61237244
-    ],
-    "panLimit": 106,
     "zooms": [
-      480,
-      240,
-      160
+      448,
+      216,
+      160,
+      136
     ]
-  },
-  "atmosphere": {
-    "fog": [
-      1020,
-      1190
-    ],
-    "haze": {
-      "origin": 1234,
-      "near": 930,
-      "far": 1290,
-      "base": 0.04,
-      "curve": 0.9,
-      "max": 0.86
-    },
-    "skyColor": "#485669",
-    "hazeColors": [
-      "#8d99af",
-      "#b8c5d2"
-    ]
-  },
-  "outline": {
-    "default": "#241d18",
-    "blend": 0.7,
-    "groups": {
-      "house": "#2a2119",
-      "workshop": "#2a2119",
-      "waterTower": "#2a2119",
-      "lookout": "#2a2119",
-      "bus": "#8f4f2c",
-      "windmill": "#2a2119",
-      "market": "#2a2119",
-      "tents": "#2a2119",
-      "arch": "#2a2119",
-      "fence": "#2a2119",
-      "tree": "#1d2418",
-      "prop": "#241d18"
-    }
   },
   "frames": [
     {
-      "name": "hero",
+      "name": "harbour",
+      "label": "船厂全景",
       "target": [
-        135,
-        135
+        -28,
+        -18
       ],
-      "zoom": 0
+      "study": "从左侧吊架、中央作业坪到右侧栈桥，沿岸看一次船只维修的作业路线。"
     },
     {
-      "name": "house",
+      "name": "rigging",
+      "label": "西船台 · 吊架与架空线",
       "target": [
-        120,
-        88
+        -130,
+        -76
       ],
-      "zoom": 1
+      "zoom": 1,
+      "study": "看杆顶瓷瓶之间的两段下垂导线，再看吊臂到滑轮和木料之间的一根垂索。"
     },
     {
-      "name": "tower",
+      "name": "yard",
+      "label": "作业坪 · 索引画地",
       "target": [
-        200,
-        56
+        -42,
+        -24
       ],
-      "zoom": 1
+      "zoom": 2,
+      "study": "沿双轮车辙找石板接缝、排水沟与成团积沙。切换铺装时保持机位，比较同一片地。"
     },
     {
-      "name": "gate",
+      "name": "sail-loft",
+      "label": "修帆棚 · 材质与局部光",
       "target": [
-        256,
-        136
+        -58,
+        -98
       ],
-      "zoom": 1
+      "zoom": 2,
+      "study": "看瓦楞、门灯照到的墙面和布棚下的阴影，再对照材质线色与分组线色。"
+    },
+    {
+      "name": "shore",
+      "label": "栈桥 · 绞盘与潮线",
+      "target": [
+        14,
+        38
+      ],
+      "zoom": 3,
+      "study": "顺着坡岸走到木栈桥，观察石块的落脚点和带 UV 的绞盘怎样接到 Kit 甲板上。"
+    },
+    {
+      "name": "berth",
+      "label": "东泊位 · 桅杆与系缆",
+      "target": [
+        65,
+        77
+      ],
+      "zoom": 2,
+      "study": "顺着工作船的桅杆看斜支索、天线和水面上的两条系泊绳。"
+    },
+    {
+      "name": "anchorage",
+      "label": "外锚地 · 帆形与支索",
+      "target": [
+        -61,
+        105
+      ],
+      "zoom": 2,
+      "study": "看红帆的裁片怎样鼓出弧度，再沿浅色前帆外缘找到前支索和水面上的系浮绳。"
     }
   ],
+  "background": "#e9e6d5",
   "lightDir": [
-    -0.42,
-    0.56,
-    0.78
+    -0.55,
+    0.83,
+    0.48
   ],
-  "scene": {
-    "campfire": [
-      205,
-      205
-    ],
-    "crystal": [
-      60,
-      9.5,
-      120
-    ],
-    "gust": {
-      "lane": 60,
-      "speed": 12,
-      "spacing": 205,
-      "phase": 0.02
+  "atmosphere": {
+    "sky": "#fff3dd",
+    "bounce": "#a8c5ba",
+    "ambient": 1.48,
+    "sun": "#fff1dc",
+    "intensity": 1.75,
+    "seaMist": "#bfcebd",
+    "lampTint": "#ffc37a"
+  },
+  "outline": {
+    "blend": 0.85,
+    "groups": {
+      "loft": "#894943",
+      "boat": "#355962",
+      "beacon": "#716474",
+      "rig": "#4e6261",
+      "slip": "#825641"
     }
+  },
+  "bake": {
+    "time": 0,
+    "count": 8,
+    "fps": 4
+  },
+  "animation": {
+    "stepFps": 4,
+    "renderFps": 4
+  },
+  "choices": {
+    "paving": "indexed",
+    "outline": "material",
+    "shadow": "painted"
+  },
+  "ground": {
+    "x0": -128,
+    "z0": -82,
+    "size": 208,
+    "depth": 96,
+    "y": 15.12
   }
 }

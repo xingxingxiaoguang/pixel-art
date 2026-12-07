@@ -1,13 +1,13 @@
 # AGENTS.md
 
-给下一位在这个仓库里加场景、改材质的人（或 agent）。下面几条不是建议，是构建会拦的规则。
+给下一位在这个仓库里加场景、改材质的人（或 agent）。这里记录场景的创作入口、技术边界和适用的构建规则。
 
 ## 仓库
 
-仓库里是三个旧场景和一个模板：旧场景各有自己的一份管线，渲染分辨率固定 480×270，
+仓库含三个旧场景、等距像素模板和从该模板生成的尘港场景。旧场景各有自己的一份管线，渲染分辨率固定 480×270，
 `node build.mjs` 用 esbuild 打包成自包含的 `index.html`。`isometric-pixel-template` 是模板，
-分三层：技术要点在 `src/core/`（≤1000 行），视觉语言在 `src/theme/`（项目色板与可选材质、后期效果），
-创作意图在 `src/scene/`。阅读顺序见 `isometric-pixel-template/ARCHITECTURE.md`。
+分三层：技术要点在 `src/core/`，视觉语言在 `src/theme/`（项目色板与可选材质、后期效果），
+创作意图在 `src/scene/`。第一次接手先看[目录导览](isometric-pixel-template/README.md#目录导览)，按需求找实现用[能力地图](isometric-pixel-template/CAPABILITIES.md)。底层改动前读[渲染流程](isometric-pixel-template/ARCHITECTURE.md)。
 
 ```
 cd mining-village && npm i && node build.mjs     # 场景内构建
@@ -17,8 +17,8 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 
 ## 使用索引地面时的画法
 
-地面不是贴图，是一张 **材质索引图**（旧场景 `src/terrain.js`、模板 `src/scene/terrain.js`
-里的 `paintGround(gp)`）。每个格点
+模板的平地可以用 **材质索引图** 绘制（旧场景 `src/terrain.js`、模板 `src/scene/yard.js`
+里的 `paintYard(gp)`）。每个格点
 = 1 个地面像素 = 屏幕上 **2×1** 的亮点。所以：
 
 > 任何高对比的**单像素**细节，放大后就是一颗“芝麻点”；整片撒开就是满屏噪点。
@@ -39,9 +39,7 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | `denoise(gp, passes)` | 清单像素孤岛（≥2 像素的成团细节会保留） |
 | `measureNoise(gp, lumOf)` | 量化检查：孤立高对比像素占比 |
 
-反例（不要照抄）：`mining-village/src/terrain.js` 与 `isometric-pixel-template/src/scene/terrain.js` 里
-按 hash/概率逐像素撒 `rockPale`、`sandDark`、`crackLine` 的写法——它们就是这套检查要防的东西。
-`isometric-pixel-template` 的这份地面是为了“画面与重构前保持一致”才保留下来的，新场景别复制。
+矿村仍有逐像素撒点的旧地面。新索引地面可参考 wasteland-factory；有高差的岸线可参考模板中的断面网格。
 
 ## 构建时的守门
 
@@ -56,25 +54,19 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 
 ## 新增场景清单
 
-1. 在仓库根运行 `npm run scene:new -- <name>`。新目录复制共享 core 和空白 starter，正式示例可作为题材参考。
+1. 在仓库根运行 `npm run scene:new -- <name>`。默认复制共享 core 和空白 starter。带作品研究时加 `--example harbour`，用可重复的 `--choose 键=值` 指定其创作选项。
 2. 在 `src/scene/` 和 `src/theme/` 实现用户选择的内容和视觉语言。画幅、机位、动画和灯光按项目配置。
 3. 复用场景依赖或安装 three / esbuild。
 4. 采用索引地面时在 `art.json.ground` 指定范围，碎石/浮土走 groundkit，画完运行 `node tools/check-ground.mjs <场景> --strict`。
-5. `node build.mjs`：地面、像素相位、行数三项全过才出 `index.html`。
-6. 更新根 `README.md` 的场景表。
+5. `node build.mjs`：所选索引地面与像素相位检查通过后生成 `index.html`。
+6. 更新根 `README.md` 的场景表。刚性 glTF 与 Kit 混用见 `isometric-pixel-template/src/scene/winch.js`，完整 UV 场景见 `dusthaven/src/scene/world.js`。作品选用 `art.bake` 时，构建会直接发布二维入口，取景页在 `render.html`。
 7. 不要通过 `--force`、改 `HARD_CAP`、删掉 `build.mjs` 里的检查来过门。
 
-## 代码预算
+## 模板与参考
 
-`isometric-pixel-template` 的模板契约：**`src/core/` ≤1000 行**，总行数对 `tools/line-baseline.json`
-只许变少。`build.mjs` 会自动跑 `tools/check-lines.mjs`。
+技术实现放在 `src/core/`，视觉处理放在 `src/theme/`，布局、模型选择与摆放放在 `src/scene/`。画幅和时序由 `art.json` 提供。模板的 `references/` 可单独运行像素原生建模、细杆可见性、色阶与描边、索引平地、材质板、远近造型、混合建模与坡岸实验。修帆所在 `preview.html` 展示可组合的铺地、边线和投影画法，具体值由作品的 `art.json.choices` 决定。
 
-- 技术要点放 `src/core/`；视觉语言放 `src/theme/`（palette + atmosphere）；创作意图放
-  `src/scene/`；像素契约与镜头参数放 `config.js` / `art.json`。
-- 确有改进才 `node tools/check-lines.mjs isometric-pixel-template --update`；它拒绝把基线改差。
-- 新场景如果没有登记基线，第一次 `--update` 登记当前值，之后同样只能变少。
-- 已知一次性例外：把题材光从 core 拆到 `theme/atmosphere.js` 后，core 965→820，
-  总量 2491→2538（+47）；后续总量已收紧，当前基线见 `tools/line-baseline.json`。
+模板的日常流程是构建、查看原生像素、按创作问题重跑对照。行数预算和金标属于选择这些检查的旧作品。
 
 ## 场景工具链（`tools/`）
 
@@ -85,9 +77,9 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | --- | --- | --- |
 | `check-ground.mjs` | 地面孤立高对比像素预算 | `build.mjs` 自动跑 |
 | `check-pixels.mjs` | `art.json` 的相机/机位是否落在整像素相位 | `build.mjs` 自动跑 |
-| `check-lines.mjs` | `src/core/` ≤1000 行 + 总行数棘轮 | `build.mjs` 自动跑 |
+| `check-lines.mjs` | `src/core/` 与总行数预算 | 已选用的旧作品 |
 | `shot.mjs` | 按项目画幅出原图和 @2x 预览；机位可选 | `npm run shot` |
-| `golden.mjs` | 模板按机位记录原生尺寸及 base/final 两层 32×18 亮度指纹，旧场景沿用单层 | `npm run golden` |
+| `golden.mjs` | 已选用金标的作品按自身格式比对 | `npm run golden` |
 | `export-glb.mjs` | `export/{index.html, model.glb, manifest.json}` | `npm run export` |
 
 约定：
@@ -95,8 +87,8 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 - 美术参数（相机、机位、大气）只改 `src/art.json`，不要在代码里再写一份。
 - 机位的 `target` 必须整数且 x/z 同奇偶，否则 `check-pixels` 会拦下构建。
 - 截图前调 `__wasteland.freeze(0.75)`，动画时间不冻结就没法做帧级比对。
-- 画面确实要变才 `npm run golden:update`，并在提交说明里写清变了什么。
-- 新建筑用 `kit.wallWithOpenings / railing / ladder / stairs`，别再手写一摞 `wallX/wallZ`（目前只有 `isometric-pixel-template` 有这组原语）。
+- 对使用金标的旧作品，画面确实要变才 `npm run golden:update`，并在提交说明里写清变了什么。
+- 新建筑用 `kit.wallWithOpenings / railing / ladder / stairs`，别再手写一摞 `wallX/wallZ`（模板和由其生成的项目有这组原语）。
 
 ## 现状（欠账记录）
 
@@ -104,5 +96,5 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | --- | --- | --- |
 | `wasteland-factory` | 0.000% | 已按新规则重画 |
 | `mining-village` | 0.568% | 老场景，基线锁住不再恶化，待清理 |
-| `isometric-pixel-template` | 0.780% | 模板示例地面；core 预算 1000 行 |
+| `isometric-pixel-template` | 0.000% | 修帆所岸线用断面，作业坪可用索引地面 |
 | `jiangnan-town` | — | 本机未装依赖，检查跳过 |

@@ -1,36 +1,45 @@
 // 着色器：像素渲染的四个面——Toon 三阶、法线、ID、后期描边/空气透视。
 // surface 和 fx 分别提供可选的材质处理与后期合成。
 import * as THREE from 'three';
-import { ART, G } from '../config.js';
-import { lutTexture, LUT_N } from '../theme/palette.js';
+import { G, SCREEN_R, SCREEN_U } from '../config.js';
 
 const GF = G.toFixed(8);
 
 // 所有材质共用的 uniform（同一个对象引用，改一处全部生效）
-export const shared = {
-  tLut: { value: lutTexture }, uLutN: { value: LUT_N }, uLightDir: { value: new THREE.Vector3() },
-  tShadow: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowBias: { value: 0.0006 },
-  uShadowPx: { value: new THREE.Vector2() }, uHasShadow: { value: false },
-  tGround: { value: null }, uGround: { value: new THREE.Vector3() },
-};
+export function surfaceUniforms({ lutTexture, LUT_N }, space) {
+  const modes = { object: 0, world: 1, screen: 2 };
+  if (!Object.hasOwn(modes, space)) throw new Error(`不支持的覆盖坐标系: ${space}`);
+  return {
+    uCoverageSpace: { value: modes[space] },
+    tLut: { value: lutTexture }, uLutN: { value: LUT_N }, uLightDir: { value: new THREE.Vector3() },
+    tShadow: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowBias: { value: 0.0006 },
+    uShadowPx: { value: new THREE.Vector2() }, uHasShadow: { value: false },
+    tGround: { value: null }, uGround: { value: new THREE.Vector3() },
+  };
+}
 
 const COVERAGE = /* glsl */`
+uniform int uCoverageSpace; varying vec2 vCoveragePx;
 float bayer4(vec2 p) {
   ivec2 i = ivec2(mod(p, 4.0));
   float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
   return (m[i.x + i.y * 4] + 0.5) / 16.0;
 }
 void applyCoverage(float coverage) {
-  if (coverage < 0.999 && bayer4(gl_FragCoord.xy) >= coverage) discard;
+  if (coverage < 0.999 && bayer4(uCoverageSpace == 2 ? gl_FragCoord.xy : vCoveragePx) >= coverage) discard;
 }`;
 
 const SURFACE_VS = /* glsl */`
 attribute vec4 aInfo;
+uniform int uCoverageSpace; varying vec2 vCoveragePx;
 varying vec4 vInfo; varying vec3 vWorld; varying vec3 vN;
 void main() {
   vInfo = aInfo;
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWorld = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
+  // 把采样位置投到等距的两条屏幕基轴上，镜头平移时不重新排列网点。
+  vec3 anchor = uCoverageSpace == 0 ? position : wp.xyz;
+  vCoveragePx = vec2(dot(anchor, vec3(${SCREEN_R.join(', ')})), dot(anchor, vec3(${SCREEN_U.join(', ')})));
+  vWorld = wp.xyz; vN = normalize(transpose(inverse(mat3(modelMatrix))) * normal);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
@@ -76,7 +85,12 @@ void main() {
     col = mix(ramp(idx, 4.0), ramp(idx, tone * 2.0), shadowAt(vWorld));`}
   }
 ${surface.finish ?? ''}
-  gl_FragColor = vec4(col, tone);
+#ifdef NORMAL_TONE
+  // 一次相同的材质求值让自定义分阶、投影和背光都能参与后期。颜色通道保留真实透明度。
+  gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, tone);
+#else
+  gl_FragColor = vec4(col, 1.0);
+#endif
 }`;
 
 const NORMAL_FS = /* glsl */`
@@ -101,27 +115,27 @@ void main() {
 #endif
 }`;
 
-export function makeToonMat(ground, surface = {}) {
-  return new THREE.ShaderMaterial({ defines: ground ? { GROUND_MAP: 1 } : {}, uniforms: { ...shared, ...surface.uniforms }, vertexShader: SURFACE_VS, fragmentShader: TOON_FS(surface) });
+export function makeToonMat(ground, surface, shared, normalTone = false) {
+  return new THREE.ShaderMaterial({ defines: { ...(ground ? { GROUND_MAP: 1 } : {}), ...(normalTone ? { NORMAL_TONE: 1 } : {}) }, uniforms: { ...shared, ...surface.uniforms }, vertexShader: SURFACE_VS, fragmentShader: TOON_FS(surface) });
 }
-export function makeNormalMat() {
-  return new THREE.ShaderMaterial({ vertexShader: SURFACE_VS, fragmentShader: NORMAL_FS });
-}
-export function makeIdMat(ground) {
+export function makeIdMat(ground, shared) {
   return new THREE.ShaderMaterial({
     defines: ground ? { GROUND_MAP: 1 } : {},
-    uniforms: { tGround: shared.tGround, uGround: shared.uGround },
+    uniforms: { uCoverageSpace: shared.uCoverageSpace, tGround: shared.tGround, uGround: shared.uGround },
     vertexShader: SURFACE_VS, fragmentShader: ID_FS,
   });
 }
-export function makeShadowMat() { return new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); }
+export function makeShadowMat(shared) {
+  return new THREE.ShaderMaterial({ uniforms: { uCoverageSpace: shared.uCoverageSpace },
+    vertexShader: SURFACE_VS, fragmentShader: NORMAL_FS, side: THREE.DoubleSide, colorWrite: false });
+}
 
 // ── 后期：可选描边与主题合成 ──
 const NO_FX = { defines: {}, uniforms: {}, uniformsGLSL: '', functions: '', call: 'col' };
 const POST_FS = fx => /* glsl */`
 uniform sampler2D tColor, tDepth, tNormal, tId, tOutline, tLut, tShadow;
 uniform float uGroupBlend, uLutN, uDepthRange, uTime;
-uniform vec2 uRes; uniform bool uBaseView, uOpaqueSky;
+uniform vec2 uRes; uniform int uPass; uniform bool uOpaqueSky;
 uniform mat4 uInvViewProj, uView, uShadowMat;
 uniform vec3 uLightDir;
 ${fx.uniformsGLSL}
@@ -145,13 +159,24 @@ void main() {
   vec2 uv = vUv;
   vec4 c0 = texture2D(tColor, uv);
   float d0 = texture2D(tDepth, uv).r;
-  if (d0 >= 1.0 && !uOpaqueSky) { gl_FragColor = vec4(0.0); return; }
-  if (uBaseView) { gl_FragColor = vec4(c0.rgb, 1.0); return; }
-  vec3 n0 = normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0);
+  // 颜色缓冲保存预乘 RGB。透明底上的烟有颜色但没有深度，必须保留。
+  if (uPass == 1) { gl_FragColor = c0; return; }
+  if (uPass > 1) {
+    if (d0 >= 1.0) { gl_FragColor = vec4(0.0); return; }
+    vec4 key = idAt(uv);
+    vec3 idColor = fract((key.x + 1.0) * vec3(0.618, 0.347, 0.213));
+    vec3 swatch = uPass == 2 ? texture2D(tNormal, uv).rgb : idColor;
+    gl_FragColor = vec4(swatch, 1.0); return;
+  }
+  if (d0 >= 1.0 && !uOpaqueSky) { gl_FragColor = c0; return; }
+  float alpha = c0.a;
+  c0.rgb /= max(alpha, 1.0 / 255.0);
+  vec4 normalTone = texture2D(tNormal, uv);
+  float surfaceTone = d0 >= 1.0 ? 0.0 : normalTone.a;
+  vec3 n0 = normalize(normalTone.xyz * 2.0 - 1.0);
   vec4 i0 = idAt(uv);
   vec3 nv = mat3(uView) * n0;
-  float z0 = d0 * uDepthRange, silDev = 0.0, crease = 0.0, idEdge = 0.0, idEdgeId = 0.0, idMat = i0.y;
-  vec4 silId = i0;
+  float z0 = d0 * uDepthRange, crease = 0.0, idEdge = 0.0, idEdgeId = 0.0, idMat = i0.y;
   bool silhouette = false; vec3 col = c0.rgb;
 #ifdef OUTLINE
   // 四邻域：剪影=平面预测失败，折角=法线突变，接缝=ID 变化；都只写 1px
@@ -161,23 +186,23 @@ void main() {
     float zn = texture2D(tDepth, uvn).r * uDepthRange;
     vec3 nn = normalize(texture2D(tNormal, uvn).xyz * 2.0 - 1.0);
     vec4 inx = idAt(uvn);
-    if (inx.w >= 1.5) continue;
+    // F_NOLINE 与 F_EMIT 是独立位。保留细线自己的颜色，也避免它给相邻面加线。
+    if (d0 >= 1.0 || mod(floor(i0.w / 2.0), 2.0) > 0.5 || mod(floor(inx.w / 2.0), 2.0) > 0.5) continue;
     // 平面预测在掠射面上会爆掉（1/nz），先夹住，再用绝对深度差兜底
     float nz = abs(nv.z) < 0.2 ? (nv.z < 0.0 ? -0.2 : 0.2) : nv.z;
     float pred = clamp((nv.x * off.x + nv.y * off.y) / nz, -6.0, 6.0);
     float dev = zn - (z0 + pred), dz = zn - z0;
-    if (dev < -0.7 && dz > 1.6 && dev < silDev) { silDev = dev; silId = inx; }
-    if (i0.w < 1.5 && dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uLightDir) > dot(n0, uLightDir) + 0.12) crease = 1.0;
-    if (inx.x != i0.x && i0.w < 1.5 && (zn < z0 - 0.02 || (abs(zn - z0) <= 0.02 && inx.x < i0.x))) {
+    if (dz > 1.6 && dev > 1.6) silhouette = true;
+    if (dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uLightDir) > dot(n0, uLightDir) + 0.12) crease = 1.0;
+    if (abs(dev) <= 1.6 && inx.x < i0.x) {
       idEdge = 1.0; idMat = inx.y; idEdgeId = inx.x;
     }
   }
-  silhouette = silDev < 0.0;
   if (silhouette) {
-    vec3 line = ramp(silId.y, 3.0);
-    col = mix(line, outlineColor(silId.x, line), uGroupBlend);
+    vec3 line = ramp(i0.y, 3.0);
+    col = mix(line, outlineColor(i0.x, line), uGroupBlend);
   }
-  else if (crease > 0.5) col = mix(c0.rgb, ramp(i0.y, c0.a > 0.75 ? 1.0 : 0.0), 0.74);
+  else if (crease > 0.5) col = mix(c0.rgb, ramp(i0.y, surfaceTone > 0.75 ? 1.0 : 0.0), 0.74);
   else if (idEdge > 0.5) {
     vec3 line = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
     col = mix(line, outlineColor(idEdgeId, line), uGroupBlend * 0.6);
@@ -185,18 +210,20 @@ void main() {
 #endif
   vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
   vec3 wp = wp4.xyz / wp4.w;
-  gl_FragColor = vec4(${fx.call}, 1.0);
+  // 旧 fx.call 将 c0.a 当作明暗阶。真实覆盖度另外保存在 alpha 中。
+  c0.a = surfaceTone;
+  gl_FragColor = vec4((${fx.call}) * alpha, alpha);
 }`;
 
 // fx 契约（theme/atmosphere.js 提供）：defines / uniforms / uniformsGLSL / functions / call。
 // call 是 main 末尾的调用表达式，可读 col、c0、wp、n0、i0、z0、uv、silhouette。
-export function makePostMat(fx = NO_FX) {
+export function makePostMat(shared, fx = NO_FX, outline) {
   return new THREE.ShaderMaterial({
-    defines: { ...fx.defines, ...(ART.outline && ART.outline.enabled !== false ? { OUTLINE: 1 } : {}) },
+    defines: { ...fx.defines, ...(outline && outline.enabled !== false ? { OUTLINE: 1 } : {}) },
     uniforms: {
       ...shared, ...fx.uniforms,
       tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, tId: { value: null },
-      tOutline: { value: null }, uBaseView: { value: false }, uOpaqueSky: { value: false }, uGroupBlend: { value: 0.7 },
+      tOutline: { value: null }, uPass: { value: 0 }, uOpaqueSky: { value: false }, uGroupBlend: { value: 0.7 },
       uRes: { value: new THREE.Vector2() }, uInvViewProj: { value: new THREE.Matrix4() },
       uView: { value: new THREE.Matrix4() }, uDepthRange: { value: 1 },
       uTime: { value: 0 },

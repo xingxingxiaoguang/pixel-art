@@ -1,22 +1,22 @@
 # pixel-art
 
-用 three.js 做的「像素风 3 渲 2」等距场景合集。各作品自行选择像素画幅，所有几何按像素单位建模，颜色取自手调调色板，最终打包成单文件 HTML——双击即可运行，不依赖网络。
+用 three.js 做的「像素风 3 渲 2」等距场景合集。各作品自行选择像素画幅，几何可按像素单位建模或从已有 UV 模型接入，颜色取自手调调色板，最终打包成单文件 HTML——双击即可运行，不依赖网络。
 
 | 场景 | 说明 |
 | --- | --- |
-| [`isometric-pixel-template/`](isometric-pixel-template) | **等距像素场景模板** · 内含暖风废土新手村示例：沙尘、锈铁、帐篷营地、复活水晶 |
+| [`isometric-pixel-template/`](isometric-pixel-template) | **等距像素场景模板** · [修帆所选项预览](isometric-pixel-template/preview.html)，在相同机位比较铺地、边线与投影配色 |
+| [尘港 · 07 号聚落](dusthaven/index.html) | 从原三维模型、UV 材质与 24×24 地块烘焙的二维村落，含全景、入口与修理铺。[场景源文件](dusthaven) |
 | [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
 | [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |
 | [`wasteland-factory/`](wasteland-factory) | 末日废土 · 工厂区：锯齿天窗厂房、砖烟囱、水泥筒仓与输送廊、冷却塔、仓库月台、储油罐区、废料场 |
 
-三个旧场景各有自己的一份管线；`isometric-pixel-template` 是最新重构过的模板，分三层：
-`src/core/`（技术要点）、`src/theme/`（视觉语言：palette + atmosphere）、`src/scene/`（创作意图）。
-场景内容由项目定义，画风写在 theme 中。两条阅读主线和霓虹都市迁移示例见
-[`isometric-pixel-template/ARCHITECTURE.md`](isometric-pixel-template/ARCHITECTURE.md)。
+第一次接手模板，从[带注释的目录导览](isometric-pixel-template/README.md#目录导览)开始。要找某个效果的实现，打开[完整能力地图](isometric-pixel-template/CAPABILITIES.md)，每项都列出了工具、实际调用位置和作者要自己决定的部分。
 
-## 用等距像素场景模板创作新项目
+模板的 [创作参考](isometric-pixel-template/references/README.md) 可按美术问题查阅。每组配图都由项目代码在原生尺寸下渲染。[架构](isometric-pixel-template/ARCHITECTURE.md) 说明技术管线、视觉主题和场景创作之间的接口。
 
-AI 创作入口见 [模板 AGENTS.md](isometric-pixel-template/AGENTS.md)。
+![潮汐修帆所](isometric-pixel-template/screenshot.png)
+
+## 用模板创作新项目
 
 ```bash
 npm run scene:new -- my-scene
@@ -25,105 +25,22 @@ npm install
 npm run build
 ```
 
-- **起步内容**：空场景、空色板与空美术配置。新项目可直接构建，画幅、几何、地面、机位和动画由作品选择。完整的废土村保存在模板目录中供参考。
-- **创作入口**：将用户的意图记入 `src/scene/README.md`，按需要定义几何、材质与 `art.json` 参数。
-- **预算**：`tools/check-lines.mjs` 卡 `src/core/` ≤1000 行，总行数对基线只许变少。
-- 完整说明见 [`isometric-pixel-template/README.md`](isometric-pixel-template/README.md) 和
-  [`ARCHITECTURE.md`](isometric-pixel-template/ARCHITECTURE.md)。
+新项目包含空场景、空色板、空美术配置及共享 core。题材与模型在 `src/scene/`，材质在 `src/theme/`，画幅、光向、机位和动画时序在 `src/art.json`。已有模型可保留自身 UV、贴图和层级。AI 入口见 [模板 AGENTS.md](isometric-pixel-template/AGENTS.md)。
 
-## 目录
+## 查看、出图与导出
 
-```
-isometric-pixel-template/   等距像素场景模板 · 内含暖风废土示例（见下）
-├── index.html              构建产物（自包含，双击运行）
-├── screenshot.png
-├── build.mjs               esbuild 打包 + 内联（出包前跑三项检查）
-├── ARCHITECTURE.md         两条阅读主线、三档知识、霓虹都市迁移示例
-├── src/
-│   ├── core/               技术要点（与题材无关）
-│   │   ├── world.js        地面、材质和网格接入
-│   │   ├── kit.js          像素单位建模（box/gable/cyl/ribbon/rock + 建筑原语）
-│   │   ├── shaders.js      三阶 LUT 光照、阴影、ID/法线 pass、后期描边/雾
-│   │   ├── pipeline.js     五趟渲染、RT、阴影拟合、整数缩放、机位、freeze
-│   │   └── ground.js       地面索引图原语（hash / fbm / GroundPainter）
-│   ├── theme/              视觉语言（换画风改这里）
-│   │   ├── palette.js      53 个材质 × 5 行调色板（亮/中/暗/描边/冷调投影）
-│   │   └── atmosphere.js   题材光：篝火、水晶、路灯、窗光、尘墙
-│   ├── scene/              创作意图（换题材重写）
-│   │   ├── README.md       废土/霓虹创作示例
-│   │   ├── terrain.js      地面绘制、崖壁、台地
-│   │   ├── buildings.js    主屋、工坊、水塔、瞭望塔、集市、帐篷
-│   │   ├── props.js        路灯、围栏、井、篝火、载具残骸、前景大件
-│   │   ├── fx.js           火、烟、旗、尘卷风、近景沙粒
-│   │   └── world.js        场景编排、按深度分桶的整块空气透视、动画
-│   ├── config.js           像素单位、相机、地面网格、大气
-│   ├── main.js             脚本入口与可选动画循环
-│   ├── export.js           GLB 导出 + 顶点色烘焙
-│   └── art.json            相机 / 大气 / 描边分组 / 机位
-└── shots/                  过程截图（不纳入版本库）
-
-jiangnan-town/              烟雨江南 · 水镇
-├── index.html              构建产物（自包含，双击运行）
-├── build.mjs  package.json  README.md
-└── src/                    layout.js / world.js / buildings.js / props.js …
-
-mining-village/             矿村 · 赭石谷
-├── index.html              构建产物（自包含，双击运行）
-├── build.mjs  package.json  README.md
-└── src/                    config.js / layout.js / kit.js / shaders.js / palette.js / ground.js
-                            terrain.js（分层岩壁台地）/ buildings.js（选矿楼、井架、卷扬机房…）
-                            props.js（矿车、栈桥、轨道…）/ fx.js（烟、旗、运行矿车）/ world.js / main.js
-
-wasteland-factory/          末日废土 · 工厂区
-├── index.html              构建产物（自包含，双击运行）
-├── build.mjs  package.json  README.md
-└── src/                    config.js / layout.js / kit.js / shaders.js / palette.js / ground.js
-                            terrain.js（沥青场院、油污、死水洼）/ buildings.js（厂房、烟囱、筒仓、
-                            冷却塔、仓库、围墙…）/ props.js（废料场、残骸、电线）/ fx.js（烟、汽、火、乌鸦）
-```
-
-> 版本库只收文本源码与构建产物：`node_modules/`、`shots/`、`ref/` 以及图片等二进制文件都不入库（唯一的例外是 `isometric-pixel-template/screenshot.png`，用作仓库预览图）。
-
-## 场景工具链
-
-`tools/` 下是场景共用的构建守门与出图工具。`isometric-pixel-template`、`mining-village`、`wasteland-factory`
-三个场景已经全部接上（`jiangnan-town` 本机没装依赖，暂未接线）：
-
-```bash
-node tools/check-ground.mjs                     # 地面噪点预算（build 时自动跑）
-node tools/check-pixels.mjs wasteland-factory   # 相机/机位像素相位（build 时自动跑）
-node tools/check-lines.mjs isometric-pixel-template    # core ≤1000 行 + 总行数棘轮（build 时自动跑）
-node tools/shot.mjs wasteland-factory           # 按 art.json 的 frames 出图
-node tools/golden.mjs wasteland-factory         # 帧级金标比对（--update 更新）
-node tools/export-glb.mjs wasteland-factory     # index.html + glb + manifest
-```
-
-每个接线的场景都有 `src/art.json`（相机/机位/大气，美术参数的唯一来源）、`test/golden.json`
-（32×18 亮度指纹基线）和同一套 npm 脚本：`check / shot / golden / golden:update / export`。
-`isometric-pixel-template` 另外还有对象注册表与参数化建筑原语，见
-[`isometric-pixel-template/README.md`](isometric-pixel-template/README.md)。
-
-## 运行
-
-- 直接双击 `isometric-pixel-template/index.html`、`jiangnan-town/index.html`、`mining-village/index.html` 或 `wasteland-factory/index.html`。
-- 改源码后重新构建：
+模板从[创作选项预览](isometric-pixel-template/preview.html)进入。直接打开作品目录中的 `index.html` 可看二维成品或实时场景。潮汐修帆所与尘港会离线播放已经烘焙的二维画面；构建生成的 `render.html` 是三维取景页。模板示例可用下列命令复现。
 
 ```bash
 cd isometric-pixel-template
-pnpm install
-node build.mjs          # 输出 index.html
-node build.mjs --watch  # 监听改动
+npm install
+npm run build
+npm run studies
+npm run shot -- --frame sail-loft
+npm run export
 ```
 
-## 旧场景的页面操作
-
-| 操作 | 说明 |
-| --- | --- |
-| 拖拽 / 方向键 / WASD | 整数像素平移镜头 |
-| Z / 滚轮 | 整数倍缩放（480×270 → 240×135 → 160×90） |
-| P | 导出 PNG |
-| H | 隐藏 HUD |
-| R | 复位 |
+各作品可按需选用共享的地面检查、相位检查、出图与 GLB 导出工具。保留行数或金标的旧作品沿用各自的脚本和基线。旧场景的预览操作见各自的 README。
 
 ## 地面质感：约定与自动检查
 
@@ -141,11 +58,3 @@ node tools/check-ground.mjs mining-village
 ```
 
 细节规则与新增场景清单见 [AGENTS.md](AGENTS.md)。
-
-## 随附场景采用的画法
-
-1. **像素网格**：正交相机 45° 方位 / 30° 俯角，1 地面像素 = √2 世界单位、1 垂直像素 = 2/√3，几何坐标取整到像素，棱边落在像素边界。
-2. **颜色**：每个材质只有 3 阶明暗 + 描边 + 冷调投影，存进 5 行 LUT；明暗靠门限切档，不做平滑光照，也没有抗锯齿。
-3. **阴影**：自建正交阴影图 + 4 tap 多数表决（边缘是像素阶梯而非灰边）；背光面跳过阴影查询，避免掠射面自阴影。
-4. **描边**：后处理用「平面感知的深度偏差 + 绝对深度差」判定真轮廓，再叠凸棱高光和 ID 边；掠射面（斜屋顶、地面）不会被误判成一整片黑边。
-5. **空气透视**：按物体深度分桶，一个物体一个雾量整块淡出（不是逐像素），配合去饱和、贴地尘、顶部尘光、近景压暗。

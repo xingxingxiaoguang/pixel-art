@@ -1,48 +1,109 @@
-# 等距像素场景模板
+# 等距像素场景模板 · 接手指南
 
-本项目提供从 3D 几何到像素画面的渲染方法。仓库中的废土村演示了一种完整的美术选择。生成器从 `starter/` 取新项目的场景、色板与配置。AI 入口见 [AGENTS.md](AGENTS.md)。
+你可以用三维几何搭场景，也可以导入已经画好贴图的模型。模板负责把它们从同一个等距机位画到像素网格上。构建时可以留下三维取景页，也可以提前把每个机位画成图片和动画，交给只会显示图片的二维页面。
 
-## 新项目
+源码里经常出现的 `Kit` 是按像素尺寸搭形状的工具箱。已有的模型则可以保留它的 UV，也就是表面每一处应该从贴图哪里取色。两种模型可以站在同一块地上。
 
-```bash
+**找某项做法，先开[完整能力地图](CAPABILITIES.md)。** 例如，要在两栋房子间挂电线，从地图的「细杆和悬索」找到 `Kit.cable`，再打开船厂的 `powerLine` 看两端怎样接到瓷瓶上。换成街道时，你只需给出自己的两个接点、下垂量、颜色和线宽。
+
+| 你现在要做什么 | 从哪里开始 |
+| --- | --- |
+| 我有新题材，要从零做出第一个能看见的物件 | [从空白项目画一根电杆](starter/README.md)。有完整代码、运行位置和预期画面。 |
+| 我知道想要的效果，要找做法和源码 | [造型与细线](CAPABILITIES.md#造型与细线) · [地面与高差](CAPABILITIES.md#地面与高差) · [模型与材质](CAPABILITIES.md#模型与材质) · [光色与边线](CAPABILITIES.md#光色与边线) · [运动与透明](CAPABILITIES.md#运动与透明) · [取景与交付](CAPABILITIES.md#取景与交付) |
+| 我想挑一种画法，看看会牺牲什么 | [修帆所的三个选择](#修帆所的三个选择)可以在[同机位预览](preview.html)里切换。要看细线断在哪、木板缩小后还剩什么，打开[带图的单项实验](references/README.md)。 |
+| 我接到一份已有工程，要改灯、换模型或查渲染问题 | [目录导览](#目录导览)说明文件归属。[渲染流程](ARCHITECTURE.md)用一根电缆和一台绞盘说明数据怎样走到成品。 |
+
+## 目录导览
+
+下面从仓库根看。生成新项目时，生成器会把通用代码复制到新目录，作品使用自己那份 `src/core/`。仓库级脚本由几个项目共同调用，放在同级的 `tools/`。
+
+```text
+pixel-art/
+├── tools/                         各作品共用的命令和画地工具
+│   ├── new-scene.mjs              创建项目，选择空白起步或改编修帆所
+│   ├── groundkit.mjs              在索引地面上画成团碎石、积尘，清理突兀的单点
+│   ├── check-ground.mjs           用作品实际的色板检查地面噪点
+│   ├── check-pixels.mjs           检查机位能否落在约定的像素网格上
+│   ├── shot.mjs / bake-scene.mjs  拍一张原生截图 / 对每个机位按时间连续取帧
+│   ├── export-glb.mjs             给需要三维模型的人导出当前姿态
+│   └── lib/                       生成器、浏览器取景、无损动画编码与二维播放器的实现
+└── isometric-pixel-template/
+    ├── starter/                   空白起点。想知道“一个新项目至少要写什么”就看这里
+    ├── src/
+    │   ├── art.json               这一部作品的画幅、机位、光向、时间和选用的画法
+    │   ├── scene/                 修帆所摆了什么、摆在哪里、怎样动。按物件和工位找例子
+    │   │   ├── world.js           场景总装。想加一个物件，从这里找调用位置
+    │   │   ├── choices.json / choices.js  修帆所可切换的画法，以及检查取值的代码
+    │   │   └── models/            示例使用的源模型；绞盘的尺寸与底脚都属于这个模型
+    │   ├── theme/                 这部作品如何着色。照着学笔触、选色和布光的方法
+    │   ├── core/                  通用的坐标、几何、地面、模型接入与离屏绘制工具
+    │   │   ├── kit.js             从像素尺寸造形，画墙、屋顶、栏杆、直线和悬索
+    │   │   ├── ground.js / sections.js  一格一格画平地 / 把断面连成有高差的地表
+    │   │   ├── palette.js / texture.js  生成色阶表 / 生成可重复贴图与铺纹坐标
+    │   │   ├── load-model.js / placement.js  读取刚性模型 / 对齐单位、枢轴和落点
+    │   │   ├── models.js / world.js  让模型参与各次绘制 / 接收作品提供的几何和材质
+    │   │   └── pipeline.js / shaders.js  安排相机和绘制顺序 / 计算每个像素的结果
+    │   ├── config.js / main.js    读取作品配置并换算单位 / 等场景装好后启动渲染
+    │   ├── template.html          三维取景页的画布与打包入口
+    │   └── export.js              将当前可见网格、顶点色和贴图转换为 GLB
+    ├── references/                每次只改变一个因素的小实验。images/ 是实际出图
+    ├── preview/                   为修帆所烘焙各种选项的组合，生成可切换的预览页
+    ├── build.mjs / package.json   从源码构建作品 / 查看本目录可以运行的命令
+    ├── preview.html               学习入口。同一机位切换铺地、边线和投影色
+    └── index.html                 修帆所已经烘好的二维成品，可以直接离线打开
+```
+
+两个 `world.js` 最容易找错。要把你的货车停在门边，改 [scene/world.js](src/scene/world.js)。它决定载入哪辆车、停在哪扇门旁。要知道一辆带贴图的车如何参加颜色、遮挡和描边的绘制，读 [core/world.js](src/core/world.js) 里的 `addModel` 接入点，再读 [models.js](src/core/models.js)。目录内还有按文件写的[场景导览](src/scene/README.md)、[材质导览](src/theme/README.md)和[通用工具导览](src/core/README.md)。
+
+## 新作品由谁来决定什么
+
+| 可以直接调用的部分 | 值得借用的做法 | 换作品时由你来定 |
+| --- | --- | --- |
+| `Kit` 根据像素尺寸生成几何，定宽线可以参加深度遮挡。 | 先确定远处能看清的外轮廓，再补近看才需要的窗格。 | 主角是建筑、人物还是机器？最终在画面里占多少像素？哪些小部件可以合并？ |
+| 色板工具根据材质名查色，纹理工具负责重复采样。 | 先在同一块板上试木纹与布褶，再换到真实长度的梁和篷。 | 哪些面最亮，木头沿哪个方向长，雨痕从哪处接缝流下来？赭色屋顶和海雾是船厂的选择。 |
+| 管线能整像素移动机位，能在给定时刻重画，也能把图片烘成循环。 | 固定机位和时间比较两种画法，看区别来自哪里。 | 画幅、取景点、动作节奏、透明背景和交付格式。船厂的七个机位只服务于这片场地。 |
+
+如果将船厂换成雨夜街角，电缆的几何可以直接用，灯位与受光面的关系可以照着学，招牌放在哪、湿地反什么颜色、远处还有多亮，都需要重新画。完整的迁移思路见[雨夜街角示例](references/night-street.md)。
+
+## 修帆所的三个选择
+
+每行在同一处选一种，三行之间可以自由组合。默认的修帆所选了 `indexed / material / painted`。空白项目的 `art.json` 是 `{}`，作者可以直接调用下层工具。以下三个键是修帆所给自己的作品设计的菜单。
+
+| 选择 | 各种值会怎样改变画面 | 取值在哪生效 |
+| --- | --- | --- |
+| 作业坪 `paving` | `indexed` 适合逐格指定车辙弯向何处、哪里积沙。`uv` 适合让重复石纹跨过两块独立模型。两种做法占用同一块铺面，外围的坡岸始终可以用断面。 | [总装中的 buildWorld](src/scene/world.js) · [paintYard](src/scene/yard.js) · [paving](src/scene/quay.js) |
+| 边线 `outline` | `material` 让木头和帆布各用自己的线色。`group` 让同一艘船的多个部件共用组色，方便从背景中认出整艘船。`off` 让形状只靠色块和明暗分开。细杆还可以单独免描边。 | [组名与模型 ID](src/scene/world.js) · [组色和混合比例](src/art.json) · [查线色的代码](src/core/shaders.js) |
+| Kit 的投影色 `shadow` | `painted` 逐材质画出想要的投影色。`cool` 从每种暗阶推导较冷的投影，适合想统一阴影色调的作品。这个选择改变色板第五行，太阳的方向和物体的投影位置另设。 | [选择色阶的地方](src/theme/palette.js) · [冷投影配方](src/theme/cool-shadow.js) |
+
+**互斥发生在什么范围？** 这三项都是同一行的值互斥。例如作业坪选用了 UV，依然可以给船体按组描边、给 Kit 选冷投影。还有一些选择只针对一件事物：一根圆柱杆可以同时挂一根定宽悬索，同一镜头里可以有半透明烟团和抖动布边，Kit 建筑也可以搭配 glTF 设备。交付时既可从同一项目取二维动画，又可导出三维网格。
+
+可用值及说明来自 [choices.json](src/scene/choices.json)，当前作品的取值在 [art.json](src/art.json)。要比较画法，打开[作业坪机位](preview.html#frame=yard)切换第一行。想保留某组选择，可以直接使用页面下方给出的生成命令。
+
+## 开始自己的项目
+
+在仓库根目录执行以下两条命令中的一条。第一条得到透明的空场景，第二条得到可编辑的船厂和你选的画法。
+
+```sh
 npm run scene:new -- my-scene
-cd my-scene
+npm run scene:new -- my-dock --example harbour --choose paving=uv --choose outline=group
+```
+
+进入刚生成的目录，运行 `npm install` 和 `npm run build`。第一次从空白起步，可以跟着[电杆练习](starter/README.md)把第一个物件画出来。已有模型的项目可以从[绞盘如何落地](references/README.md#混合建模)开始。构建使用 Node.js（本仓库的代码需要支持 JSON 导入属性）。截图、GLB 导出和烘焙还要能启动 Playwright 的 Chromium，多帧 WebP 烘焙另用 Python 3 与支持 WebP 的 Pillow 10 或以上版本。[工具与安装说明](../tools/README.md)
+
+需要 PNG、动画或可编辑模型时，见[取景与交付](CAPABILITIES.md#取景与交付)，那里写了各条命令在哪里运行、结果存在哪里。
+
+## 打开教学作品
+
+随仓库提供的 `preview.html` 和 `index.html` 可以直接打开。想在改了源码后重新看图，在仓库根进入模板目录运行以下命令。
+
+```sh
+cd isometric-pixel-template
 npm install
 npm run build
 ```
 
-初始 `art.json` 为 `{}`。页面使用主相机和透明画布，随浏览器视口调整尺寸。在 `src/theme/palette.js` 定义项目材质，通过 `src/scene/world.js` 的 `addMesh(kit)` 接入几何。选择索引地面时，将绘制函数传给 `createWorld(paintGround)`。
+这个目录的 `build` 同时更新修帆所成品和选项预览。只重画教材里的材质板、细线和透明对照，用 `npm run studies`。要把作品、预览和单项实验一起跑一遍，用 `npm run verify`。从模板生成的新项目只构建自己的作品。
 
-## 表达决定的归属
+![潮汐修帆所全景](screenshot.png)
 
-| 能力 | 项目如何选择 | 废土村的用法 |
-| --- | --- | --- |
-| 画幅和取景 | `resolution: [宽, 高]` 设置原生尺寸；可选 `camera.target`、`camera.zooms` 和 `frames[]` | 480×270，另配近景档位和四个命名机位 |
-| 场景内容 | 用 Kit 组合形体；需要时使用地面、门窗、栏杆等原语 | 村落、道路、塔架和营火 |
-| 色板和表面 | `createPalette` 接受项目命名的单色或五阶色；`createWorld(paintGround, surface)` 可注入材质处理 | 冷投影、立面流痕与分桶尘色在 `theme/surface.js` 和色板中定义 |
-| 光、背景和描边 | 默认使用材质本色。按需设置 `lightDir`、`background`、`outline` 或传入 `world.atmosphere`；启用投影时提供 `world.bounds` | 月光、暖窗、组色描边和流动的远雾 |
-| 动画 | 静态场景只渲染所需帧。更新器接收绝对秒数；`animation.stepFps` 和 `renderFps` 可独立选择 | 帧循环限 15fps，部分动画按每秒 8 步采样 |
-| GLB 材质 | 默认导出中间色阶的无光照顶点色；`exportRamp`、`exportMaterial` 可选择色阶与标准材质参数 | 粗糙度 0.92 |
-
-2:1 正交投影是此模板的坐标约定：地面沿单轴移动一格，屏幕横移一像素、纵移半像素。画幅比例、物体尺寸和机位数量独立于这个约定。建筑原语只有在场景调用时才产生几何；窗格、把手和岩石的贴地裁切由调用方选择。
-
-## 出图和验收
-
-```bash
-npm run build
-npm run shot
-npm run shot -- --pass base --time 0.75
-npm run golden:update    # 作品确定后，首次建立或有意更新金标
-npm run verify           # 构建并比对
-npm run export
-```
-
-没有命名机位时，截图使用主相机，文件名为 `view.png`；定义机位后可用 `--frame 名称` 选取。每张原图附带两倍最近邻预览。跨设备交付需要固定尺寸时，在项目内写明 `resolution`。
-
-像素相位检查按作品的画幅和缩放档位运行。启用索引地面时，检查孤立高对比像素；新地面硬预算为 0.12%。金标比较同一机位的原生尺寸、基础色块和最终合成两组 32×18 亮度指纹，透明画面另存覆盖率，并检查回拨复现。core 上限 1000 行，总行数对登记基线做棘轮。
-
-## 进一步参考
-
-- [架构与题材迁移示例](ARCHITECTURE.md)
-- [废土村的场景 brief](src/scene/README.md)
-- [材质和大气接口](src/theme/README.md)
+学习时按物件找机位。西船台能看到两根瓷瓶之间的下垂导线，修帆棚能看到日光、门灯和烟，栈桥能看到导入的绞盘与手搭的甲板如何接在一起。预览可以停在同一时刻换画法，二维成品还可以看运动。[比较画法](preview.html) · [播放二维成品](index.html) · [看单项对照](references/README.md)

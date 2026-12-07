@@ -1,13 +1,18 @@
 // 像素单位建模工具箱：所有坐标都是「像素」（xg, yg, zg），不是米。
-// 为什么不用贴图：1 地面像素放大后正好是屏幕 2×1 的菱形，盒子/圆柱的每个面都按
-// 像素整数尺寸切，描边和抖动才有稳定的 1px 粒度。
+// Kit 直接用材质索引给面着色；带 UV 的模型由 world.addModel 接入。
 // aInfo 四通道 = (物体ID, 材质索引, 标志, 抖动阈值)；F_NOLINE 跳过描边，F_EMIT 跳过光照。
 // ribbon/vq 是屏幕系图元（旗、烟、沙粒）：顶点先在屏幕 R/U 平面排好，再乘像素尺度。
 import * as THREE from 'three';
-import { G, V, CAM_DIR as VIEW } from '../config.js';
+import { G, V, CAM_DIR as VIEW, SCREEN_R } from '../config.js';
 
 export const F_NOLINE = 2;   // 不参与描边（细线、烟、尘）
 export const F_EMIT = 4;     // 自发光
+
+// 索具与挂件共同取样同一条中心线。t 为两端之间的比例，返回 Kit 空间的三维点。
+export function cablePoint(start, end, sag, t) {
+  const [x, y, z] = start.map((v, i) => v + (end[i] - v) * t);
+  return [x, y - 4 * sag * t * (1 - t), z];
+}
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -55,7 +60,7 @@ export class Kit {
     nx /= len; ny /= len; nz /= len;
     if (ref) {
       const mx = (a[0] + b[0] + c[0]) / 3 - ref[0], my = (a[1] + b[1] + c[1]) / 3 - ref[1], mz = (a[2] + b[2] + c[2]) / 3 - ref[2];
-      if (nx * mx + ny * my + nz * mz < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; }
+      if (nx * mx + ny * my + nz * mz < 0) { const t = b; b = c; c = t; [db, dc] = [dc, db]; nx = -nx; ny = -ny; nz = -nz; }
     }
     const S = this.scale;
     let wx = nx / S[0], wy = ny / S[1], wz = nz / S[2];
@@ -73,14 +78,7 @@ export class Kit {
 
   // ── 体块 ──
   box(x, z, w, d, y, h, m) {
-    if (m !== undefined) this.mat = m;
-    const x1 = x + w, z1 = z + d, y1 = y + h, c = [x + w / 2, y + h / 2, z + d / 2];
-    this.quad([x, y1, z], [x1, y1, z], [x1, y1, z1], [x, y1, z1], c);
-    this.quad([x, y, z], [x1, y, z], [x1, y1, z], [x, y1, z], c);
-    this.quad([x1, y, z], [x1, y, z1], [x1, y1, z1], [x1, y1, z], c);
-    this.quad([x1, y, z1], [x, y, z1], [x, y1, z1], [x1, y1, z1], c);
-    this.quad([x, y, z1], [x, y, z], [x, y1, z], [x, y1, z1], c);
-    return this;
+    return this.tbox(x, z, w, d, y, h, 0, 0, m);
   }
   // 收分盒体：顶面四边向内收 ix / iz
   tbox(x, z, w, d, y, h, ix, iz, m) {
@@ -206,24 +204,53 @@ export class Kit {
 
   // ── 面向相机的面片：屏幕宽 w 像素、高 h 像素，左缘对齐整像素 ──
   vq(x, z, w, y, h, m, d0, d1, bias) {
-    return this.ribbon([x + w / 4, y, z - w / 4], [x + w / 4, y + h, z - w / 4], w, m, d0, d1, bias);
+    const cx = x + SCREEN_R[0] * w / (2 * this.scale[0]), cz = z + SCREEN_R[2] * w / (2 * this.scale[2]);
+    return this.ribbon([cx, y, cz], [cx, y + h, cz], w, m, d0, d1, bias);
   }
   ribbon(p0, p1, w, m, d0, d1, bias) {
     if (m !== undefined) this.mat = m;
+    // 先在世界空间构造垂直于视线和线段的宽，再换回作者的单位。
+    const S = this.scale;
     if (bias) {
-      const bb = [VIEW[0] * bias / G, VIEW[1] * bias / V, VIEW[2] * bias / G];
-      p0 = [p0[0] + bb[0], p0[1] + bb[1], p0[2] + bb[2]];
-      p1 = [p1[0] + bb[0], p1[1] + bb[1], p1[2] + bb[2]];
+      const shift = VIEW.map((v, i) => v * bias / S[i]);
+      p0 = p0.map((v, i) => v + shift[i]);
+      p1 = p1.map((v, i) => v + shift[i]);
     }
-    const dw = [(p1[0] - p0[0]) * G, (p1[1] - p0[1]) * V, (p1[2] - p0[2]) * G];
-    const perp = norm(cross(dw, VIEW));
-    const o = [perp[0] * w / 2 / G, perp[1] * w / 2 / V, perp[2] * w / 2 / G];
+    const direction = p1.map((v, i) => (v - p0[i]) * S[i]);
+    const perpendicular = norm(cross(direction, VIEW));
+    const o = perpendicular.map((v, i) => v * w / (2 * S[i]));
     const A = [p0[0] - o[0], p0[1] - o[1], p0[2] - o[2]], B = [p0[0] + o[0], p0[1] + o[1], p0[2] + o[2]];
     const C = [p1[0] + o[0], p1[1] + o[1], p1[2] + o[2]], D = [p1[0] - o[0], p1[1] - o[1], p1[2] - o[2]];
-    const ref = [(A[0] + C[0]) / 2 - 1, (A[1] + C[1]) / 2 - 1, (A[2] + C[2]) / 2 - 1];
+    const ref = A.map((v, i) => (v + C[i]) / 2 - VIEW[i] / S[i]);
     const a = d0 === undefined ? this.dither : d0, b = d1 === undefined ? a : d1;
     this._tri(A, B, C, ref, a, a, b);
     this._tri(A, C, D, ref, a, b, b);
+    return this;
+  }
+
+  // 固定两端的下垂线。sag 是跨中低于弦的建模高度，width 是成品像素。
+  // 每个采样点只算一次左右边，邻段共享这条边，弯处不会出现独立线段的接缝。
+  cable(start, end, { sag, width = 1, material = this.mat }) {
+    if (!Number.isFinite(sag) || sag < 0 || !Number.isFinite(width) || width <= 0)
+      throw new RangeError('悬索需要非负下垂量和正线宽');
+    if (!sag) return this.ribbon(start, end, width, material);
+    this.m(material);
+    const delta = end.map((v, i) => v - start[i]);
+    const steps = Math.max(2, Math.ceil(Math.sqrt(4 * sag * this.scale[1])));
+    let previous;
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps;
+      const center = cablePoint(start, end, sag, t);
+      const tangent = [delta[0], delta[1] + 4 * sag * (2 * t - 1), delta[2]];
+      const normal = norm(cross(tangent.map((v, i) => v * this.scale[i]), VIEW));
+      const offset = normal.map((v, i) => v * width / (2 * this.scale[i]));
+      const edges = [-1, 1].map(sign => center.map((v, i) => v + sign * offset[i]));
+      if (previous) {
+        const behind = center.map((v, i) => v - VIEW[i] / this.scale[i]);
+        this.quad(previous[0], previous[1], edges[1], edges[0], behind);
+      }
+      previous = edges;
+    }
     return this;
   }
 
@@ -337,7 +364,11 @@ export class Kit {
   }
   // 台阶：从低到高逐级收进
   stairs(x, z, w, steps, rise, run, m, opt = {}) {
-    for (let i = 0; i < steps; i++) this.box(x, z + i * run, w, run, 0, rise * (i + 1), opt.tread && i === steps - 1 ? opt.tread : m);
+    for (let i = 0; i < steps; i++) {
+      const level = opt.descending ? steps - i : i + 1;
+      const mat = level === steps ? opt.tread ?? m : m;
+      this.box(x, z + i * run, w, run, opt.baseY ?? 0, rise * level, mat);
+    }
     return this;
   }
 

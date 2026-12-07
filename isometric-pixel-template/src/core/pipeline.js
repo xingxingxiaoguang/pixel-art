@@ -2,9 +2,10 @@
 // 场景通过 world = buildWorld() 注入；换题材只换 scene/，换视觉语言改 theme/。
 import * as THREE from 'three';
 import { ART, G, V, PAN_LIMIT, CAM_TARGET, CAM_DIST, CAM_DIR, FRAMES, viewSizes, SCREEN_R, SCREEN_U } from '../config.js';
-import { shared, makeShadowMat, makePostMat } from './shaders.js';
+import { getSceneUniforms } from './world.js';
+import { makePostMat } from './shaders.js';
 
-THREE.ColorManagement.enabled = false;   // 像素画按 sRGB 字节直出，不做线性化
+const pixelColor = value => new THREE.Color(value).convertLinearToSRGB();
 const NEAREST = THREE.NearestFilter;
 
 export function createPipeline(canvas, world) {
@@ -14,7 +15,8 @@ export function createPipeline(canvas, world) {
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setPixelRatio(1);
-  const scene = world.scene;
+  const { scene } = world;
+  const shared = world.uniforms ?? getSceneUniforms(scene);
 
   // ── 相机：正交 45°/30°，平移沿屏幕 R/U，保证永远落在整像素 ──
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
@@ -26,7 +28,7 @@ export function createPipeline(canvas, world) {
     camera.top = Math.floor(viewH / 2); camera.bottom = camera.top - viewH;
     panX = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panX));
     panY = Math.max(-PAN_LIMIT, Math.min(PAN_LIMIT, panY));
-    const t = baseTarget.clone().addScaledVector(screenR, panX).addScaledVector(screenU, panY);
+    const t = baseTarget.clone().addScaledVector(screenR, Math.round(panX)).addScaledVector(screenU, Math.round(panY));
     camera.position.copy(t).addScaledVector(camDir, CAM_DIST);
     camera.lookAt(t);
     camera.updateMatrixWorld(true);
@@ -47,11 +49,10 @@ export function createPipeline(canvas, world) {
   const shadowRT = new THREE.WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, { minFilter: NEAREST, magFilter: NEAREST, depthTexture: new THREE.DepthTexture(SHADOW_SIZE, SHADOW_SIZE) });
   const shadowCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
   shadowCam.layers.set(1);
-  const shadowMat = makeShadowMat();
   function fitShadow() {
-    const b = world.bounds, moon = shared.uLightDir.value;
+    const b = world.bounds, direction = shared.uLightDir.value;
     const c = new THREE.Vector3((b[0] + b[3]) / 2 * G, (b[1] + b[4]) / 2 * V, (b[2] + b[5]) / 2 * G);
-    shadowCam.position.copy(c).addScaledVector(moon, 1500);
+    shadowCam.position.copy(c).addScaledVector(direction, 1500);
     shadowCam.lookAt(c);
     shadowCam.updateMatrixWorld(true);
     const inv = shadowCam.matrixWorldInverse;
@@ -63,28 +64,38 @@ export function createPipeline(canvas, world) {
     shadowCam.left = mn.x; shadowCam.right = mx.x; shadowCam.bottom = mn.y; shadowCam.top = mx.y;
     shadowCam.near = -mx.z - 10; shadowCam.far = -mn.z + 10;
     shadowCam.updateProjectionMatrix();
+    // 两种材质使用同一光向和阴影范围；原生材质仍走 Three 的阴影采样。
+    if (world.keyLight) {
+      const sun = world.keyLight;
+      sun.position.copy(shadowCam.position);
+      sun.target.position.copy(c);
+      sun.target.updateMatrixWorld(true);
+      sun.shadow.camera.copy(shadowCam);
+      sun.shadow.camera.layers.set(0);
+    }
     shared.uShadowMat.value.multiplyMatrices(shadowCam.projectionMatrix, shadowCam.matrixWorldInverse);
     shared.uShadowPx.value.set(0.9 / (mx.x - mn.x), 0.9 / (mx.y - mn.y));
     shared.tShadow.value = shadowRT.depthTexture;
   }
 
   // 每个对象直接查 RGBA 描边色；未登记的对象沿用材质描边。
-  const postMat = makePostMat(world.atmosphere);
-  const outline = ART.outline ?? {}, groups = Object.entries(world.groups ?? {});
+  const outline = world.outline ?? ART.outline;
+  const postMat = makePostMat(shared, world.atmosphere, outline);
+  const groups = Object.entries(world.groups ?? {});
   const count = groups.reduce((n, [id]) => Math.max(n, Number(id) + 1), 1);
   if (count > 65536) throw new RangeError('物体 ID 超过 16 位范围');
   const width = Math.min(count, renderer.capabilities.maxTextureSize), height = Math.ceil(count / width);
   const colors = new Uint8Array(width * height * 4);
   for (const [id, name] of groups) {
-    const hex = outline.groups?.[name] ?? outline.default;
+    const hex = outline?.groups?.[name] ?? outline?.default;
     if (!hex) continue;
-    const { r, g, b } = new THREE.Color(hex);
+    const { r, g, b } = pixelColor(hex);
     colors.set([Math.round(r * 255), Math.round(g * 255), Math.round(b * 255), 255], Number(id) * 4);
   }
   const lines = new THREE.DataTexture(colors, width, height);
   lines.needsUpdate = true;
   postMat.uniforms.tOutline.value = lines;
-  postMat.uniforms.uGroupBlend.value = outline.blend ?? 0.7;
+  postMat.uniforms.uGroupBlend.value = outline?.blend ?? 0.7;
 
   const postScene = new THREE.Scene(), postCam = new THREE.Camera();
   const tri = new THREE.BufferGeometry();
@@ -94,9 +105,13 @@ export function createPipeline(canvas, world) {
   postMesh.frustumCulled = false;
   postScene.add(postMesh);
   const meshes = [];
-  scene.traverse(o => { if (o.isMesh && o.userData.mats) meshes.push(o); });
+  scene.traverse(o => {
+    if (o.userData.mats) meshes.push(o);
+    if (o.isLight && o.castShadow) renderer.shadowMap.enabled = true;
+  });
+  renderer.shadowMap.autoUpdate = false;
 
-  const clearColor = new THREE.Color(0), clearNormal = new THREE.Color(0.5, 0.5, 1), clearHaze = new THREE.Color(world.skyColor ?? ART.background ?? 0);
+  const clearColor = new THREE.Color(0), clearNormal = new THREE.Color(0.5, 0.5, 1), clearHaze = pixelColor(world.skyColor ?? ART.background ?? 0);
   function pass(key, rt, clear, alpha) {
     for (const m of meshes) m.material = m.userData.mats[key];
     renderer.setRenderTarget(rt);
@@ -106,13 +121,15 @@ export function createPipeline(canvas, world) {
   }
   function render() {
     if (shared.uHasShadow.value) {
-      scene.overrideMaterial = shadowMat;
+      // 每个投影体保留自身的镂空贴图或 Kit 抖动覆盖。
+      for (const m of meshes) m.material = m.userData.mats.shadow ?? m.userData.mats.toon;
       renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, shadowCam);
-      scene.overrideMaterial = null;
     }
-    pass('toon', colorRT, clearHaze, 0);
+    renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
+    pass('toon', colorRT, clearHaze, postMat.uniforms.uOpaqueSky.value ? 1 : 0);
     pass('normal', normalRT, clearNormal, 1);
     pass('id', idRT, clearColor, 0);
+    for (const mesh of meshes) mesh.material = mesh.userData.mats.toon;
     const u = postMat.uniforms;
     u.tColor.value = colorRT.texture; u.tDepth.value = colorRT.depthTexture;
     u.tNormal.value = normalRT.texture; u.tId.value = idRT.texture;
@@ -140,6 +157,7 @@ export function createPipeline(canvas, world) {
     if (!Number.isInteger(z)) throw new RangeError('缩放档位须为整数');
     zoom = Math.max(0, z);
     layout();
+    render();
   }
   function setFrame(name) {
     const f = FRAMES.find(x => x.name === name);
@@ -151,17 +169,17 @@ export function createPipeline(canvas, world) {
     return f;
   }
   function setPass(name) {
-    if (name !== 'base' && name !== 'final') throw new RangeError(`未知渲染层: ${name}`);
-    const base = postMat.uniforms.uBaseView;
-    if (base.value === (name === 'base')) return;
-    base.value = name === 'base';
+    const modes = { final: 0, base: 1, normal: 2, id: 3 };
+    if (!Object.hasOwn(modes, name)) throw new RangeError(`未知渲染层: ${name}`);
+    if (postMat.uniforms.uPass.value === modes[name]) return;
+    postMat.uniforms.uPass.value = modes[name];
     render();
   }
   const frameNames = () => FRAMES.map(f => f.name);
-  const panBy = (dx, dy) => { panX += dx; panY += dy; placeCamera(); };
+  const panBy = (dx, dy) => { panX += dx; panY += dy; placeCamera(); render(); };
   const reset = () => { panX = panY = 0; setZoom(0); };
 
-  // 截图/金标：同一 t 必须得到同一画面
+  // 同一个绝对时间可重复取样，便于烘焙循环与学习对照。
   let frozenAt = null;
   function sampleTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('动画时间须为非负有限秒数');

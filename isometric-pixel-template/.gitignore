@@ -2,3 +2,7 @@ node_modules/
 shots/
 .DS_Store
 export/
+
+render.html
+baked/
+!references/images/*.png

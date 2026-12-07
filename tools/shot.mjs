@@ -10,7 +10,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { openScene, frameNames, grabPair, dataUrlToBuffer } from './lib/capture.mjs';
+import { renderPage, openScene, frameNames, grabPair, dataUrlToBuffer } from './lib/capture.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -19,10 +19,10 @@ const { values, positionals } = parseArgs({
 const dir = path.resolve(positionals[0] ?? process.cwd());
 const outDir = path.resolve(values.out ?? positionals[1] ?? path.join(dir, 'shots'));
 const pass = values.pass, time = Number(values.time);
-if (!['base', 'final'].includes(pass)) throw new Error('--pass 可选 base 或 final');
+if (!['base', 'final', 'normal', 'id'].includes(pass)) throw new Error('--pass 可选 base / final / normal / id');
 if (!values.time.trim() || !Number.isFinite(time) || time < 0) throw new Error('--time 需要非负有限秒数');
-const suffix = (pass === 'base' ? '.base' : '') + (time !== 0.75 ? `.t${time}` : '');
-const html = path.join(dir, 'index.html');
+const suffix = (pass === 'final' ? '' : '.' + pass) + (time !== 0.75 ? `.t${time}` : '');
+const html = renderPage(dir);
 
 if (!existsSync(html)) {
   console.error(`找不到 ${html}，先 node build.mjs`);

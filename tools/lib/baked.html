@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素场景</title>
+<style>body{margin:0;overflow:hidden} img{position:absolute;display:block;image-rendering:pixelated}</style>
+</head>
+<body>
+<img id="scene" alt="">
+<script>
+const {title, frames} = /*__SCENE__*/;
+document.title = title;
+const picture = document.getElementById('scene');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let frame, x = 0, y = 0;
+function layout() {
+  const [w, h] = frame.size, dpr = devicePixelRatio;
+  const fit = Math.min(innerWidth * dpr / w, innerHeight * dpr / h);
+  const scale = fit < 1 ? 1 / Math.ceil(1 / fit) : Math.floor(fit);
+  picture.style.width = w * scale / dpr + 'px';
+  picture.style.height = h * scale / dpr + 'px';
+  picture.style.left = Math.floor((innerWidth * dpr - w * scale) / 2 - Math.round(x) * scale) / dpr + 'px';
+  picture.style.top = Math.floor((innerHeight * dpr - h * scale) / 2 + Math.round(y) * scale) / dpr + 'px';
+}
+function select() {
+  const name = decodeURIComponent(location.hash.slice(1));
+  frame = frames.find(f => f.name === name) ?? frames[0];
+  x = y = 0;
+  picture.alt = title + ' · ' + frame.name;
+  picture.src = (reduced.matches ? null : frame.motion) ?? frame.still;
+  layout();
+}
+addEventListener('hashchange', select);
+addEventListener('resize', layout);
+reduced.addEventListener('change', select);
+select();
+window.__pixelBake = {
+  frameNames: () => frames.map(f => f.name),
+  panBy(dx, dy) { x += dx; y += dy; layout(); },
+};
+</script>
+</body>
+</html>

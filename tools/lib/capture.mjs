@@ -1,5 +1,6 @@
 // 共用的截图底座：playwright 打开 index.html，按 art.json 的机位出原生分辨率帧。
 import path from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
@@ -8,6 +9,12 @@ const PW_CANDIDATES = [
   '/Users/xxxg/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs',
   '/Users/xxxg/.npm/_npx/31e32ef8478fbf80/node_modules/playwright-core/index.mjs',
 ].filter(Boolean);
+
+export function renderPage(dir) {
+  const config = path.join(dir, 'src/art.json');
+  const baked = existsSync(config) && JSON.parse(readFileSync(config, 'utf8')).bake;
+  return path.join(dir, baked ? 'render.html' : 'index.html');
+}
 
 export async function loadPlaywright(sceneDir = process.cwd()) {
   const local = createRequire(path.join(sceneDir, 'package.json'));
@@ -26,9 +33,16 @@ export async function openScene(htmlPath) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(pathToFileURL(path.resolve(htmlPath)).href);
-  await page.waitForFunction('window.__pixelScene || window.__frames > 6', null, { timeout: 30000 });
-  return { browser, page, errors };
+  try {
+    await page.goto(pathToFileURL(path.resolve(htmlPath)).href);
+    await page.waitForFunction('window.__pixelScene || window.__frames > 6 || window.__pixelSceneError', null, { timeout: 30000 });
+    const error = await page.evaluate(() => window.__pixelSceneError);
+    if (error) throw new Error(error);
+    return { browser, page, errors };
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
 }
 
 export async function frameNames(page) {

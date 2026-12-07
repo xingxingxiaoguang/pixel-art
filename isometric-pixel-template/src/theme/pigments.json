@@ -1,0 +1,6 @@
+{
+  "wood": {"base": "#aa805d", "joint": "#89684f", "raised": "#b88e67", "shade": "#987459", "highlight": "#bb936c"},
+  "metal": {"base": "#c87660", "shade": "#b56555", "raised": "#d18a6c", "joint": "#a15f52", "wear": "#b56854", "highlight": "#e5ac83"},
+  "cloth": {"base": "#ecc380", "shade": "#dbaf75", "raised": "#f4ce8c", "joint": "#c9a273", "highlight": "#f9da9b"},
+  "stone": {"base": "#baaa92", "shade": "#a39785", "raised": "#c4b69c", "joint": "#958b80"}
+}

@@ -1,124 +1,101 @@
-// 场景编排：地面 + 地形 + 建筑 + 摆件 + 动态元素 → 网格与逐帧更新器
-import * as THREE from 'three';
-import { G, V, VIEW_W, PAN_LIMIT, CAM_DIR, SCREEN_R, SCREEN_U } from '../config.js';
-import { M } from '../theme/palette.js';
-import { Kit } from '../core/kit.js';
-import { surface } from '../theme/surface.js';
 import { createWorld } from '../core/world.js';
-import { paintGround, buildTerrain } from './terrain.js';
-import { buildBuildings } from './buildings.js';
-import { buildProps } from './props.js';
-import { fireFrames, smokeFrames, flagFrames, buildWheel, buildTumbleweed, buildDryLeaf, buildPlasticBag, nearSand } from './fx.js';
-import { makeAtmosphere, ATMOSPHERE, CAMPFIRE, CANYON_GUST } from '../theme/atmosphere.js';
+import { Kit } from '../core/kit.js';
+import { ART } from '../config.js';
+import { resolveChoices } from './choices.js';
+import { M, palette } from '../theme/palette.js';
+import { makeMaterials } from '../theme/materials.js';
+import { lightHarbour } from '../theme/lighting.js';
+import { coastalSurface, lampSpill } from '../theme/coastal-light.js';
+import { buildShore, plantBank, pine, shore, paintGround, quayZ } from './terrain.js';
+import { buildLoft, beacon, workLamp } from './buildings.js';
+import { addWinch } from './winch.js';
+import { paving, shoreFurniture, dryingRack } from './quay.js';
+import { harbourWeather } from './weather.js';
+import { cutter, pier, dockhand } from './props.js';
+import { slipway, derrick, powerLine, eastBerth, gaffCutter } from './boatyard.js';
+import { tideStation, reef } from './tide-station.js';
+import { sailLine, launchRails, handcart } from './ropewalk.js';
+import { sparShed, cuttingFloor, waterTank } from './spar-shed.js';
 
-export function buildWorld() {
-  const { scene, ground, gp, addMesh } = createWorld(paintGround, surface);
-  const k = new Kit('prop');
-  buildTerrain(k);
-  const windowLights = buildBuildings(k);
-  const streetLamps = buildProps(k, gp);
+export async function buildWorld() {
+  const choices = resolveChoices(ART.choices);
+  const world = createWorld({ palette, surface: coastalSurface(), paintGround, groundArea: ART.ground });
+  world.outline = choices.outline === 'group' ? ART.outline : { enabled: choices.outline === 'material' };
+  world.atmosphere = lampSpill(workLamp);
+  lightHarbour(world);
+  world.bounds = [-200, -10, -132, 186, 83, 155];
+  const land = new Kit();
+  buildShore(land);
+  world.addMesh(land, false);
 
-  // 空气透视：按物体平均深度算雾量，量化到 0.08 后整块淡出（硬像素边）
-  const hazeOf = (x, y, z) => {
-    const H = ATMOSPHERE.haze, d = H.origin - (x * CAM_DIR[0] + y * CAM_DIR[1] + z * CAM_DIR[2]);
-    const f = Math.min(1, Math.max(0, (d - H.near) / (H.far - H.near)));
-    return Math.min(H.max, Math.round((H.base + f * f * H.curve) / 0.08) * 0.08);
-  };
-  const buckets = k.splitByDepth((x, y, z) => Math.round(hazeOf(x, y, z) / 0.08), 12);
-  for (const [b, kit] of [...buckets].sort((a, c) => a[0] - c[0])) addMesh(kit, true, { uHaze: { value: b * 0.08 } });
+  const k = new Kit(),
+    materials = makeMaterials();
+  k.tag('loft');
+  buildLoft(world, k, materials);
+  if (choices.paving === 'uv') {
+    const { x0, z0, y, size, depth } = ART.ground;
+    paving(world, materials.stone, x0, z0, y, size, depth);
+  }
+  k.tag('slip').group(() => launchRails(k));
+  k.tag('slip').group(() => slipway(k));
+  k.tag('rig').group(() => sailLine(k));
+  k.group(() => handcart(k, -36, -20));
+  k.tag('rig').group(() => derrick(k));
+  k.tag('rig').group(() => powerLine(k));
+  k.tag('loft').group(() => sparShed(world, k, materials));
+  k.group(() => cuttingFloor(k));
+  k.tag('rig').group(() => waterTank(k, -147, -29));
+  k.tag('boat').group(() => gaffCutter(k, -34, 132));
+  k.tag('boat').group(() => eastBerth(k, quayZ));
+  shoreFurniture(k, quayZ);
+  k.group(() => dryingRack(k, 12, -19));
+  k.tag('beacon').group(() => beacon(k, 48, -37, 15));
+  const farTrees = new Kit();
+  farTrees.nextId = 700; // 600 段为独立 UV 模型，远树另占一段 ID。
+  for (const [x, z, size] of [
+    [-158, -92, 1.25], [-149, -102, .94], [-137, -110, 1.35],
+    [-120, -123, .85],
+    [-64, -122, .7],
+    [-28, -118, 1.1], [-12, -111, 1.23], [1, -117, .9],
+    [52, -122, .87], [77, -109, 1.22],
+    [90, -101, 1.06], [113, -90, .84], [122, -84, 1.3],
+    [116, -43, 1.1], [130, -36, 1.3], [139, -46, .96],
+    [-159, -39, 1.05],
 
-  // ── 动态元素：多帧网格 + 步进切换 ──
-  const updaters = [];
-  const anim = (kits, fps, onFrame) => {
-    const ms = kits.map(kk => addMesh(kk, false));
-    updaters.push((t, seconds) => {
-      const i = Math.floor(t * fps + 1e-4) % ms.length;
-      for (let j = 0; j < ms.length; j++) ms[j].visible = j === i;
-      onFrame?.(i, seconds);
-    });
-  };
-
-  const flames = fireFrames(...CAMPFIRE);
-  const flameLights = flames.map(({ light: [x, y, z, intensity] }) => new THREE.Vector4(x * G, y * V, z * G, intensity));
-  const campfireLight = flameLights[0].clone();
-  anim(flames.map(({ kit }) => kit), 8, (i, seconds) => {
-    const previous = (i + flameLights.length - 1) % flameLights.length;
-    const phase = (seconds * 8) % 1;
-    campfireLight.lerpVectors(flameLights[previous], flameLights[i], 1 - Math.exp(-4 * phase));
-  });
-  anim(smokeFrames(132.5, 37, 75.5, 4), 8);
-  anim(smokeFrames(26.5, 21, 47.5, 4), 8);
-  anim(flagFrames(190.5, 46, 69.5, 9, 4, M.red, M.yellow), 8);
-  anim(flagFrames(215.5, 62, 29.5, 9, 4, M.tealCloth, M.canvas), 8);
-
-  // 风车叶轮：屏幕局部系 + 谷口阵风惯性
-  const wheel = addMesh(buildWheel(), true);
-  wheel.matrixAutoUpdate = false;
-  const B = new THREE.Matrix4().makeBasis(new THREE.Vector3(...SCREEN_R), new THREE.Vector3(...SCREEN_U), new THREE.Vector3(...CAM_DIR));
-  const hub = new THREE.Vector3(22 * G, 34 * V, 92 * G), Rz = new THREE.Matrix4();
-  const hubAlongWind = (hub.x - hub.z) / G;
-  const gustRate = 2 * Math.PI * CANYON_GUST.speed / CANYON_GUST.spacing;
-  const gustPhase = 2 * Math.PI * (hubAlongWind / CANYON_GUST.spacing + CANYON_GUST.phase);
-  updaters.push((_, seconds) => {
-    // 对随阵风周期变化的角速度积分，任意时间都可直接求姿态。
-    const angle = 1.1 * seconds + 0.55 * (Math.sin(gustPhase) - Math.sin(gustPhase - seconds * gustRate)) / gustRate;
-    wheel.matrix.copy(B).multiply(Rz.makeRotationZ(angle)).setPosition(hub);
-    wheel.matrixWorldNeedsUpdate = true;
-  });
-
-  // 近景沙粒：整场风场移动
-  const { flecks, grains, span } = nearSand();
-  const sandMesh = addMesh(flecks, false);
-  sandMesh.frustumCulled = false;
-  const positions = sandMesh.geometry.getAttribute('position').setUsage(THREE.DynamicDrawUsage);
-  const rest = positions.array.slice();
-  updaters.push(t => {
-    for (const { firstVertex, phase, speed } of grains) {
-      const across = (phase + t * speed) % span - span / 2;
-      const bob = Math.round(Math.sin(t * 2.4 + phase) * 2);
-      const dx = (bob + across / 2) * G, dz = (bob - across / 2) * G;
-      for (let v = firstVertex; v < firstVertex + 6; v++) {
-        positions.array[3 * v] = rest[3 * v] + dx;
-        positions.array[3 * v + 2] = rest[3 * v + 2] + dz;
-      }
-    }
-    positions.needsUpdate = true;
-  });
-
-  // 风滚草顺风穿过营地，回绕点在可视范围外
-  const tw = addMesh(buildTumbleweed(), true);
-  tw.geometry.translate(0, -2 * V, 0);
-  const rollAxis = new THREE.Vector3(0, 1, 0).cross(new THREE.Vector3(...SCREEN_R)).normalize();
-  const pathHalfWidth = Math.ceil(VIEW_W / 2 + PAN_LIMIT + 16);
-  updaters.push((_, seconds) => {
-    const distance = (seconds * 24) % (2 * pathHalfWidth), across = distance - pathHalfWidth;
-    const hop = 1.6 * Math.abs(Math.sin(distance / 6));
-    tw.position.set((245 + across / 2) * G, 3.2 + hop * V, (245 - across / 2) * G);
-    tw.quaternion.setFromAxisAngle(rollAxis, distance / 3.2);
-  });
-
-  // 枯叶 / 塑料袋交替从屏幕左侧掠过
-  const leaf = addMesh(buildDryLeaf(), true), bag = addMesh(buildPlasticBag(), true);
-  const facing = new THREE.Quaternion().setFromRotationMatrix(B);
-  updaters.push((_, seconds) => {
-    const pass = Math.floor(seconds / 23), phase = pass * 2.4;
-    const age = seconds % 23 - 1.7 * (1 - Math.cos(phase)), isLeaf = pass % 2 === 0;
-    const across = -360 + age * (isLeaf ? 65 : 57) + 6 * Math.sin(1.8 * age);
-    const active = age >= 0 && across <= 360;
-    leaf.visible = active && isLeaf;
-    bag.visible = active && !isLeaf;
-    if (!active) return;
-    const mesh = isLeaf ? leaf : bag;
-    const lane = 233 + 13 * Math.sin(phase) + 2 * Math.sin(age * 1.2);
-    const roll = isLeaf ? -age * 3.9 : 0.45 + 0.8 * Math.sin(age * 1.7 + phase);
-    const height = isLeaf ? 2 + 4 * Math.abs(Math.sin(roll)) : 6 + 13 * (0.5 + 0.5 * Math.sin(age * 1.3 + phase));
-    mesh.position.set((lane + across / 2) * G, height * V, (lane - across / 2) * G);
-    mesh.quaternion.copy(facing);
-    mesh.rotateZ(roll);
-    mesh.rotateY(0.8 * Math.sin(age * 3.1));
-    if (!isLeaf) { const puff = 0.5 + 0.5 * Math.sin(age * 4.2); bag.scale.set(0.58 + 0.42 * puff, 1.08 - 0.2 * puff, 0.5 + 0.5 * puff); }
-  });
-
-  const atmosphere = makeAtmosphere({ streetLamps, windowLights, fireLight: campfireLight });
-  return { scene, updaters, bounds: [-125, 0, -125, 412, 70, 412], ground, streetLamps, windowLights, campfireLight, atmosphere, skyColor: ATMOSPHERE.skyColor, groups: k.groupNames };
+    [91, -35, 0.8],
+    [97, -28, 0.65],
+  ]) {
+    const trees = z <= -100 ? farTrees : k;
+    trees.group(() => pine(trees, x, z, size));
+  }
+  world.addMesh(farTrees, true, { uMist: { value: 0.26 } });
+  plantBank(k);
+  k.tag('beacon').group(() => tideStation(k));
+  k.group(() => reef(k));
+  k.group(() => pier(k, quayZ));
+  k.tag('boat').group(() => cutter(k, -8, quayZ + 43));
+  // 矮栏把堆木区和灯塔前的通道分开。
+  for (let n = 0; n < 3; n++)
+    k.cylX(-45, -31, 16.7 + (n % 2) * 2, -10 + Math.floor(n / 2) * 3, 1.5, 7, M.timber);
+  k.railing(
+    [
+      [9, -26, 15],
+      [31, -26, 15],
+      [39, -30, 15],
+    ],
+    { h: 5, step: 8, m: M.timber, rails: [0.85] }
+  );
+  k.group(() => dockhand(k, 28, quayZ + 27, 8, 1.1));
+  k.group(() => dockhand(k, -70, -14, 15.2));
+  k.group(() => dockhand(k, 34, -57, 15.2, .95));
+  k.group(() => dockhand(k, 62, quayZ + 38, 8.3, .85));
+  k.group(() => dockhand(k, -16, -7, shore.heightAt(-16, -7)));
+  // 船台侧同一源绞盘按实际工位放大，底脚落到石墩上。
+  k.group(() => k.box(-68, -26, 16, 10, 15.2, 2.2, M.gravel));
+  world.addMesh(k);
+  world.groups = { ...k.groupNames, 600: 'loft', 601: 'loft', 602: 'loft', 604: 'loft', 608: 'loft' };
+  await addWinch(world, [27.5, 8, quayZ + 20], 3.8, 603);
+  await addWinch(world, [-60, 17.4, -21], 6.2, 605);
+  world.updaters = [harbourWeather(world)];
+  return world;
 }

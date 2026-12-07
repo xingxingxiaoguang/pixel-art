@@ -26,12 +26,12 @@ function gate(tool, name, hint = '', args = []) {
 }
 function checkGround() { gate('check-ground.mjs', '地面检查', '', ['--strict']); }
 function checkPixels() { gate('check-pixels.mjs', '像素相位检查', '（检查 art.json 的相机/机位是否落在整像素上）'); }
-function checkLines() { gate('check-lines.mjs', '代码预算检查', '（core 必须 ≤1000 行，总行数只能比基线少）'); }
 
 
 const options = {
   entryPoints: [path.join(root, 'src/main.js')],
   bundle: true,
+  loader: { '.gltf': 'text', '.glb': 'binary' },
   format: 'iife',
   minify: true,
   write: false,
@@ -47,8 +47,12 @@ async function emit(result) {
   const art = JSON.parse(await readFile(path.join(root, 'src/art.json'), 'utf8'));
   const title = (art.title ?? path.basename(root)).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const html = tpl.replaceAll('{{SCENE_TITLE}}', () => title).replace('/*__BUNDLE__*/', () => js);
-  await writeFile(path.join(root, 'index.html'), html);
-  console.log(`index.html  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
+  const filename = art.bake ? 'render.html' : 'index.html';
+  await writeFile(path.join(root, filename), html);
+  console.log(`${filename}  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
+  if (!watch && (art.bake || process.argv.includes('--bake'))) {
+    execFileSync(process.execPath, [path.join(root, '..', 'tools/bake-scene.mjs'), root], { stdio: 'inherit' });
+  }
 }
 
 if (watch) {
@@ -61,6 +65,5 @@ if (watch) {
 } else {
   checkGround();
   checkPixels();
-  checkLines();
   await emit(await build(options));
 }

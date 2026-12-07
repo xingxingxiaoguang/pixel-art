@@ -1,0 +1,24 @@
+{
+  "name": "dusthaven",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "dusthaven · 等距像素场景",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs . && node ../tools/check-lines.mjs .",
+    "shot": "node ../tools/shot.mjs .",
+    "golden": "node ../tools/golden.mjs .",
+    "golden:update": "node build.mjs && node ../tools/golden.mjs . --update",
+    "export": "node ../tools/export-glb.mjs .",
+    "verify": "npm run build && npm run golden",
+    "bake": "node build.mjs --bake"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

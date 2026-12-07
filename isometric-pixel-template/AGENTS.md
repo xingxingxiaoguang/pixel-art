@@ -1,15 +1,12 @@
-# 等距像素创作入口
+# 接手一个等距像素项目
 
-从用户给出的创作意图出发。需要留给下一位作者的决定记在 `src/scene/README.md`。仓库根的 `npm run scene:new -- <name>` 从空白 starter 创建项目。模板目录里的村落、主题和配置属于随附示例。
+先看[带注释的目录导览](../isometric-pixel-template/README.md#目录导览)。如果需求已经明确，直接在[能力地图](../isometric-pixel-template/CAPABILITIES.md)里按效果找源码。比如“吊钩线时断时续”可以直接从细线条目进入 `Kit.ribbon` 和西船台的调用方；“改成下雨的街道”则先看地面、灯光和透明合成三处。
 
-| 决定 | 归属 |
-| --- | --- |
-| 题材、主体、几何、摆放、动作 | `src/scene/` |
-| 材质颜色、光影分阶、表面与大气效果 | `src/theme/` |
-| 成品画幅、镜头、背景、光向、描边、时间采样 | `src/art.json` |
-| 2:1 等距投影、整数像素相位、离屏缓冲、颜色与 ID 编码 | `src/core/` |
+## 在哪里落笔
 
-- `createWorld()` 创建空场景，`addMesh(kit)` 接入几何。需要索引地面时，在 `scene/terrain.js` 导出绘制函数，配置 `art.ground` 的 `x0 / z0 / size`，细节用仓库的 groundkit 成团绘制。
-- 固定成品画幅写入 `resolution: [宽, 高]`。省略时使用渲染视口。命名机位按作品需要添加，未声明时用主相机。
-- `npm run build` 生成单文件页面。`npm run shot` 固定时间导出原图；`--pass base` 可对照材质层，`--time` 选择秒数。脚本使用 `window.__pixelScene` 的 `frameNames()`、`setFrame(name)`、`setPass(pass)` 和 `freeze(seconds)`。
-- 画面确定后用 `npm run golden:update` 建立本项目金标，后续用 `npm run verify`。地面预算、原图尺寸、像素相位、回拨复现和代码预算由工具检查。
+1. **先确定这次要画给谁看。** 从需求提取主体、最终观看尺寸、近景或远景、要交静图还是动画。用户没有指定的构图和配色属于本作品的创作空间。空白项目可以从一个物件开始；第一张图的完整练习在[空白项目教程](../isometric-pixel-template/starter/README.md)。
+2. **按职责找到文件。** 在 `src/scene/` 选模型、排布局、写动作。在 `src/theme/` 定颜色、材料纹理和光照风格。在 `src/art.json` 保存作品选好的画幅、机位与节拍。`src/core/` 已提供几何、贴图、投影与渲染接口。需要新增一种各种题材都可使用的技术时，再到 core 改实现。
+3. **只采用解决当前问题的做法。** 例如一张平地可以画索引图，也可以贴现成的石纹；一块地板只选择一种铺面。附近的山坡仍可用断面，山坡上的道具仍可用 glTF。船厂的三项菜单只在显式选择 `--example harbour` 时随项目生成。[各选项的作用范围和生效位置](../isometric-pixel-template/README.md#修帆所的三个选择)
+4. **用作品自己的画幅看结果。** 在项目目录运行 `npm run build`。要排查一个部件，运行 `npm run shot` 看原图；有命名机位时用 `--frame` 选择，并用 `--time` 固定时间。基础色、法线、对象编号与最终图各有用途，见[排错方法](../isometric-pixel-template/ARCHITECTURE.md#从哪张图查问题)。
+
+使用索引地面时，碎石与积尘从[共享画笔](../tools/groundkit.mjs)开始，在接近底色的明度范围内成团绘制，最后清除孤岛。正式构建会检查所选地面和机位相位。生成项目使用仓库旁边的 `tools/`。仓库旧作品的行数预算、金标和各自题材的规定见[仓库说明](../AGENTS.md)。
