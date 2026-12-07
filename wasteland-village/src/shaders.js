@@ -1,6 +1,6 @@
 // 着色器：Toon（三阶色 + 像素阴影）、法线、ID、后期（描边 / 棱线高光 / 雾 / 风沙）
 import * as THREE from 'three';
-import { G, V, MOON, VIEW_W, VIEW_H, CANYON_GUST, CAMPFIRE, CRYSTAL } from './config.js';
+import { G, V, MOON, VIEW_W, VIEW_H, CANYON_GUST, CAMPFIRE, CRYSTAL, ATMOSPHERE } from './config.js';
 import { M, lutTexture, LUT_N, HAZE1, HAZE2 } from './palette.js';
 
 // 所有材质共用的 uniform（同一个对象引用，改一处全部生效）
@@ -11,6 +11,7 @@ export const shared = {
   tShadow: { value: null },
   uShadowMat: { value: new THREE.Matrix4() },
   uHazeCol: { value: new THREE.Color(HAZE1) },
+  uGrime: { value: 0.22 },
   uShadowBias: { value: 0.0006 },
   uShadowPx: { value: new THREE.Vector2() },
   tGround: { value: null },
@@ -47,6 +48,7 @@ uniform float uShadowBias;
 uniform vec2 uShadowPx;
 uniform float uHaze;
 uniform vec3 uHazeCol;
+uniform float uGrime;
 #ifdef GROUND_MAP
 uniform sampler2D tGround;
 uniform vec3 uGround;
@@ -55,6 +57,14 @@ varying vec4 vInfo;
 varying vec3 vWorld;
 varying vec3 vN;
 ${BAYER}
+// 像素材质层：竖向流痕（锈水/灰浆）。低频、成条，不是逐像素噪点。
+float ghash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ghash(i), ghash(i + vec2(1.0, 0.0)), u.x),
+             mix(ghash(i + vec2(0.0, 1.0)), ghash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
 vec3 ramp(float idx, float row) { return texture2D(tLut, vec2((idx + 0.5) / uLutN, (row + 0.5) / 5.0)).rgb; }
 float shadowAt(vec3 p) {
   vec4 sc = uShadowMat * vec4(p, 1.0);
@@ -100,6 +110,13 @@ void main() {
     col *= mix(1.0, 0.91, smoothstep(0.45, 0.04, abs(n2.y)));
   }
 #ifndef GROUND_MAP
+  // 竖向污渍：只挂在竖直面上，沿高度缓变、沿水平挤成条
+  if (uGrime > 0.001) {
+    float vert = smoothstep(0.35, 0.92, 1.0 - abs(normalize(vN).y));
+    float band = gnoise(vec2((vWorld.x + vWorld.z) * 1.35, vWorld.y * 0.33));
+    float streak = smoothstep(0.48, 0.82, band) * vert;
+    col *= 1.0 - uGrime * streak * 0.4;
+  }
   // 整块淡出：同一个物体（同一台 Kit 网格）的颜色一起向尘色靠，边界依然是硬的像素边
   // 整块淡出 + 顺带抽掉一点饱和度：远处的村子发灰、发浅，才退得下去
   col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.0 - uHaze * 0.55);
@@ -173,6 +190,9 @@ uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform sampler2D tNormal;
 uniform sampler2D tId;
+uniform sampler2D tGroup;
+uniform sampler2D tGroupColor;
+uniform float uGroupBlend;
 uniform sampler2D tLut;
 uniform float uLutN;
 uniform float uDepthRange;
@@ -391,6 +411,7 @@ void main() {
   vec4 silId = i0;
   float crease = 0.0;
   float idEdge = 0.0;
+  float idEdgeId = 0.0;
   float idMat = i0.y;
   for (int k = 0; k < 4; k++) {
     vec2 off = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(-1.0, 0.0) : k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
@@ -408,14 +429,21 @@ void main() {
     if (dev < -0.7 && dz > 1.6 && dev < silDev) { silDev = dev; silId = inx; }
     if (i0.w < 1.5 && dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uMoon) > dot(n0, uMoon) + 0.12) crease = 1.0;
     if (inx.x != i0.x && i0.w < 1.5) {
-      if (zn < z0 - 0.02 || (abs(zn - z0) <= 0.02 && inx.x < i0.x)) { idEdge = 1.0; idMat = inx.y; }
+      if (zn < z0 - 0.02 || (abs(zn - z0) <= 0.02 && inx.x < i0.x)) { idEdge = 1.0; idMat = inx.y; idEdgeId = inx.x; }
     }
   }
   bool silhouette = silDev < 0.0;
   vec3 col = c0.rgb;
-  if (silhouette) col = ramp(silId.y, 3.0);
+  float gid = floor(texture2D(tGroup, vec2((silId.x + 0.5) / 1024.0, 0.5)).r * 255.0 + 0.5);
+  vec3 groupLine = gid > 0.5 ? texture2D(tGroupColor, vec2((gid + 0.5) / 8.0, 0.5)).rgb : ramp(silId.y, 3.0);
+  if (silhouette) col = mix(ramp(silId.y, 3.0), groupLine, uGroupBlend);
   else if (crease > 0.5) col = mix(c0.rgb, ramp(i0.y, c0.a > 0.75 ? 1.0 : 0.0), 0.74);
-  else if (idEdge > 0.5) col = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
+  else if (idEdge > 0.5) {
+    vec3 line = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
+    float gE = floor(texture2D(tGroup, vec2((idEdgeId + 0.5) / 1024.0, 0.5)).r * 255.0 + 0.5);
+    vec3 gc = gE > 0.5 ? texture2D(tGroupColor, vec2((gE + 0.5) / 8.0, 0.5)).rgb : line;
+    col = mix(line, gc, uGroupBlend * 0.6);
+  }
 
   vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
   vec3 wp = wp4.xyz / wp4.w;
@@ -501,11 +529,12 @@ export function makePostMat(streetLamps = [], windowLights = [], fireLight) {
     uniforms: {
       ...shared, ...sharedId,
       tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, tId: { value: null },
+      tGroup: { value: null }, tGroupColor: { value: null }, uGroupBlend: { value: 0.7 },
       uRes: { value: new THREE.Vector2(VIEW_W, VIEW_H) },
       uInvViewProj: { value: new THREE.Matrix4() },
       uView: { value: new THREE.Matrix4() },
       uDepthRange: { value: 1 },
-      uFog: { value: new THREE.Vector2(1020, 1190) },
+      uFog: { value: new THREE.Vector2(ATMOSPHERE.fog[0], ATMOSPHERE.fog[1]) },
       uHaze1: { value: new THREE.Color(HAZE1) },
       uHaze2: { value: new THREE.Color(HAZE2) },
       uCampfire: { value: campfire },

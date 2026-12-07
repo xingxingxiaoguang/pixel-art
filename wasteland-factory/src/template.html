@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>末日废土 · 工厂区</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #191816; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas {
+    display: block; cursor: grab; outline: none; touch-action: none;
+    image-rendering: crisp-edges; image-rendering: pixelated;
+    box-shadow: 0 0 0 1px #2b2926, 0 12px 48px rgba(0, 0, 0, .55);
+  }
+  #hud {
+    position: fixed; left: 14px; bottom: 12px; color: #ded6c8; opacity: .82;
+    font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+    text-shadow: 0 1px 0 #2b2926; pointer-events: none; white-space: pre;
+  }
+  #hud b { color: #d8a848; font-weight: 600; }
+  #hud { animation: hudfade 1.2s 5s ease forwards; }
+  @keyframes hudfade { to { opacity: .0; } }
+  body:hover #hud { animation: none; opacity: .82; }
+  #hud.off { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view" width="480" height="270" tabindex="0"></canvas></div>
+<div id="hud"><b>末日废土 · 工厂区</b>
+拖拽 / WASD 平移 · Z 缩放 · R 复位 · P 导出 PNG · H 隐藏</div>
+<script>/*__BUNDLE__*/</script>
+</body>
+</html>

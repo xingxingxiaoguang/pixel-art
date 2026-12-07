@@ -1,6 +1,6 @@
 // 场景编排：地面 + 地形 + 建筑 + 摆件 + 动态元素 → 网格与逐帧更新器
 import * as THREE from 'three';
-import { G, V, VIEW_W, PAN_LIMIT, CANYON_GUST, CAMPFIRE } from './config.js';
+import { G, V, VIEW_W, PAN_LIMIT, CANYON_GUST, CAMPFIRE, ATMOSPHERE } from './config.js';
 import { M } from './palette.js';
 import { Kit, SCREEN_R, SCREEN_U } from './kit.js';
 import { GroundPainter } from './ground.js';
@@ -55,9 +55,10 @@ export function buildWorld() {
 
   // 空气透视：按「物体平均深度」算一个雾量，把实体拆成若干网格，每个网格整体淡出
   const hazeOf = (x, y, z) => {
-    const d = 1234 - (x * VIEW[0] + y * VIEW[1] + z * VIEW[2]);
-    const f = Math.min(1, Math.max(0, (d - 930) / (1290 - 930)));
-    return Math.min(0.86, Math.round((0.04 + f * f * 0.9) / 0.08) * 0.08);
+    const H = ATMOSPHERE.haze;
+    const d = H.origin - (x * VIEW[0] + y * VIEW[1] + z * VIEW[2]);
+    const f = Math.min(1, Math.max(0, (d - H.near) / (H.far - H.near)));
+    return Math.min(H.max, Math.round((H.base + f * f * H.curve) / 0.08) * 0.08);
   };
   const buckets = k.splitByDepth((x, y, z) => Math.round(hazeOf(x, y, z) / 0.08), 12);
   for (const [b, kit] of [...buckets].sort((a, c) => a[0] - c[0])) addMesh(kit, true, mats, b * 0.08);
@@ -181,5 +182,7 @@ export function buildWorld() {
     streetLamps,
     windowLights,
     campfireLight,
+    skyColor: ATMOSPHERE.skyColor,
+    groups: k.groupNames,
   };
 }

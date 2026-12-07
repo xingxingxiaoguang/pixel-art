@@ -39,10 +39,23 @@ export class Kit {
     this.scale = [G, V, G];   // 像素 → 世界的缩放（默认地面像素系；等比屏幕系用 setScale(1,1,1)）
     this.xf = null;      // 可选刚体变换（世界空间 THREE.Matrix4）
     this._rot = null;    // xf 的 3x3 部分
+    this._tag = 'prop';          // 当前对象组名
+    this._tagNext = null;        // 只作用于下一个 group() 的组名
+    this.groupNames = {};        // id → 组名
   }
 
   // ── 状态 ──
-  group(fn) { const p = this._id; this._id = this.nextId++; fn(this); this._id = p; return this; }
+  group(fn) {
+    const p = this._id, id = this.nextId++;
+    this._id = id;
+    this.groupNames[id] = this._tagNext ?? this._tag;
+    this._tagNext = null;
+    fn(this);
+    this._id = p;
+    return this;
+  }
+  // 下一个 group() 归到这个对象名下（描边颜色、注册表查询用）；用一次就失效，不会漏给后面的建筑
+  tag(name) { this._tagNext = name; return this; }
   id(n) { if (n !== undefined) this._id = n; return this; }
   m(mat) { this.mat = mat; return this; }
   f(flags) { this.flags = flags; return this; }
@@ -418,6 +431,95 @@ export class Kit {
       }
     }
     return out;
+  }
+
+  // ── 参数化建筑原语 ──
+  // 面层开洞：axis='z' 是墙面 z=fixed、沿 x 展开；axis='x' 是墙面 x=fixed、沿 z 展开。
+  // 体块（box）已经存在时用它画立面：墙体 + 洞口的框、玻璃/门板、洞底暗面。
+  wallWithOpenings(axis, fixed, from, to, y0, h, m, openings = [], opt = {}) {
+    const lift = opt.lift ?? 0.14, th = opt.thickness ?? 0.7;
+    const dir = opt.dir ?? 1;
+    const put = (a0, a1, y, hh, mm, lf = lift) => {
+      if (a1 - a0 <= 0 || hh <= 0) return;
+      if (axis === 'z') this.wallZ(fixed, a0, a1, y, y + hh, mm, dir, lf);
+      else this.wallX(fixed, a0, a1, y, y + hh, mm, dir, lf);
+    };
+    put(from, to, y0, h, m);
+    if (opt.skirt) put(from, to, y0, Math.min(opt.skirt.h, h), opt.skirt.mat ?? m, lift + 0.03);
+    if (opt.seams) {
+      const st = opt.seams.step, inset = opt.seams.inset ?? 4;
+      for (let a = from + inset; a < to - inset; a += st) put(a, a + 1, y0 + (opt.seams.from ?? 0), h - (opt.seams.from ?? 0), opt.seams.mat ?? m, lift + 0.05);
+    }
+    for (const o of openings) {
+      const a0 = o.at, a1 = o.at + o.w;
+      const oy = y0 + (o.y ?? 0), oh = o.h ?? 10;
+      const frame = o.frame ?? this.mat;
+      // 洞底：窗用玻璃（可自发光），门用门板色
+      const glass = o.kind === 'window' && o.glass;
+      const oldFlags = this.flags;
+      if (glass && o.lit) this.flags = oldFlags | F_EMIT;
+      put(a0, a1, oy, oh, glass ? o.glass : (o.fill ?? frame), lift + (o.kind === 'window' ? 0.14 : 0.1));
+      this.flags = oldFlags;
+      if (o.inner) put(a0 + 2, a1 - 2, oy, oh - 2, o.inner, lift + 0.16);
+      // 边框
+      const fw = o.frameW ?? 1;
+      put(a0 - fw, a0, oy - fw, oh + fw * 2, frame, lift + 0.22);
+      put(a1, a1 + fw, oy - fw, oh + fw * 2, frame, lift + 0.22);
+      put(a0 - fw, a1 + fw, oy + oh, fw, frame, lift + 0.22);
+      put(a0 - fw, a1 + fw, oy - fw, fw, frame, lift + 0.22);
+      if (o.kind === 'window') {
+        const mx = a0 + Math.floor((a1 - a0) / 2), my = oy + Math.floor(oh / 2);
+        put(mx, mx + 1, oy, oh, frame, lift + 0.32);
+        put(a0, a1, my, 1, frame, lift + 0.32);
+      }
+      if (o.kind === 'door' && o.knob !== false) {
+        put(a1 - 3, a1 - 2, oy + Math.floor(oh / 2), 1, o.knobMat ?? frame, lift + 0.34);
+      }
+      o._px = [a0, a1, oy, oy + oh];
+    }
+    return openings;
+  }
+
+  // 栏杆：沿折线跑一段（立柱 + 2~3 道横杆 + 可选斜撑）
+  railing(points, opt = {}) {
+    const h = opt.h ?? 10, step = opt.step ?? 6, m = opt.m ?? this.mat;
+    const rails = opt.rails ?? [0.35, 0.68, 1];
+    const post = opt.post ?? m;
+    const at = p => [p[0], p[1]];
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x0, z0] = at(points[i]), [x1, z1] = at(points[i + 1]);
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      const n = Math.max(1, Math.round(len / step));
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+        const yb = points[i][2] ?? 0;
+        this.box(x - 0.5, z - 0.5, 1, 1, yb, h, post);
+      }
+      for (const r of rails) {
+        const ry = (points[i][2] ?? 0) + h * r;
+        this.ribbon([x0, ry, z0], [x1, ry, z1], opt.thick ?? 0.6, m);
+      }
+    }
+    return this;
+  }
+
+  // 梯子：两根边梁 + 等距踏面
+  ladder(x, z, y0, y1, w = 4, m = this.mat, opt = {}) {
+    const rail = 0.7;
+    this.box(x, z, rail, rail, y0, y1 - y0, m);
+    this.box(x + w - rail, z, rail, rail, y0, y1 - y0, m);
+    for (let y = y0 + 2; y < y1 - 1; y += opt.step ?? 3) {
+      this.box(x, z, w, rail, y, 0.6, opt.rung ?? m);
+    }
+    return this;
+  }
+
+  // 台阶：从低到高，逐级收进
+  stairs(x, z, w, steps, rise, run, m, opt = {}) {
+    for (let i = 0; i < steps; i++) {
+      this.box(x, z + i * run, w, run, 0, rise * (i + 1), opt.tread && i === steps - 1 ? opt.tread : m);
+    }
+    return this;
   }
 
   toGeometry() {

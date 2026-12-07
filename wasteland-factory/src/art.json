@@ -1,0 +1,62 @@
+{
+  "name": "wasteland-factory",
+  "camera": {
+    "target": [
+      0,
+      0
+    ],
+    "dist": 1000,
+    "dir": [
+      0.61237244,
+      0.5,
+      0.61237244
+    ],
+    "panLimit": 106,
+    "zooms": [
+      480,
+      240,
+      160
+    ]
+  },
+  "atmosphere": {
+    "fog": [
+      900,
+      1240
+    ],
+    "skyColor": "#a89e8f"
+  },
+  "frames": [
+    {
+      "name": "hero",
+      "target": [
+        0,
+        0
+      ],
+      "zoom": 0
+    },
+    {
+      "name": "hall",
+      "target": [
+        -95,
+        -5
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "tower",
+      "target": [
+        36,
+        -126
+      ],
+      "zoom": 0
+    },
+    {
+      "name": "yard",
+      "target": [
+        92,
+        -14
+      ],
+      "zoom": 1
+    }
+  ]
+}

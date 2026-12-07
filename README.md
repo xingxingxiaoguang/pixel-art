@@ -6,8 +6,10 @@
 | --- | --- |
 | [`wasteland-village/`](wasteland-village) | 暖风废土 · 新手村：沙尘、锈铁、帐篷营地、复活水晶 |
 | [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
+| [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |
+| [`wasteland-factory/`](wasteland-factory) | 末日废土 · 工厂区：锯齿天窗厂房、砖烟囱、水泥筒仓与输送廊、冷却塔、仓库月台、储油罐区、废料场 |
 
-两个场景共用同一套管线（`kit.js` / `shaders.js` / `palette.js` 各自独立演进）。
+四个场景共用同一套管线（`kit.js` / `shaders.js` / `palette.js` 各自独立演进）。
 
 ## 目录
 
@@ -32,13 +34,45 @@ jiangnan-town/              烟雨江南 · 水镇
 ├── index.html              构建产物（自包含，双击运行）
 ├── build.mjs  package.json  README.md
 └── src/                    layout.js / world.js / buildings.js / props.js …
+
+mining-village/             矿村 · 赭石谷
+├── index.html              构建产物（自包含，双击运行）
+├── build.mjs  package.json  README.md
+└── src/                    config.js / layout.js / kit.js / shaders.js / palette.js / ground.js
+                            terrain.js（分层岩壁台地）/ buildings.js（选矿楼、井架、卷扬机房…）
+                            props.js（矿车、栈桥、轨道…）/ fx.js（烟、旗、运行矿车）/ world.js / main.js
+
+wasteland-factory/          末日废土 · 工厂区
+├── index.html              构建产物（自包含，双击运行）
+├── build.mjs  package.json  README.md
+└── src/                    config.js / layout.js / kit.js / shaders.js / palette.js / ground.js
+                            terrain.js（沥青场院、油污、死水洼）/ buildings.js（厂房、烟囱、筒仓、
+                            冷却塔、仓库、围墙…）/ props.js（废料场、残骸、电线）/ fx.js（烟、汽、火、乌鸦）
 ```
 
 > 版本库只收文本源码与构建产物：`node_modules/`、`shots/`、`ref/` 以及图片等二进制文件都不入库（唯一的例外是 `wasteland-village/screenshot.png`，用作仓库预览图）。
 
+## 场景工具链
+
+`tools/` 下是场景共用的构建守门与出图工具。`wasteland-village`、`mining-village`、`wasteland-factory`
+三个场景已经全部接上（`jiangnan-town` 本机没装依赖，暂未接线）：
+
+```bash
+node tools/check-ground.mjs                     # 地面噪点预算（build 时自动跑）
+node tools/check-pixels.mjs wasteland-factory   # 相机/机位像素相位（build 时自动跑）
+node tools/shot.mjs wasteland-factory           # 按 art.json 的 frames 出图
+node tools/golden.mjs wasteland-factory         # 帧级金标比对（--update 更新）
+node tools/export-glb.mjs wasteland-factory     # index.html + glb + manifest
+```
+
+每个接线的场景都有 `src/art.json`（相机/机位/大气，美术参数的唯一来源）、`test/golden.json`
+（32×18 亮度指纹基线）和同一套 npm 脚本：`check / shot / golden / golden:update / export`。
+`wasteland-village` 另外还有对象注册表与参数化建筑原语，见
+[`wasteland-village/README.md`](wasteland-village/README.md)。
+
 ## 运行
 
-- 直接双击 `wasteland-village/index.html`。
+- 直接双击 `wasteland-village/index.html`、`jiangnan-town/index.html`、`mining-village/index.html` 或 `wasteland-factory/index.html`。
 - 改源码后重新构建：
 
 ```bash
@@ -57,6 +91,23 @@ node build.mjs --watch  # 监听改动
 | P | 导出 PNG |
 | H | 隐藏 HUD |
 | R | 复位 |
+
+## 地面质感：约定与自动检查
+
+地面是 512² 的材质索引图，1 个格点 = 屏幕上 2×1 的亮点。**单像素的高对比细节**放大后就是一颗“芝麻点”，
+整片撒开就是满屏噪点——这类画法很容易被下一个场景照抄。因此仓库把规则做进了工具链：
+
+- `tools/groundkit.mjs`：成团碎石 `speckle()`、浮土 `dustPatch()`、去孤岛 `denoise()`、量化 `measureNoise()`；
+- `tools/check-ground.mjs`：在 node 里把每个场景的地面画一遍，统计孤立高对比像素占比。
+  新场景硬预算 0.12%；老场景对基线做棘轮（只能变好），`--update` 拒绝放宽基线；
+- 每个场景的 `build.mjs` 都会先跑这道检查，**不通过就不产出 `index.html`**。
+
+```bash
+npm run check                       # 全仓库
+node tools/check-ground.mjs mining-village
+```
+
+细节规则与新增场景清单见 [AGENTS.md](AGENTS.md)。
 
 ## 技术要点
 

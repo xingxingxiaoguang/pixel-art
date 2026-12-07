@@ -56,30 +56,22 @@ export function tires(k, x, z, n) {
   k.cyl(x + ((n - 1) % 2), z, 1.2, n * 1.5, 0.08, 8, M.dark);
 }
 export function ladder(k, x, z, y0, y1, w = 4, m = M.iron) {
-  k.box(x, z, 1, 1, y0, y1 - y0, m);
-  k.box(x + w, z, 1, 1, y0, y1 - y0, m);
-  k.f(F_NOLINE);
-  for (let y = y0 + 2; y < y1; y += 3) k.ribbon([x + 0.5, y, z + 0.5], [x + w + 0.5, y, z + 0.5], 1, m);
-  k.f(0);
+  k.ladder(x, z, y0, y1, w, m, { rung: M.ironDark });
 }
 
 // ── 主屋 ──
 function mainHall(k, windowLights) {
+  k.tag('house');
   k.group(kk => {
     kk.box(95, 65, 50, 44, 0, 1, M.concreteB);
     kk.box(96, 66, 48, 42, 1, 17, M.sheet);
-    // 墙裙与压型板缝
-    kk.wallZ(108, 96, 144, 1, 4, M.rustDark);
-    kk.wallX(144, 66, 108, 1, 4, M.rustDark);
-    for (let x = 100; x < 144; x += 4) kk.wallZ(108, x, x + 1, 4, 18, M.sheetDark);
-    for (let z = 70; z < 108; z += 4) kk.wallX(144, z, z + 1, 4, 18, M.sheetDark);
-    // 门
-    kk.wallZ(108, 116, 124, 1, 14, M.woodDark, 1, 0.1);
-    kk.wallZ(108, 117, 123, 1, 13, M.dark, 1, 0.16);
-    kk.wallZ(108, 117, 120, 1, 13, M.wood, 1, 0.22);
-    kk.wallZ(108, 120, 121, 6, 7, M.yellow, 1, 0.28);
-    winZ(kk, 108, 102, 8, 7, 6, true, windowLights);
-    winZ(kk, 108, 130, 8, 7, 6, true, windowLights);
+    // 南立面：墙板 + 竖向压型缝 + 门/窗，一次声明
+    const face = kk.wallWithOpenings('z', 108, 96, 144, 1, 17, M.sheet, [
+      { at: 116, w: 8, y: 0, h: 13, kind: 'door', fill: M.dark, frame: M.woodDark, knobMat: M.yellow, inner: M.wood },
+      { at: 102, w: 7, y: 7, h: 6, kind: 'window', glass: M.windowLit, frame: M.woodDark },
+      { at: 130, w: 7, y: 7, h: 6, kind: 'window', glass: M.windowLit, frame: M.woodDark },
+    ], { seams: { step: 4, mat: M.sheetDark, from: 3 }, skirt: { h: 3, mat: M.rustDark } });
+    for (const o of face) if (o.kind === 'window') windowLights.push([(o._px[0] + o._px[1]) / 2, (o._px[2] + o._px[3]) / 2, 108.3, 'z']);
     winX(kk, 144, 82, 8, 6, 6, true, windowLights);
     // 墙面招牌
     kk.wallZ(108, 125, 129, 5, 13, M.red, 1, 0.1);
@@ -109,6 +101,7 @@ function mainHall(k, windowLights) {
     kk.f(0);
     // 门廊
     kk.box(112, 108, 16, 7, 0, 1, M.wood);
+    kk.stairs(112, 115, 16, 3, 0.6, 1.6, M.woodDark, { tread: M.wood });
     kk.box(113, 113, 1, 1, 1, 11, M.woodDark);
     kk.box(126, 113, 1, 1, 1, 11, M.woodDark);
     kk.shed(111, 108, 18, 7, 12, 3, 3, 0, 0, M.canvas);
@@ -126,6 +119,7 @@ function mainHall(k, windowLights) {
 
 // ── 工坊 ──
 function workshop(k) {
+  k.tag('workshop');
   k.group(kk => {
     kk.box(55, 151, 46, 40, 0, 1, M.concreteB);
     kk.box(56, 152, 44, 38, 1, 12, M.sheetDark);
@@ -138,10 +132,10 @@ function workshop(k) {
     kk.wallX(100, 167, 169, 2, 3, M.yellow, 1, 0.22);
     winX(kk, 100, 181, 6, 5, 4, false);
     // +z 面：侧门、窗、警示条
-    kk.wallZ(190, 61, 69, 1, 11, M.woodDark, 1, 0.1);
-    kk.wallZ(190, 62, 68, 1, 10, M.wood, 1, 0.16);
-    kk.wallZ(190, 66, 67, 5, 6, M.yellow, 1, 0.22);
-    winZ(kk, 190, 78, 6, 10, 5, false);
+    kk.wallWithOpenings('z', 190, 56, 100, 1, 11, M.sheetDark, [
+      { at: 62, w: 6, y: 0, h: 9, kind: 'door', fill: M.wood, frame: M.woodDark, knobMat: M.yellow },
+      { at: 78, w: 10, y: 5, h: 5, kind: 'window', glass: M.glass, frame: M.woodDark },
+    ]);
     for (let x = 56; x < 100; x += 4) kk.wallZ(190, x, x + 2, 11, 12, M.yellow, 1, 0.1);
     kk.box(58, 190, 1, 1, 1, 12, M.iron);
     for (let z = 156; z < 190; z += 5) kk.wallX(100, z, z + 1, 1, 13, M.iron, 1, 0.08);
@@ -178,6 +172,7 @@ function workshop(k) {
 
 // ── 水塔 ──
 function waterTower(k, cx, cz) {
+  k.tag('waterTower');
   k.group(kk => {
     for (const [dx, dz] of [[-7, -7], [6, -7], [6, 6], [-7, 6]]) kk.box(cx + dx, cz + dz, 2, 2, 0, 26, M.iron);
     kk.f(F_NOLINE);
@@ -201,6 +196,7 @@ function waterTower(k, cx, cz) {
 
 // ── 瞭望塔（立在岩石台上）──
 function watchtower(k, cx, cz, base) {
+  k.tag('lookout');
   k.group(kk => {
     const top = base + 26;
     for (const [dx, dz] of [[-7, -7], [6, -7], [6, 6], [-7, 6]]) kk.box(cx + dx, cz + dz, 2, 2, base, 26, M.woodDark);
@@ -212,10 +208,7 @@ function watchtower(k, cx, cz, base) {
     kk.ribbon([fx, base + 13, cz - 6], [fx, base + 24, cz + 6], 1, M.wood);
     kk.f(0);
     kk.box(cx - 9, cz - 9, 18, 18, top, 1, M.wood);
-    kk.box(cx - 9, cz + 8, 18, 1, top + 1, 3, M.woodDark);
-    kk.box(cx + 8, cz - 9, 1, 18, top + 1, 3, M.woodDark);
-    kk.box(cx - 9, cz - 9, 18, 1, top + 1, 3, M.woodDark);
-    kk.box(cx - 9, cz - 9, 1, 18, top + 1, 3, M.woodDark);
+    kk.railing([[cx - 9, cz + 9], [cx + 9, cz + 9], [cx + 9, cz - 9], [cx - 9, cz - 9], [cx - 9, cz + 9]], { h: 4, step: 6, m: M.woodDark, rails: [0.5, 1] });
     for (const [dx, dz] of [[-9, 8], [8, 8], [8, -9], [-9, -9]]) kk.box(cx + dx, cz + dz, 1, 1, top + 1, 9, M.woodDark);
     kk.cyl(cx, cz, 13, top + 10, 7, 4, M.rust, 0.5, Math.PI / 4);
     kk.box(cx + 3, cz + 3, 3, 3, top + 5, 3, M.iron);
@@ -227,6 +220,7 @@ function watchtower(k, cx, cz, base) {
 
 // ── 巴士屋 ──
 function busHouse(k, x, z) {
+  k.tag('bus');
   k.group(kk => {
     kk.box(x, z, 12, 30, 2, 5, M.teal);
     kk.box(x, z, 12, 30, 7, 5, M.sheet);
@@ -267,6 +261,7 @@ function busHouse(k, x, z) {
 
 // ── 风车塔（叶轮在 fx.js）──
 function windmill(k, cx, cz) {
+  k.tag('windmill');
   k.group(kk => {
     kk.box(cx - 5, cz - 5, 10, 10, 0, 2, M.concreteB);
     kk.tbox(cx - 4, cz - 4, 8, 8, 2, 27, 2.5, 2.5, M.sheetDark);
@@ -292,6 +287,7 @@ function windmill(k, cx, cz) {
 
 // ── 帐篷 ──
 function tent(k, x, z, w, d, h, m, axis, m2) {
+  k.tag('tents');
   k.group(kk => {
     kk.gable(x, z, w, d, 0, h, axis, m);
     const q = slopeQuad(x, z, w, d, 0, h, axis);
@@ -322,6 +318,7 @@ function tent(k, x, z, w, d, h, m, axis, m2) {
 
 // ── 集市摊位 ──
 function stall(k, x, z, m1, m2, goods) {
+  k.tag('market');
   k.group(kk => {
     kk.box(x, z, 6, 14, 0, 4, M.wood);
     kk.box(x - 1, z - 1, 8, 16, 4, 1, M.woodPale);
@@ -336,6 +333,7 @@ function stall(k, x, z, m1, m2, goods) {
 
 // ── 村口拱门 ──
 function gate(k, x) {
+  k.tag('arch');
   k.group(kk => {
     kk.box(x, 124, 5, 5, 0, 22, M.rust);
     kk.box(x, 142, 5, 5, 0, 22, M.rust);

@@ -1,0 +1,62 @@
+{
+  "name": "mining-village",
+  "camera": {
+    "target": [
+      100,
+      96
+    ],
+    "dist": 1000,
+    "dir": [
+      0.61237244,
+      0.5,
+      0.61237244
+    ],
+    "panLimit": 106,
+    "zooms": [
+      480,
+      240,
+      160
+    ]
+  },
+  "atmosphere": {
+    "fog": [
+      1030,
+      1330
+    ],
+    "skyColor": "#d3c9b4"
+  },
+  "frames": [
+    {
+      "name": "hero",
+      "target": [
+        100,
+        96
+      ],
+      "zoom": 0
+    },
+    {
+      "name": "shaft",
+      "target": [
+        186,
+        8
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "village",
+      "target": [
+        52,
+        100
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "portal",
+      "target": [
+        125,
+        -31
+      ],
+      "zoom": 1
+    }
+  ]
+}

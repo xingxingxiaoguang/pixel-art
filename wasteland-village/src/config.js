@@ -6,19 +6,26 @@
 //   垂直 1 像素 (yg)    = 2/√3 世界单位  → 竖直方向 1 像素正好是屏幕 1 像素
 // 屏幕映射：sx = xg - zg + 240,  sy = (xg + zg) / 2 - yg   （屏幕原点在左上）
 
+import art from './art.json' with { type: 'json' };
+
+export const ART = art;
+
 export const G = Math.SQRT2;
 export const V = 2 / Math.sqrt(3);
 
 export const VIEW_W = 480;
 export const VIEW_H = 270;
-export const PAN_LIMIT = 150 * G * 0.5;
+export const PAN_LIMIT = art.camera.panLimit;
 
 // 地面贴图范围（地面像素）。1 贴图像素 = 1 地面像素 = 屏幕上 2×1 的菱形
 export const GROUND = { x0: -168, z0: -168, size: 576 };
 
 // 相机注视点（地面像素）与距离
-export const CAM_TARGET = [135, 135];
-export const CAM_DIST = 1000;
+export const CAM_TARGET = art.camera.target;
+export const CAM_DIST = art.camera.dist;
+export const CAM_DIR = art.camera.dir;
+export const FRAMES = art.frames;
+export const ATMOSPHERE = art.atmosphere;
 
 // 月光从画面左侧斜掠过村子，约 32° 的仰角拉长地面投影。
 const moonDirection = [-0.42, 0.56, 0.78];
