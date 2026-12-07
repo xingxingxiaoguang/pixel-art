@@ -24,7 +24,8 @@ const UPDATE = process.argv.includes('--update');
 const FORCE = process.argv.includes('--force');
 const STRICT = process.argv.includes('--strict');
 const args = process.argv.slice(2).filter(s => !s.startsWith('--'));
-const scenes = args.length ? args : readdirSync('.').filter(d => existsSync(join(d, 'src/terrain.js')));
+const terrainOf = dir => ['src/scene/terrain.js', 'src/terrain.js'].find(f => existsSync(join(dir, f)));
+const scenes = args.length ? args : readdirSync('.').filter(d => terrainOf(d));
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {};
 let failed = 0;
@@ -36,9 +37,10 @@ for (const scene of scenes) {
   const imp = p => import(pathToFileURL(join(base, p)).href);
   let result;
   try {
-    const { GroundPainter } = await imp('src/ground.js');
-    const { paintGround } = await imp('src/terrain.js');
-    const { MAT_NAMES, rampHex } = await imp('src/palette.js');
+    const { GroundPainter } = await imp(existsSync(join(base, 'src/core/ground.js')) ? 'src/core/ground.js' : 'src/ground.js');
+    const { paintGround } = await imp(terrainOf(scene));
+    const palette = ['src/theme/palette.js', 'src/palette.js'].find(f => existsSync(join(base, f)));
+    const { MAT_NAMES, rampHex } = await imp(palette);
     const gp = new GroundPainter();
     paintGround(gp);
     const lum = MAT_NAMES.map(n => hexLum(rampHex(n, 1)));

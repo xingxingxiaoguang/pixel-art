@@ -26,6 +26,7 @@ function gate(tool, name, hint) {
 }
 function checkGround() { gate('check-ground.mjs', '地面检查'); }
 function checkPixels() { gate('check-pixels.mjs', '像素相位检查', '（检查 art.json 的相机/机位是否落在整像素上）'); }
+function checkLines() { gate('check-lines.mjs', '代码预算检查', '（core 必须 ≤1000 行，总行数只能比基线少）'); }
 
 
 const options = {
@@ -58,5 +59,6 @@ if (watch) {
 } else {
   checkGround();
   checkPixels();
+  checkLines();
   await emit(await build(options));
 }

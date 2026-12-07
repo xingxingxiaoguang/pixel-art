@@ -1,6 +1,6 @@
 # 烟雨江南 · 水镇
 
-用 wasteland-village 那套「3渲2」管线（Three.js 正交投影 + 像素单位建模 + 调色板 LUT 分阶着色 + 后期描边/雾）做的第二个场景：古风江南水镇。
+用 isometric-pixel-template 那套「3渲2」管线（Three.js 正交投影 + 像素单位建模 + 调色板 LUT 分阶着色 + 后期描边/雾）做的第二个场景：古风江南水镇。
 打开 `index.html` 即可（单文件，无外部依赖），`node build.mjs` 重新打包。
 
 操作：拖拽/WASD 平移 · 滚轮/Z 缩放 · R 复位 · P 导出 PNG · H 显示隐藏 HUD

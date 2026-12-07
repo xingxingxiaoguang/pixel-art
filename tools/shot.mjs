@@ -2,8 +2,8 @@
 // 多机位出图：按 art.json 里声明的 frames 逐帧渲染，存 480×270 原图 + 2× 预览。
 //
 //   node tools/shot.mjs <scene-dir> [out-dir]
-//   node tools/shot.mjs wasteland-village
-//   node tools/shot.mjs wasteland-village --frame hero
+//   node tools/shot.mjs isometric-pixel-template
+//   node tools/shot.mjs isometric-pixel-template --frame hero
 //
 // 依赖 playwright（见 tools/lib/capture.mjs 的查找顺序）。
 import path from 'node:path';

@@ -1,13 +1,13 @@
 {
-  "name": "wasteland-village",
+  "name": "isometric-pixel-template",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "像素风 3渲2 暖风末日废土新手村（three.js），打包为单个可双击打开的 index.html",
+  "description": "等距像素场景模板（Three.js 3渲2）：技术核心、视觉主题与场景意图分层，内含暖风废土示例，打包为单文件 HTML",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch",
-    "check": "node ../tools/check-ground.mjs . && node ../tools/check-pixels.mjs .",
+    "check": "node ../tools/check-ground.mjs . && node ../tools/check-pixels.mjs . && node ../tools/check-lines.mjs .",
     "shot": "node ../tools/shot.mjs .",
     "golden": "node ../tools/golden.mjs .",
     "golden:update": "node ../tools/golden.mjs . --update",
