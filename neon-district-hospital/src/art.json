@@ -1,0 +1,70 @@
+{
+  "title": "零点急诊 · NIGHT SHIFT 07",
+  "resolution": [
+    520,
+    312
+  ],
+  "camera": {
+    "target": [
+      -39,
+      -45
+    ],
+    "zooms": [
+      520,
+      320
+    ]
+  },
+  "frames": [
+    {
+      "name": "district",
+      "label": "街区全景",
+      "target": [
+        -39,
+        -45
+      ],
+      "zoom": 0
+    },
+    {
+      "name": "emergency",
+      "label": "急诊街口",
+      "target": [
+        21,
+        41
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "roof",
+      "label": "屋顶救援坪",
+      "target": [
+        -49,
+        -123
+      ],
+      "zoom": 1
+    }
+  ],
+  "ground": {
+    "x0": -330,
+    "z0": -330,
+    "size": 660
+  },
+  "background": "#1e1a36",
+  "lightDir": [
+    -0.38,
+    0.76,
+    0.53
+  ],
+  "outline": {
+    "blend": 0.53,
+    "default": "#171529",
+    "groups": {
+      "tower": "#171b33",
+      "city": "#25243f",
+      "street": "#191b32"
+    }
+  },
+  "animation": {
+    "renderFps": 18,
+    "loopSeconds": 8
+  }
+}

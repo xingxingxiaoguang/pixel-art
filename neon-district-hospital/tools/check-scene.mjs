@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { ART } from '../src/config.js';
+import { buildWorld } from '../src/scene/world.js';
+import { GroundPainter } from '../src/core/ground.js';
+import { paintGround } from '../src/scene/terrain.js';
+import { palette, M } from '../src/theme/palette.js';
+
+const names = ART.frames.map(x=>x.name);
+assert.equal(new Set(names).size,names.length);
+assert.equal(names[0],'district');
+assert.equal(ART.animation.loopSeconds,8);
+const g = new GroundPainter();
+const g2 = new GroundPainter();
+paintGround(g); paintGround(g2);
+assert.deepEqual(g.d,g2.d,'地面索引必须可复现');
+assert.equal(g.get(91,70),M.stripe);
+assert(g.d.every(x=>x<palette.LUT_N),'地面索引越界');
+const world=buildWorld();
+const geo=world.scene.children.find(o=>o.customDepthMaterial).geometry;
+const { position, normal, aInfo }=geo.attributes;
+assert(position.count>10000);
+assert(position.array.every(Number.isFinite) && normal.array.every(Number.isFinite));
+assert(aInfo.array.every((x,i)=>Number.isFinite(x)&&(i%4!==1||x<palette.LUT_N)));
+console.log(`✅ 场景结构：${Object.keys(world.groups).length} 个分组、${position.count/3} 个三角面；索引地面可复现且材质编号有效`);

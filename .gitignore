@@ -21,3 +21,4 @@ ref/
 *.woff2
 *.ttf
 !isometric-pixel-template/screenshot.png
+!neon-district-hospital/preview.png
