@@ -1,6 +1,6 @@
 # core · 新项目可以直接调用什么
 
-这里的代码随生成器复制到每一个项目。它能把给定的两点画成电线，却不知道这根电线通向住家还是工厂。实际落笔时，从项目的 `src/scene/world.js` 调用这里的工具。想按画面效果找调用方，打开模板的[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)。
+这里的代码随生成器复制到每个项目，是两种建模路径共用的接口。从 `src/scene/world.js` 用本作品的参数调用它们。想同时看到通用做法、适用条件和示例里的创作决定，可以查[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)。
 
 ## 搭模型时最常用的入口
 

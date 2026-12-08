@@ -6,3 +6,4 @@ export/
 render.html
 baked/
 !references/images/*.png
+references/variants/

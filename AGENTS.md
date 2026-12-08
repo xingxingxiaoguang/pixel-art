@@ -7,7 +7,7 @@
 仓库含四个旧场景、等距像素模板和从该模板生成的尘港场景。旧场景各有自己的一份管线，渲染分辨率固定 480×270，
 `node build.mjs` 用 esbuild 打包成自包含的 `index.html`。`isometric-pixel-template` 是模板，
 分三层：技术要点在 `src/core/`，视觉语言在 `src/theme/`（项目色板与可选材质、后期效果），
-创作意图在 `src/scene/`。第一次接手先看[目录导览](isometric-pixel-template/README.md#目录导览)，按需求找实现用[能力地图](isometric-pixel-template/CAPABILITIES.md)。底层改动前读[渲染流程](isometric-pixel-template/ARCHITECTURE.md)。
+创作意图在 `src/scene/`。第一次接手从[AI 创作指南](isometric-pixel-template/README.md)开始，查文件再看[目录导览](isometric-pixel-template/src/README.md)，按需求找实现用[能力地图](isometric-pixel-template/CAPABILITIES.md)。底层改动前读[渲染流程](isometric-pixel-template/ARCHITECTURE.md)。
 
 ```
 cd mining-village && npm i && node build.mjs     # 场景内构建
@@ -54,7 +54,7 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 
 ## 新增场景清单
 
-1. 在仓库根运行 `npm run scene:new -- <name>`。默认复制共享 core 和空白 starter。带作品研究时加 `--example harbour`，用可重复的 `--choose 键=值` 指定其创作选项。
+1. 在仓库根运行 `npm run scene:new -- <name>`。默认复制共享 core 和空白 starter。原创作品使用空白入口。只有明确改编综合示例时加 `--example harbour`，用可重复的 `--choose 键=值` 指定其创作选项。
 2. 在 `src/scene/` 和 `src/theme/` 实现用户选择的内容和视觉语言。画幅、机位、动画和灯光按项目配置。
 3. 复用场景依赖或安装 three / esbuild。
 4. 采用索引地面时在 `art.json.ground` 指定范围，碎石/浮土走 groundkit，画完运行 `node tools/check-ground.mjs <场景> --strict`。

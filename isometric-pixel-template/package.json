@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "等距像素创作模板、修帆所与可组合的原生像素参考",
+  "description": "面向 AI 创作者的等距像素场景工作流、空白工程与修帆所示例",
   "scripts": {
     "build": "node build.mjs && npm run preview",
     "dev": "node build.mjs --watch",
     "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs .",
     "shot": "node ../tools/shot.mjs .",
     "export": "node ../tools/export-glb.mjs .",
-    "verify": "npm run build && npm run studies",
+    "verify": "npm run studies && npm run build",
     "bake": "node build.mjs --bake",
     "studies": "node references/render.mjs",
     "preview": "node preview/build.mjs"

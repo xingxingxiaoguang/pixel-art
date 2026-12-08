@@ -17,8 +17,9 @@ const combinations = axes.reduce(
     rows.flatMap((row) => Object.keys(catalog[key].options).map((value) => ({ ...row, [key]: value }))),
   [{}]
 );
+const reading = JSON.parse(await readFile(new URL('reading.json', import.meta.url), 'utf8'));
 const frames = art.frames?.length
-  ? art.frames.map((f) => ({ name: f.name, label: f.label ?? f.name, study: f.study }))
+  ? art.frames.map((f) => ({ name: f.name, label: f.label ?? f.name, study: f.study, reading: reading[f.name] }))
   : [{ name: '', label: '主机位' }];
 const time = art.bake?.time ?? 0;
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'harbour-preview-'));

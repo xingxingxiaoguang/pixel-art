@@ -33,12 +33,13 @@ summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px
 @media(max-width:780px){.stage{height:clamp(240px,62vw,480px)}#controls{display:block}header{gap:10px}.bar{gap:8px}}
 </style>
 <main>
-<header><h1></h1><nav><a id="play" href="index.html">播放此机位的原作动画</a><a href="CAPABILITIES.md">完整能力地图</a><a href="references/README.md">单项实验</a></nav></header>
+<header><h1></h1><nav><a id="play" href="index.html">播放此机位的原作动画</a><a href="README.md">AI 创作指南</a><a href="appendix/README.md">示例取用说明</a><a href="CAPABILITIES.md">能力地图</a><a href="references/README.md">单项实验</a></nav></header>
 <div class="layout">
 <figure>
 <div class="stage" id="stage"><img id="view" alt="修帆所定帧"></div>
 <div class="bar"><label>机位 <select id="frame"></select></label><figcaption id="caption"></figcaption></div>
 <p id="study"></p>
+<p><a id="reading"></a></p>
 </figure>
 <section aria-label="创作选项"><div id="controls"></div><button id="reset" type="button">恢复作品选择</button>
 <details><summary>在新项目中使用这组选择</summary><pre id="command"></pre><pre id="config"></pre></details>
@@ -89,6 +90,13 @@ function fit(){
 function render(next){
   state=next;frame=frames.find(f=>f.name===state.frame);frameSelect.value=frame.name;
   get('study').textContent=frame.study??'';
+  const related=frame.reading;
+  get('reading').hidden=!related;
+  if(related){
+    get('reading').textContent='看这处的画法 · '+related.label;
+    get('reading').href=related.href;
+    get('reading').title=related.href;
+  }
   get('play').hash=frame.name;
   const choices=Object.fromEntries(axes.map(k=>[k,state[k]]));
   for(const k of axes){

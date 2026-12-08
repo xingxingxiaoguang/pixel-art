@@ -1,70 +1,46 @@
-# 从空白项目画一根电杆
+# 从空白工程接入本次任务的内容
 
-这个目录保存创建空白项目时的原稿。生成器把这里的 `scene/`、`theme/` 和 `art.json` 放进新项目的 `src/`。第一次构建会得到一块跟随视口大小的透明画布。下面只加两根木杆和一根下垂的电线，就能走通“定颜色、造形、构建、看图”的完整过程。
+使用支持 JSON 导入属性的 Node.js 环境；本指南的命令在 Node.js 22 上验证。在仓库根运行 `npm run scene:new -- my-scene`。最后一个参数是新目录名，可换成符合当前任务的名字。然后进入该目录运行 `npm install`、`npm run build`。新项目的 `src/art.json` 初始为 `{}`，色板没有命名材料，`buildWorld` 返回空场景，索引地面尚未启用。此时页面透明、画幅随视口变化，是可以开始创作的状态。已经有目标工程时，直接使用其现有入口。
 
-## 创建自己的目录
+## 先把一个真实决定画出来
 
-在仓库根目录运行下面的命令。后面的编辑都在新生成的 `my-street/` 里进行。
+1. 从任务中选出第一张图要检验的关系。用户指定了画幅时，把实际的 `[宽, 高]` 写入本项目 `src/art.json` 的 `resolution`。需要对准地面某处时再配 `camera.target`，两个整数须同奇偶。画幅和背景没有固定艺术取值，透明交付时可省略背景色。
+2. 选择自己的输入。使用 Kit 时，在 `src/theme/palette.js` 的 `createPalette({...})` 中加入当前作品使用的材质名和色值，再从 `src/scene/world.js` 组装几何。传入真实模型时，则先从源文件确认尺寸、枢轴和离线资源，按下面的模型接入方法执行。内容选择来自本项目。
+3. 在工程目录用 `npm run dev` 监听修改。看到输出文件名后打开该文件，修改后等待重建再刷新。正式取图可用 `npm run build` 和 `npm run shot`。第一次截图需要 Chromium，详见[安装说明](../../tools/README.md#截图和烘焙需要什么)。从实际尺寸看这张图能否回答第一步提出的问题，然后再引入下一类内容。
 
-```sh
-npm run scene:new -- my-street
-cd my-street
-npm install
-```
+## 可以抄到场景模块的两段接线
 
-## 给杆身和电线命名
+下面是可放在目标工程 `src/scene/` 下的两个独立函数。选择与你的表示方法相符的一段，从自己的 `buildWorld` 调用。函数的参数刻意由调用方提供，正文没有为新作品指定一套物件、取景或颜色。
 
-把项目的 `src/theme/palette.js` 替换为以下内容。一种材质可以从一个颜色开始，后面需要区分亮面、暗面与边线时再给五阶色。[空白色板原稿](theme/palette.js)
+**用体块验证位置和占幅。** 适用于需要先验证外轮廓与空间关系的内容。将 `position` 约定为 Kit 空间的 `[x,y,z]`，将 `size` 约定为 `[沿 x 的宽度, 垂直高度, 沿 z 的深度]`。下面显式重排参数，因为 `box` 的签名是 `(x,z,w,d,y,h,material)`。调用方传本作品中有效的材质编号，例如从自己的 `M` 里取得。
 
 ```js
-import { createPalette } from '../core/palette.js';
+import { Kit } from '../core/kit.js';
 
-export const palette = createPalette({
-  wood: '#b38761',
-  wire: '#394858',
-});
-export const { M, MAT_NAMES, LUT_N, lutTexture, rampHex } = palette;
-```
-
-## 把物件放进世界
-
-把项目的 `src/scene/world.js` 替换为以下内容。木杆有圆柱体积，电线按一像素宽绘制。固定在两根杆顶的是电线的两个端点，`sag: 5` 表示跨中比两端的连线低五个建模高度单位。[空白场景原稿](scene/world.js)
-
-```js
-import { Kit, F_NOLINE } from '../core/kit.js';
-import { createWorld } from '../core/world.js';
-import { palette, M } from '../theme/palette.js';
-
-export function buildWorld() {
-  const world = createWorld({ palette });
-  const poles = new Kit();
-  for (const x of [-16, 16]) {
-    poles.group(() => poles.cyl(x, 0, 1.4, 0, 18, 6, M.wood));
-  }
-  poles.f(F_NOLINE).cable([-16, 18, 0], [16, 18, 0], {
-    sag: 5, width: 1, material: M.wire,
-  });
-  world.addMesh(poles);
-  return world;
+export function addVolume(world, position, size, material) {
+  const [x, y, z] = position;
+  const [width, height, depth] = size;
+  const kit = new Kit();
+  kit.box(x, z, width, depth, y, height, material);
+  return world.addMesh(kit);
 }
 ```
 
-## 看到第一张图
+在空白入口中，先用 `const world = createWorld({ palette, paintGround })` 得到场景，在 `return world` 前调用这个函数。第一张图只验证一个体块时，一个 Kit 即可。多个对象需要用 ID 区分时，可以在一个 Kit 中用 `group` 分组；若使用多个 Kit，要协调编号。修帆所总装就是在实例超过一组时显式划分 ID 范围。[总装中的分组和注册](../src/scene/world.js)
 
-为了让这个练习在不同屏幕上得到同样大小的原图，把项目的 `src/art.json` 写成下面这样。这些数值只用于观察电杆。换成你的作品时，画幅取决于用途，机位取决于主体。[原始空配置](art.json)
+**把一份刚性模型放到约定位置。** 下段可以原样接入同样的 core。调用者传入 glTF 文本或 GLB 字节、实际资源基地址、目标位置、放置参数和注册参数。异步 `buildWorld` 必须 `await` 完成后再返回。源模型使用受光材质时，还需在工程中设置适当的 Three 光照；外置纹理需要可解析、可随交付取得的地址。
 
-```json
-{
-  "resolution": [96, 64],
-  "camera": { "target": [-8, -8] },
-  "background": "#efe8da"
+```js
+import { loadRigidModel } from '../core/load-model.js';
+import { placeModel } from '../core/placement.js';
+
+export async function addAsset(world, data, resourcePath, at, placement, registration) {
+  const model = await loadRigidModel(data, resourcePath);
+  const root = placeModel(model, at, placement);
+  return world.addModel(root, registration);
 }
 ```
 
-在 `my-street/` 运行 `npm run build`，打开该目录的 `index.html`。你应该能在浅色底上看见两根等高的棕色木杆，深色电线接在两端杆顶。两根杆脚在图上前后错开，是等距取景的结果。试着只把 `sag` 改成 1 并重建，两端留在原位，中段会上抬。若要拿走 PNG，运行 `npm run shot`，原图在 `shots/view.png`。
+`at` 是目标 Kit 坐标；`placement.pivot` 是源模型局部坐标，`unitsPerUnit` 表示一个源单位对应多少世界单位，`yaw` 以弧度计。为注册提供当前实例的 `id` 和本项目色板中用于边线查色的 `ramp`。原始 UV 和材质由模型携带。修帆所的绞盘使用同样的连续三步，原调用还包含测得的底脚偏移、阴影开关和船厂色板编号。换模型时，按自己的输入重新确定这些值。[绞盘调用](../src/scene/winch.js) · [两条建模路线的取舍](../course/construction/README.md)
 
-![电杆练习实际出图的两倍预览，两根棕杆之间挂着一根深色下垂电线](../references/images/first-scene.png)
-
-上图是这三个文件实际生成的 `view@2x.png`。在新项目里打开自己的 `shots/view.png`，还可以看它在 96×64 原生尺寸上的样子。
-
-接下来按想画的东西选路。要给电杆加墙边的小路，可看[平地画法](../CAPABILITIES.md#地面与高差)。要把自己的机器模型装到杆旁，看[模型的加载与落点](../CAPABILITIES.md#模型与材质)。需要把场景交给二维播放器，再在作品配置中加 `"bake": {}` 并重建。没有这些额外需求时，电杆练习的三个文件就够了。
+各文件的职责还可以查[场景说明](scene/README.md)和[主题说明](theme/README.md)。需要排除场景错误时，先读[诊断目录](../course/questions.md)。

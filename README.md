@@ -4,7 +4,7 @@
 
 | 场景 | 说明 |
 | --- | --- |
-| [`isometric-pixel-template/`](isometric-pixel-template) | **等距像素场景模板** · [修帆所选项预览](isometric-pixel-template/preview.html)，在相同机位比较铺地、边线与投影配色 |
+| [`isometric-pixel-template/`](isometric-pixel-template) | [**AI 等距像素场景创作指南**](isometric-pixel-template/README.md) · [修帆所选项预览](isometric-pixel-template/preview.html)，在相同机位比较铺地、边线与投影配色 |
 | [零点急诊 · NIGHT SHIFT 07](neon-district-hospital/index.html) | 霓虹雨夜中的第七区总医院，含街区全景、急诊街口和屋顶救援坪。[场景源码与构建说明](neon-district-hospital) |
 | [`wasteland-village/`](wasteland-village) | 暖风废土 · 新手村：月夜篝火、屋顶哨塔、水塔与风车，索引地面上的废土聚落 |
 | [尘港 · 07 号聚落](dusthaven/index.html) | 从原三维模型、UV 材质与 24×24 地块烘焙的二维村落，含全景、入口与修理铺。[场景源文件](dusthaven) |
@@ -12,7 +12,7 @@
 | [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |
 | [`wasteland-factory/`](wasteland-factory) | 末日废土 · 工厂区：锯齿天窗厂房、砖烟囱、水泥筒仓与输送廊、冷却塔、仓库月台、储油罐区、废料场 |
 
-第一次接手模板，从[带注释的目录导览](isometric-pixel-template/README.md#目录导览)开始。要找某个效果的实现，打开[完整能力地图](isometric-pixel-template/CAPABILITIES.md)，每项都列出了工具、实际调用位置和作者要自己决定的部分。
+AI 接到创作任务后，从[工作流目录](isometric-pixel-template/course/README.md)确认意图、输入依赖、表示方法和验证条件。新作品默认使用空白工程。[能力地图](isometric-pixel-template/CAPABILITIES.md)在每项通用机制旁给出修帆所的实际调用，并说明哪些参数和外观要为当前作品重新决定。
 
 模板的 [创作参考](isometric-pixel-template/references/README.md) 可按美术问题查阅。每组配图都由项目代码在原生尺寸下渲染。[架构](isometric-pixel-template/ARCHITECTURE.md) 说明技术管线、视觉主题和场景创作之间的接口。
 
@@ -31,7 +31,7 @@ npm run build
 
 ## 查看、出图与导出
 
-模板从[创作选项预览](isometric-pixel-template/preview.html)进入。直接打开作品目录中的 `index.html` 可看二维成品或实时场景。潮汐修帆所与尘港会离线播放已经烘焙的二维画面；构建生成的 `render.html` 是三维取景页。模板示例可用下列命令复现。
+要学习修帆所的铺地、描边或光色，打开[同一机位的画法对照](isometric-pixel-template/preview.html)。直接打开作品目录中的 `index.html` 可看二维成品或实时场景。潮汐修帆所与尘港会离线播放已经烘焙的二维画面；构建生成的 `render.html` 是三维取景页。模板示例可用下列命令复现。
 
 ```bash
 cd isometric-pixel-template

@@ -1,0 +1,30 @@
+{
+  "harbour": {
+    "label": "从全景找到想学的物件",
+    "href": "src/scene/README.md"
+  },
+  "rigging": {
+    "label": "细线与细杆",
+    "href": "references/README.md#细线与细杆"
+  },
+  "yard": {
+    "label": "地面怎样留下轮印",
+    "href": "references/README.md#平地索引图"
+  },
+  "sail-loft": {
+    "label": "门灯与被照亮的墙",
+    "href": "src/theme/README.md#灯光表面痕迹和整幅画的效果"
+  },
+  "shore": {
+    "label": "两台绞盘怎样落在木座上",
+    "href": "references/README.md#混合建模"
+  },
+  "berth": {
+    "label": "拉紧的索与下垂的缆",
+    "href": "references/README.md#细线与细杆"
+  },
+  "anchorage": {
+    "label": "远处的帆船要留下什么",
+    "href": "references/README.md#造型"
+  }
+}

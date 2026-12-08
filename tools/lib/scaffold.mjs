@@ -2,7 +2,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolveChoices } from '../../isometric-pixel-template/src/scene/choices.js';
 
 export const template = fileURLToPath(new URL('../../isometric-pixel-template/', import.meta.url));
 const inputs = new Map([
@@ -11,12 +10,15 @@ const inputs = new Map([
 ]);
 
 export async function scaffoldScene(dest, example = 'blank', overrides = {}) {
-  if (!inputs.has(example)) throw new Error('教学作品使用 --example harbour；省略时创建空白项目');
-  if (example === 'blank' && Object.keys(overrides).length)
+  if (!inputs.has(example)) throw new Error('新作品省略 --example，改编完整示例使用 --example harbour');
+  if (example !== 'harbour' && Object.keys(overrides).length)
     throw new Error('--choose 用于改编 --example harbour');
   const from = inputs.get(example);
   const art = JSON.parse(await readFile(path.join(template, from, 'art.json'), 'utf8'));
-  if (example === 'harbour') art.choices = resolveChoices(art.choices, overrides);
+  if (example === 'harbour') {
+    const { resolveChoices } = await import('../../isometric-pixel-template/src/scene/choices.js');
+    art.choices = resolveChoices(art.choices, overrides);
+  }
   await mkdir(dest);
   const copy = (from, to = from) => cp(path.join(template, from), path.join(dest, to), { recursive: true });
   for (const file of [
@@ -43,20 +45,29 @@ export async function scaffoldScene(dest, example = 'blank', overrides = {}) {
   pkg.description = pkg.name + ' · 等距像素场景';
   await writeFile(path.join(dest, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
   // 教材留在同级模板；工程首页同时指向自己的可编辑文件和教材里的对应做法。
+  const lessons = '../isometric-pixel-template';
   const firstStep = example === 'blank'
-    ? '这里是空白场景。第一次构建会看到透明画布。跟着[电杆练习](../isometric-pixel-template/starter/README.md)修改色板和场景，就能看见第一个物件。'
-    : '这里是从潮汐修帆所生成的工程。想改船厂里的某件东西，先看[场景目录说明](src/scene/README.md)。可切换的画法在[作品选项](src/scene/choices.json)中，当前选择保存在自己的 art.json 里。';
+    ? `这是供当前任务使用的空白工程。先结合用户意图与可用输入确定第一张图要验证什么，再从本工程的 [src/scene/world.js](src/scene/world.js) 接入所需内容。几何、导入资产和材质都由作品提供。[空白工程的两种接线](${lessons}/starter/README.md)`
+    : `这是显式从完整示例生成的改编工程，已经带有修帆所资产、布局和色板。[本工程场景导览](src/scene/README.md)可以定位修改位置。[示例附录](${lessons}/appendix/README.md)说明可复用的机制、输入条件和原作的美术选择。`;
+  const livePage = art.bake ? 'render.html' : 'index.html';
   const readme = `# ${pkg.name}
 
 ${firstStep}
 
-## 先打开哪些文件
+## 打开自己的画面
 
-- [src/scene/world.js](src/scene/world.js) 决定项目里画什么、放在哪里；[src/theme/palette.js](src/theme/palette.js) 定义它可以使用的颜色。
-- [src/art.json](src/art.json) 记录画幅、机位和烘焙设置；[通用工具导览](src/core/README.md) 解释已经随工程复制的几何、地面和模型工具。
-- 要找具体画法，打开同级模板的[完整能力地图](../isometric-pixel-template/CAPABILITIES.md)或[带图的单项实验](../isometric-pixel-template/references/README.md)。
+在本目录运行下面两条命令。监听器生成取景页，适合在固定机位反复观察修改。终端第一次显示 \`${livePage}\` 后，用浏览器打开同名文件。让命令保持运行，修改源码后等终端再次显示文件名，再刷新页面。按 Ctrl+C 可以结束监听。
 
-在本目录运行 \`npm install\` 和 \`npm run build\`，然后打开生成的 \`index.html\`。要保存图片，运行 \`npm run shot\`，原图在 \`shots/\`。构建与出图使用仓库的[共享工具](../tools/README.md)。
+\`\`\`sh
+npm install
+npm run dev
+\`\`\`
+
+## 接着去哪里
+
+- 加物件或改摆放时，从本项目的[场景导览](src/scene/README.md)进入。[色板](src/theme/palette.js)管材质颜色，[作品配置](src/art.json)管画幅和机位。
+- 需要对齐创作意图、输入依赖和验证条件时，读[AI 创作指南](${lessons}/README.md)。要根据画面症状找原因，可以从[遇到问题](${lessons}/course/questions.md)进入。
+- 准备交付时，在这里运行 \`npm run build\`。只取一张 PNG 时，接着运行 \`npm run shot\`，图片会写入 \`shots/\`。[截图所需的软件](../tools/README.md#截图和烘焙需要什么)
 `;
   await writeFile(path.join(dest, 'README.md'), readme);
 }

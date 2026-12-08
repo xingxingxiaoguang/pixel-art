@@ -2,16 +2,15 @@
 // the fixtures and their light/camera decisions are absent from the starter.
 import { checkFoundation } from './inspect-foundations.mjs';
 import { build } from 'esbuild';
-import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { cp, readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { parseArgs } from 'node:util';
 import { loadPlaywright, dataUrlToBuffer } from '../../tools/lib/capture.mjs';
 
 const dir = fileURLToPath(new URL('./', import.meta.url));
-const temp = await mkdtemp(path.join(os.tmpdir(), 'pixel-studies-'));
-const output = path.join(dir, 'images');
 const art = JSON.parse(await readFile(new URL('../src/art.json', import.meta.url), 'utf8'));
 const views = {
   'native-kit': [[208,72],[0,0]],
@@ -56,6 +55,17 @@ const views = {
     [0, 0],
   ],
 };
+
+const { values } = parseArgs({ options: { try: { type: 'string' }, list: { type: 'boolean' } } });
+if (values.list) {
+  console.log(Object.keys(views).join('\n'));
+  process.exit(0);
+}
+const study = values.try;
+if (study !== undefined && !Object.hasOwn(views, study)) throw new Error('找不到这个实验。用 --list 查看实验名。');
+const names = study ? [study] : Object.keys(views);
+const temp = await mkdtemp(path.join(os.tmpdir(), 'pixel-studies-'));
+const output = path.join(temp, 'images');
 
 let browser;
 try {
@@ -105,7 +115,7 @@ try {
   await mkdir(output, { recursive: true });
   const { chromium } = await loadPlaywright(path.join(dir, '..'));
   browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] });
-  for (const name of Object.keys(views)) {
+  for (const name of names) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -126,7 +136,7 @@ try {
         await writeFile(path.join(output, name + '-' + pass + '.png'), dataUrlToBuffer(layer));
       }
     }
-    if (name === 'alpha' || name === 'coverage') {
+    if (!study && (name === 'alpha' || name === 'coverage')) {
       const result = await page.evaluate((name) => {
         const p = window.__pixelScene,
           c = document.createElement('canvas');
@@ -174,11 +184,13 @@ try {
       }
       console.log(name, JSON.stringify(result));
     }
-    await checkFoundation(page,name,output);
+    if (!study) await checkFoundation(page, name, output);
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log('Rendered ' + Object.keys(views).length + ' native references');
+  // 所有图片和检查都完成后才更新教材，以免一次失败的试画改写标准图。
+  await cp(output, path.join(dir, study ? 'variants' : 'images'), { recursive: true });
+  console.log(study ? '你的试画已存入 references/variants/' + study + '.png' : '已重画并核对 ' + names.length + ' 个标准实验');
 } finally {
   await browser?.close();
   await rm(temp, { recursive: true, force: true });

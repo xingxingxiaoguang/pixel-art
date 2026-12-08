@@ -1,4 +1,4 @@
-# scene · 怎样借用修帆所的场景做法
+# 修帆所附录 · 场景装配与物件索引
 
 这里保存的是一部作品。要找整套布局，打开 [world.js](world.js) 的 `buildWorld`。要学一项做法，可以直接从下面一个小函数开始。例如把晾帆换成巷口挂灯，只需要借用取线上挂点的办法，杆、布、夹子及它们在船厂里的坐标都可以换掉。
 
@@ -17,4 +17,4 @@
 | 门灯、炊烟、按姿态换帧的旗 | [buildings.js](buildings.js) 定灯和烟囱的位置，[weather.js](weather.js) 的 `harbourWeather` 创建烟和旗 | 光源或烟的起点应和实际几何共用落点。用绝对时间求姿态，能在烘焙时回到同一帧。烟量、旗形与周期由作者决定。 |
 | 同一幅画切换铺地或边线 | [choices.json](choices.json) 列出名字，[choices.js](choices.js) 检查取值，[world.js](world.js) 选择地面和边线，[主题色板](../theme/palette.js) 选择投影色 | 新题材只有在同一职责确实有不同画法时才需要设计选择。不同物件可以各用合适的方法，沿用同一套管线。 |
 
-要编辑本作品使用的机位，改 [art.json](../art.json) 中的 `frames`。想看只保留一项变量的实验，可直接比较[裸岸与种植后的坡岸](../../../isometric-pixel-template/references/README.md#地形)，或回到[完整能力地图](../../../isometric-pixel-template/CAPABILITIES.md)找通用实现。
+要编辑本作品使用的机位，改 [art.json](../art.json) 中的 `frames`。想看只保留一项变量的实验，可直接比较[裸岸与种植后的坡岸](../../../isometric-pixel-template/references/README.md#地形)，或从[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)比较画法，确定做法后查[函数和实际调用](../../../isometric-pixel-template/references/implementation.md)。

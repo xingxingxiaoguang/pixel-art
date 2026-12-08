@@ -18,4 +18,4 @@ for (const item of values.choose ?? []) {
   overrides[parts[0]] = parts[1];
 }
 await scaffoldScene(path.resolve(template, '..', name), values.example, overrides);
-console.log(`已创建 ${name}/。进入目录后运行 npm install 和 npm run build。`);
+console.log(`已创建 ${name}/。进入目录后运行 npm install 和 npm run dev，打开终端显示的 HTML 文件。第一步改哪里写在 ${name}/README.md。`);
