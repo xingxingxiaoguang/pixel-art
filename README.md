@@ -11,6 +11,7 @@
 | [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
 | [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |
 | [`wasteland-factory/`](wasteland-factory) | 末日废土 · 工厂区：锯齿天窗厂房、砖烟囱、水泥筒仓与输送廊、冷却塔、仓库月台、储油罐区、废料场 |
+| [背风四号窑](leeward-kiln/index.html) | 群山环绕的废弃煅烧厂，塔顶风向袋与地面流沙以八秒循环播放。[砂岩断崖制作手记](leeward-kiln/docs/terrain/README.md) |
 
 AI 接到创作任务后，从[工作流目录](isometric-pixel-template/course/README.md)确认意图、输入依赖、表示方法和验证条件。新作品默认使用空白工程。[能力地图](isometric-pixel-template/CAPABILITIES.md)在每项通用机制旁给出修帆所的实际调用，并说明哪些参数和外观要为当前作品重新决定。
 

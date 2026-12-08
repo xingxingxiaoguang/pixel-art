@@ -1,0 +1,11 @@
+{
+  "title": "背风四号窑",
+  "resolution": [560, 336],
+  "camera": {"target":[-26,-26]},
+  "frames": [{"name":"kiln","target":[-26,-26]}],
+  "ground": {"x0":-320,"z0":-320,"size":640},
+  "background":"#efb57f",
+  "lightDir":[-0.68,0.91,0.57],
+  "outline":{"enabled":true},
+  "animation":{"stepFps":8,"renderFps":8,"duration":8}
+}
