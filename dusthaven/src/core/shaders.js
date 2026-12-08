@@ -120,7 +120,7 @@ export function makeShadowMat() { return new THREE.MeshBasicMaterial({ colorWrit
 const NO_FX = { defines: {}, uniforms: {}, uniformsGLSL: '', functions: '', call: 'col' };
 const POST_FS = fx => /* glsl */`
 uniform sampler2D tColor, tDepth, tNormal, tId, tOutline, tLut, tShadow;
-uniform float uGroupBlend, uLutN, uDepthRange, uTime;
+uniform float uGroupBlend, uOutlineStrength, uLutN, uDepthRange, uTime;
 uniform vec2 uRes; uniform bool uBaseView, uOpaqueSky;
 uniform mat4 uInvViewProj, uView, uShadowMat;
 uniform vec3 uLightDir;
@@ -182,6 +182,7 @@ void main() {
     vec3 line = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
     col = mix(line, outlineColor(idEdgeId, line), uGroupBlend * 0.6);
   }
+  col = mix(c0.rgb, col, uOutlineStrength);
 #endif
   vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
   vec3 wp = wp4.xyz / wp4.w;
@@ -197,6 +198,7 @@ export function makePostMat(fx = NO_FX) {
       ...shared, ...fx.uniforms,
       tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, tId: { value: null },
       tOutline: { value: null }, uBaseView: { value: false }, uOpaqueSky: { value: false }, uGroupBlend: { value: 0.7 },
+      uOutlineStrength: { value: ART.outline?.strength ?? 1 },
       uRes: { value: new THREE.Vector2() }, uInvViewProj: { value: new THREE.Matrix4() },
       uView: { value: new THREE.Matrix4() }, uDepthRange: { value: 1 },
       uTime: { value: 0 },

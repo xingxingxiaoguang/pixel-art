@@ -5,6 +5,24 @@
   "scripts": {
     "check": "node tools/check-ground.mjs",
     "check:update": "node tools/check-ground.mjs --update",
-    "scene:new": "node tools/new-scene.mjs"
+    "scene:new": "node tools/new-scene.mjs",
+    "replay:export": "node tools/replay/replay-cli.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "maxrects-packer": "2.7.3",
+    "pixi-tiledmap": "2.11.1",
+    "pixi.js": "8.23.0",
+    "playwright": "1.65.1",
+    "sharp": "0.35.5",
+    "three": "0.187.0",
+    "vite": "7.3.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
   }
 }

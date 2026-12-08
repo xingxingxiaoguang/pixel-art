@@ -7,3 +7,7 @@ export/
 !baked/*.png
 !baked/*.webp
 render.html
+
+# 附录的图集和地图是可直接使用的场景交付物。
+!appendix/scene/*.png
+!appendix/dusthaven-tiled.zip

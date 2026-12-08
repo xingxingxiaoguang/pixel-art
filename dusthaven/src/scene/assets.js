@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { glyphRuns, layoutGlyphs } from "../../../isometric-pixel-template/src/core/glyphs.js";
 import { materials, tones, solid, randomSeed } from "../theme/materials.js";
+import signGlyphs from "../theme/sign-glyphs.json" with { type: "json" };
 
 const tileMaterials = {
   "sand-tile": "sand",
@@ -88,11 +90,7 @@ export function beam(group, start, end, thickness, material) {
 }
 
 export function signTexture(
-  text,
-  background = "#d2c49c",
-  color = "#46513b",
-  width = 128,
-  height = 32,
+  text, background = "#d2c49c", color = "#46513b", width = 128, height = 32, pixelGap = null,
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -100,29 +98,31 @@ export function signTexture(
   const context = canvas.getContext("2d");
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
-  context.strokeStyle = color;
-  context.strokeRect(2, 2, width - 4, height - 4);
-  context.fillStyle = color;
-  context.font = `bold ${Math.floor(height * 0.53)}px monospace`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(text, width / 2, height / 2 + 1, width - 12);
+  context.fillStyle = context.strokeStyle = color;
+  if (pixelGap === null) {
+    context.strokeRect(2, 2, width - 4, height - 4);
+    context.font = `bold ${Math.floor(height * 0.53)}px monospace`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(text, width / 2, height / 2 + 1, width - 12);
+  } else {
+    const layout = layoutGlyphs(signGlyphs, text, pixelGap);
+    const left = Math.floor((width - layout.width) / 2), top = Math.floor((height - layout.height) / 2);
+    for (const run of glyphRuns(layout)) context.fillRect(left + run.x, top + run.y, run.width, 1);
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestMipmapNearestFilter;
-  return new THREE.MeshToonMaterial({
-    map: texture,
-    gradientMap: materials.sand.gradientMap,
-  });
+  texture.minFilter = pixelGap === null ? THREE.NearestMipmapNearestFilter : THREE.NearestFilter;
+  return new THREE.MeshToonMaterial({ map: texture, gradientMap: materials.sand.gradientMap });
 }
 
 const signs = {
   home: signTexture("SHELTER 07"),
-  garage: signTexture("SALVAGE & REPAIR", "#d0b16b", "#47513a", 192),
-  clinic: signTexture("+ CLINIC", "#c2c7ad", "#875c45"),
+  clinic: signTexture("+ CLINIC", "#c5b18a", "#713e32", 40, 11, 1),
+  garage: signTexture("REPAIR", "#bfa15d", "#363c30", 46, 11, 2),
   gate: signTexture("D U S T H A V E N", "#577768", "#e2d7a8", 256, 40),
-  market: signTexture("SUPPLIES", "#b2aa79", "#47523c"),
+  market: signTexture("GOODS", "#4f7264", "#dbc896", 35, 12, 1),
   water: signTexture("WATER 07", "#668678", "#ddd6ad"),
   left: signTexture("← WATER", "#ab9b70", "#48543d"),
   right: signTexture("REPAIR →", "#8c9d77", "#384e3d"),
@@ -133,9 +133,9 @@ function plaque(group, material, width, height, x, y, z) {
   mesh(group, new THREE.PlaneGeometry(width, height), material, x, y, z + 0.06);
 }
 
-function windowFrame(group, x, y, z, width = 1.1, height = 1) {
+function windowFrame(group, x, y, z, width = 1.1, height = 1, glass = tones.glass) {
   box(group, width + 0.18, height + 0.18, 0.12, x, y, z, tones.dark);
-  box(group, width, height, 0.14, x, y, z + 0.02, tones.glass);
+  box(group, width, height, 0.14, x, y, z + 0.02, glass);
   box(group, width + 0.24, 0.12, 0.22, x, y - height / 2, z + 0.05, tones.trim);
   box(group, 0.06, height, 0.05, x, y, z + 0.11, tones.trim);
   box(group, width, 0.06, 0.05, x, y, z + 0.11, tones.trim);
@@ -153,26 +153,9 @@ function roof(group, width, depth, y, material, slope = 0.14) {
   for (let x = -width / 2 + 0.15; x < width / 2; x += 0.42) {
     box(group, 0.045, 0.05, depth, x, y + 0.11, 0, material, [slope, 0, 0]);
   }
-  box(
-    group,
-    width + 0.1,
-    0.19,
-    0.14,
-    0,
-    y + (Math.sin(slope) * depth) / 2,
-    -depth / 2,
-    tones.dark,
-  );
-  box(
-    group,
-    width + 0.1,
-    0.16,
-    0.14,
-    0,
-    y - (Math.sin(slope) * depth) / 2,
-    depth / 2,
-    tones.dark,
-  );
+  const halfDepth = depth / 2, rise = Math.sin(slope) * halfDepth;
+  box(group, width + 0.1, 0.19, 0.14, 0, y + rise, -halfDepth, tones.dark);
+  box(group, width + 0.1, 0.16, 0.14, 0, y - rise, halfDepth, tones.dark);
 }
 
 export function barrel(group, x, z, color = materials.rust, y = 0, scale = 1) {
@@ -257,96 +240,101 @@ export function crate(group, x, y, z, scale = 1) {
 
 function shelter(group) {
   box(group, 6.1, 0.3, 5.1, 0, 0.15, 0, materials.concrete);
-  box(group, 5.7, 2.8, 4.6, 0, 1.7, 0, materials.concrete);
-  box(group, 1.95, 2.6, 0.06, -1.7, 1.65, 2.34, materials.teal);
-  box(group, 0.08, 2.8, 4.5, 2.9, 1.65, 0, materials.teal);
-  for (const x of [-2.9, 0.2, 2.9])
-    box(group, 0.13, 2.9, 0.13, x, 1.65, 2.4, materials.wood);
-  door(group, 0.7, 2.37);
-  windowFrame(group, -1.6, 1.8, 2.4, 1.25, 0.9);
-  roof(group, 6.3, 5.3, 3.25, materials.rust);
-  plaque(group, signs.home, 1.75, 0.4, 0.65, 2.8, 2.5);
-  box(group, 1.9, 0.12, 1.25, 0.7, 2.55, 3.05, materials.teal, [0.1, 0, 0]);
-  box(group, 0.4, 1.1, 0.4, -1.7, 3.65, -1, tones.metal);
-  cylinder(group, 0.27, 0.27, 0.12, -1.7, 4.2, -1, tones.dark);
-  crate(group, 2.2, 0.3, 2.75, 0.65);
+  box(group, 5.7, 2.76, 4.6, 0, 1.68, 0, materials.wood);
+  const gable = new THREE.Shape().moveTo(-2.85, 0).lineTo(0, 1.23).lineTo(2.85, 0).closePath();
+  mesh(group, new THREE.ExtrudeGeometry(gable, { depth: 4.6, bevelEnabled: false }), materials.wood, 0, 3.04, -2.3);
+  for (const side of [-1, 1])
+    box(group, 3.47, 0.19, 5.35, side * 1.6, 3.71, 0, materials.teal, [0, 0, -side * 0.397]);
+  box(group, 0.2, 0.15, 5.39, 0, 4.42, 0, tones.metal);
+  box(group, 0.48, 1.55, 0.45, -1.54, 4.16, -0.9, materials.rust);
+  box(group, 0.65, 0.14, 0.63, -1.54, 4.95, -0.9, tones.dark);
+  door(group, 0.82, 2.37);
+  windowFrame(group, -1.46, 1.85, 2.36, 1.36, 1, tones.homeWindow);
+  const sideWindow = new THREE.Group();
+  sideWindow.position.x = 2.88;
+  sideWindow.rotation.y = Math.PI / 2;
+  windowFrame(sideWindow, 0.23, 1.85, 0, 1.45, 1, tones.homeWindow);
+  group.add(sideWindow);
+  box(group, 2.4, 0.17, 1.38, 0.82, 2.6, 2.88, materials.wood, [0.16, 0, 0]);
+  for (const x of [-0.24, 1.88]) box(group, 0.14, 2.45, 0.14, x, 1.23, 3.44, materials.wood);
+  plaque(group, signs.home, 1.75, 0.4, 0.82, 2.86, 2.43);
 }
 
 function clinic(group) {
   box(group, 6.2, 0.35, 5, 0, 0.175, 0, materials.concrete);
-  box(group, 5.9, 2.85, 4.7, 0, 1.76, 0, solid("#bbb99c"));
-  box(group, 6, 0.65, 4.75, 0, 0.68, 0, materials.teal);
-  roof(group, 6.4, 5.25, 3.35, materials.teal, 0.08);
-  door(group, -0.45, 2.42, materials.teal);
-  windowFrame(group, 1.8, 1.9, 2.42, 1.5, 1);
-  box(group, 0.25, 1, 0.1, -2.1, 1.85, 2.47, tones.red);
-  box(group, 0.8, 0.25, 0.1, -2.1, 1.85, 2.49, tones.red);
-  plaque(group, signs.clinic, 2.2, 0.5, -0.5, 2.87, 2.51);
-  box(group, 3.4, 0.12, 1.75, -0.5, 2.7, 3.15, materials.canvas, [0.12, 0, 0]);
-  for (const x of [-2.05, 1.05])
-    box(group, 0.08, 2.6, 0.08, x, 1.3, 3.9, tones.metal);
-  box(group, 1.3, 0.42, 0.8, 1.75, 3.7, -0.7, tones.metal);
-  for (let i = 0; i < 4; i++)
-    box(group, 1.1, 0.04, 0.04, 1.75, 3.6 + i * 0.08, -0.27, tones.dark);
+  box(group, 5.9, 2.75, 4.7, 0, 1.7, 0, tones.clinicPlaster);
+  box(group, 6.18, 0.16, 4.98, 0, 3.14, 0, materials.concrete);
+  mesh(group, new THREE.PlaneGeometry(6.14, 4.94), tones.clinicRoof, 0, 3.23, 0, [-Math.PI / 2, 0, 0]);
+  box(group, 5.94, 0.29, 0.17, 0, 3.34, -2.36, tones.clinicPlaster);
+  box(group, 0.17, 0.29, 3.64, 2.93, 3.34, -0.52, tones.clinicPlaster);
+  box(group, 0.065, 0.57, 2.08, 2.975, 0.63, -0.92, materials.rust);
+  for (const x of [-0.7, 2.1]) box(group, 0.16, 1.12, 0.19, x, 3.25, 2.38, materials.rust);
+  plaque(group, signs.clinic, 4.041, 0.907, 0.7, 3.45, 2.5);
+  box(group, 2.18, 2.15, 0.12, 0.85, 1.42, 2.36, tones.dark);
+  for (const x of [0.36, 1.34]) box(group, 0.9, 1.97, 0.08, x, 1.41, 2.45, materials.teal);
+  windowFrame(group, -1.56, 1.87, 2.39, 1.55, 0.86);
+  box(group, 2.72, 0.16, 1.2, 0.85, 2.63, 2.89, materials.rust, [0.13, 0, 0]);
+  box(group, 2.56, 0.27, 0.65, 0.85, 0.18, 2.76, materials.concrete);
+  box(group, 2.56, 0.15, 1.34, 0.85, 0.14, 3.72, materials.concrete, [0.17, 0, 0]);
 }
 
 function garage(group) {
-  box(group, 7.4, 0.3, 5.4, 0, 0.15, 0, materials.concrete);
-  box(group, 7, 3.4, 4.7, 0, 1.95, -0.15, materials.teal);
-  box(group, 3.3, 2.7, 0.12, -0.55, 1.65, 2.23, tones.dark);
-  for (let y = 2.7; y < 3.4; y += 0.13)
-    box(group, 3.35, 0.08, 0.2, -0.55, y, 2.33, materials.rust);
-  for (const x of [-2.3, 1.22])
-    box(group, 0.18, 3, 0.25, x, 1.75, 2.3, tones.trim);
-  box(group, 2.8, 0.45, 0.9, -0.55, 0.5, 2.44, materials.wood);
-  box(group, 1.8, 0.3, 0.6, -0.6, 1, 2.5, tones.metal);
-  windowFrame(group, 2.3, 1.9, 2.23, 1.1, 1);
-  roof(group, 7.6, 5.4, 3.85, materials.rust, 0.15);
-  plaque(group, signs.garage, 4, 0.65, 0, 3.7, 2.85);
-  box(group, 1.7, 0.15, 1.3, 1.8, 4.25, -1, tones.dark, [-0.2, 0, 0]);
-  for (let i = 0; i < 4; i++)
-    box(
-      group,
-      0.025,
-      0.03,
-      1.2,
-      1.15 + i * 0.43,
-      4.35,
-      -1,
-      tones.trim,
-      [-0.2, 0, 0],
-    );
-  cylinder(group, 0.12, 0.12, 1.6, -2.4, 4.2, -1.3, tones.dark);
-  barrel(group, 2.6, 2.95, materials.rust, 0.15, 0.8);
-  box(group, 0.65, 0.65, 0.1, -3, 2, 2.29, tones.yellow);
+  box(group, 7.4, 0.2, 5.4, 0, 0.1, 0, materials.concrete);
+  box(group, 5, 0.18, 1.25, 0, 0.09, 3.31, materials.concrete);
+  box(group, 7, 3.76, 0.24, 0, 2.08, -2.42, materials.rust);
+  for (const x of [-3.39, 3.39]) {
+    box(group, 0.22, 3.48, 4.7, x, 1.94, 0, materials.rust);
+    box(group, 1.16, 3.45, 0.33, x * 0.86, 1.94, 2.33, materials.rust);
+  }
+  box(group, 7.6, 0.2, 2.9, 0, 3.91, 1.3, materials.rust, [0.18, 0, 0]);
+  box(group, 7.35, 0.88, 0.2, 0, 4.55, -0.16, tones.metal);
+  for (const x of [-2.33, 0, 2.33]) box(group, 2.06, 0.57, 0.16, x, 4.57, -0.01, tones.glass);
+  box(group, 7.6, 0.21, 2.76, 0, 4.58, -1.42, materials.rust, [-0.4, 0, 0]);
+  const roofEnd = new THREE.Shape().moveTo(-2.5, 0).lineTo(-2.5, 0.45).lineTo(-0.18, 1.43)
+    .lineTo(-0.18, 0.56).lineTo(2.35, 0.11).lineTo(2.35, 0).closePath();
+  const flashing = new THREE.ExtrudeGeometry(roofEnd, { depth: 0.16, bevelEnabled: false });
+  for (const x of [-3.42, 3.58]) mesh(group, flashing.clone(), materials.rust, x, 3.61, 0, [0, -Math.PI / 2, 0]);
+  flashing.dispose();
+  box(group, 4.82, 0.83, 0.33, 0, 3.57, 2.67, tones.metal);
+  plaque(group, signs.garage, 4.647, 0.907, 0, 3.58, 2.87);
+  for (const x of [-2.21, 2.21]) box(group, 0.17, 2.93, 0.23, x, 1.66, 2.37, tones.yellow);
+  for (const x of [-1, 1]) box(group, 0.29, 0.025, 4.05, x, 0.212, 1.87, tones.metal);
+  for (const x of [-1.57, 1.57]) {
+    box(group, 0.22, 2.64, 0.26, x, 1.52, 1.95, tones.yellow);
+    box(group, 1.1, 0.14, 0.22, x * 0.7, 0.51, 2.06, tones.yellow);
+  }
+  box(group, 3.36, 0.24, 0.29, 0, 2.76, 1.95, tones.yellow);
+  box(group, 0.34, 0.27, 0.32, -0.48, 2.54, 1.95, tones.metal);
+  box(group, 0.087, 0.95, 0.087, -0.48, 2.03, 1.95, tones.metal);
+  box(group, 1.45, 0.88, 0.63, 2.22, 0.65, 1.38, materials.rust);
+  box(group, 1.55, 0.12, 0.75, 2.22, 1.15, 1.38, tones.metal);
+  const spanner = new THREE.Shape().moveTo(-0.96, 0).lineTo(-0.83, -0.17).lineTo(0.29, -0.17)
+    .lineTo(0.63, -0.4).lineTo(1.02, -0.28).lineTo(0.71, 0).lineTo(1.02, 0.28)
+    .lineTo(0.63, 0.4).lineTo(0.29, 0.17).lineTo(-0.83, 0.17).closePath();
+  mesh(group, new THREE.ShapeGeometry(spanner).scale(1.24, 1.24, 1), tones.trim, 3.512, 2.24, 0.28, [0, Math.PI / 2, 0.57]);
 }
 
 function market(group) {
-  box(group, 5, 0.2, 4, 0, 0.1, 0, materials.wood);
-  box(group, 4.8, 2.5, 0.14, 0, 1.4, -1.85, materials.rust);
-  for (const x of [-2.3, 2.3])
-    for (const z of [-1.75, 1.75])
-      box(group, 0.13, 3, 0.13, x, 1.6, z, materials.wood);
-  roof(group, 5.5, 4.8, 3.2, materials.canvas, 0.11);
-  box(group, 5.5, 0.35, 0.07, 0, 2.8, 2.35, materials.canvas);
-  box(group, 4.5, 0.9, 0.9, 0, 0.65, 1.5, materials.wood);
-  box(group, 4.7, 0.12, 1.2, 0, 1.16, 1.5, tones.trim);
-  plaque(group, signs.market, 2.1, 0.5, 0, 2.65, 2.35);
-  for (let i = 0; i < 5; i++) {
-    box(
-      group,
-      0.45,
-      0.28 + (i % 2) * 0.15,
-      0.4,
-      -1.7 + i * 0.73,
-      1.4,
-      1.5,
-      [materials.teal, tones.yellow, materials.rust][i % 3],
-    );
-  }
-  crate(group, -1.5, 0.2, -1, 0.9);
-  crate(group, 0, 0.2, -1, 0.85);
-  barrel(group, 1.7, -0.9, materials.teal, 0.2, 0.85);
+  box(group, 5.12, 0.22, 4.12, 0, 0.11, 0, materials.concrete);
+  const shell = new THREE.Shape().moveTo(-1.94, 0).lineTo(1.94, 0)
+    .lineTo(1.94, 2.41).lineTo(-1.94, 3.11).closePath();
+  mesh(group, new THREE.ExtrudeGeometry(shell, { depth: 4.86, bevelEnabled: false }), materials.wood, 2.43, 0.22, 0, [0, -Math.PI / 2, 0]);
+  const slope = 0.18;
+  box(group, 5.34, 0.16, 4.52, 0, 3.08, 0, tones.shopTin, [slope, 0, 0]);
+  box(group, 1.74, 0.08, 1.61, 1.31, 3.3, -0.67, materials.teal, [slope, 0.04, 0]);
+  box(group, 1.23, 0.07, 0.98, -1.49, 3.05, 0.72, materials.rust, [slope, -0.1, 0]);
+  box(group, 0.12, 1.24, 1.74, 2.45, 0.86, 0.8, tones.shopTin);
+  box(group, 0.09, 0.92, 1.26, 2.46, 0.7, -0.71, materials.rust);
+  door(group, 1.28, 2.01, materials.teal);
+  box(group, 2.27, 1.01, 0.15, -0.7, 1.57, 1.99, tones.dark);
+  box(group, 2.0, 0.59, 0.07, -0.7, 1.44, 2.1, tones.glass);
+  box(group, 2.18, 0.36, 0.13, -0.7, 1.91, 2.13, tones.shopTin);
+  for (const x of [-1.79, 0.39]) box(group, 0.1, 0.97, 0.14, x, 1.56, 2.12, tones.metal);
+  box(group, 2.43, 0.15, 0.41, -0.7, 1.04, 2.11, materials.wood);
+  box(group, 0.44, 0.26, 0.04, -1.25, 1.33, 2.15, tones.stone);
+  box(group, 0.29, 0.35, 0.04, -0.68, 1.37, 2.15, tones.stone);
+  for (const x of [-0.7, 1.68]) box(group, 0.15, 1.22, 0.17, x, 3.21, 1.99, materials.wood);
+  plaque(group, signs.market, 3.536, 0.99, 0.49, 3.51, 2.12);
 }
 
 function waterTower(group) {
@@ -368,13 +356,13 @@ function waterTower(group) {
   }
   cylinder(group, 2, 2, 0.2, 0, 5.7, 0, materials.wood, 12);
   cylinder(group, 1.65, 1.65, 2.5, 0, 7, 0, materials.teal, 16);
-  for (const y of [5.85, 6.45, 7.6, 8.2])
-    cylinder(group, 1.69, 1.69, 0.12, 0, y, 0, tones.trim, 16);
+  for (const y of [5.85, 6.45, 7.6, 8.2]) cylinder(group, 1.69, 1.69, 0.12, 0, y, 0, tones.trim, 16);
   cylinder(group, 0.3, 1.73, 0.45, 0, 8.5, 0, materials.rust, 16);
   cylinder(group, 0.17, 0.17, 0.4, 0, 8.9, 0, tones.dark);
-  for (const x of [1.7, 2.2]) box(group, 0.07, 6, 0.07, x, 3.1, 0, tones.metal);
-  for (let y = 0.4; y < 6; y += 0.35)
-    box(group, 0.5, 0.06, 0.06, 1.95, y, 0, tones.trim);
+  const ladderX = 2.04;
+  for (const z of [-0.35, 0.35]) box(group, 0.085, 6.25, 0.085, ladderX, 3.125, z, tones.metal);
+  for (let y = 0.4; y < 5.8; y += 0.35) box(group, 0.09, 0.075, 0.74, ladderX, y, 0, tones.trim);
+  box(group, 0.28, 0.1, 0.82, ladderX - 0.08, 5.75, 0, tones.metal);
   plaque(group, signs.water, 1.8, 0.65, 0, 7.05, 1.65);
   cylinder(group, 0.13, 0.13, 5.8, -0.65, 3, 0.55, materials.rust);
 }

@@ -1,0 +1,5458 @@
+{
+  "type": "map",
+  "class": "ReplayMap",
+  "version": "1.10",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tilewidth": 64,
+  "tileheight": 64,
+  "width": 24,
+  "height": 24,
+  "infinite": false,
+  "nextlayerid": 6,
+  "nextobjectid": 160,
+  "properties": [
+    {
+      "name": "replayVersion",
+      "value": 1,
+      "type": "int"
+    },
+    {
+      "name": "sceneName",
+      "value": "尘港 · 07 号聚落",
+      "type": "string"
+    },
+    {
+      "name": "originX",
+      "value": -24,
+      "type": "int"
+    },
+    {
+      "name": "originZ",
+      "value": -24,
+      "type": "int"
+    },
+    {
+      "name": "cellSize",
+      "value": 2,
+      "type": "int"
+    },
+    {
+      "name": "seed",
+      "value": 8673,
+      "type": "int"
+    },
+    {
+      "name": "terrainPalette",
+      "value": "[\"sand\",\"grass\",\"asphalt\",\"concrete\"]",
+      "type": "string"
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "Terrain materials",
+      "tilewidth": 64,
+      "tileheight": 64,
+      "tilecount": 4,
+      "columns": 0,
+      "tilerendersize": "grid",
+      "tiles": [
+        {
+          "id": 0,
+          "image": "terrain.png",
+          "imagewidth": 256,
+          "imageheight": 64,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "properties": [
+            {
+              "name": "material",
+              "value": "sand",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "image": "terrain.png",
+          "imagewidth": 256,
+          "imageheight": 64,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "properties": [
+            {
+              "name": "material",
+              "value": "grass",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "image": "terrain.png",
+          "imagewidth": 256,
+          "imageheight": 64,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "properties": [
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "image": "terrain.png",
+          "imagewidth": 256,
+          "imageheight": 64,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "properties": [
+            {
+              "name": "material",
+              "value": "concrete",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Terrain",
+      "type": "tilelayer",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "data": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        3,
+        3,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        4,
+        3,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        4,
+        3,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        1,
+        4,
+        3,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Ground decals",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "index",
+      "offsetx": 768,
+      "offsety": 768,
+      "objects": [
+        {
+          "id": 138,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -480,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 139,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -462,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 140,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -368,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 141,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -350,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 142,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -256,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 143,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -238,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 144,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -144,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 145,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -126,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 146,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -32,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 147,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": -14,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 148,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 80,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 149,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 98,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 150,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 192,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 151,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 210,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 152,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 304,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 153,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 322,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 154,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 416,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 155,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 434,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 156,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 528,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 157,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 546,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 158,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 640,
+          "width": 8,
+          "height": 46,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ffc6b476",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 159,
+          "name": "asphalt",
+          "type": "Decal",
+          "x": -4,
+          "y": 658,
+          "width": 4,
+          "height": 6,
+          "visible": true,
+          "rotation": 0,
+          "properties": [
+            {
+              "name": "color",
+              "value": "#ff73775f",
+              "type": "color"
+            },
+            {
+              "name": "material",
+              "value": "asphalt",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Objects",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "index",
+      "offsetx": 768,
+      "offsety": 768,
+      "objects": [
+        {
+          "id": 1,
+          "name": "plateau-diagonal",
+          "type": "Asset",
+          "x": -640,
+          "y": -640,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 315,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-1",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-diagonal",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "plateau-edge",
+          "type": "Asset",
+          "x": 0,
+          "y": -768,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-2",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-edge",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "plateau-diagonal",
+          "type": "Asset",
+          "x": 640,
+          "y": -640,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 45,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-3",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-diagonal",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "plateau-edge",
+          "type": "Asset",
+          "x": 768,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-4",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-edge",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "plateau-diagonal",
+          "type": "Asset",
+          "x": 640,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 135,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-5",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-diagonal",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "plateau-edge",
+          "type": "Asset",
+          "x": 0,
+          "y": 768,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-6",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-edge",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "plateau-diagonal",
+          "type": "Asset",
+          "x": -640,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 225,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-7",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-diagonal",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "plateau-edge",
+          "type": "Asset",
+          "x": -768,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "plateau-8",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "plateau-edge",
+              "type": "string"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "power-pole",
+          "type": "Asset",
+          "x": -192,
+          "y": -192,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-1",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "power-pole",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "power-pole",
+          "type": "Asset",
+          "x": 128,
+          "y": -192,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-2",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "power-pole",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "power-pole",
+          "type": "Asset",
+          "x": 448,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-3",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "power-pole",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "power-pole",
+          "type": "Asset",
+          "x": 160,
+          "y": 352,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-4",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "power-pole",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "wire-1",
+          "type": "Asset",
+          "x": -32,
+          "y": -192,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-5",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "wire-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "wire-2",
+          "type": "Asset",
+          "x": 288,
+          "y": -96,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 30.963756532073603,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-6",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "wire-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "wire-3",
+          "type": "Asset",
+          "x": 304,
+          "y": 176,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 129.2894068625003,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-7",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "wire-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": false,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "radio-mast",
+          "type": "Asset",
+          "x": -416,
+          "y": -416,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-8",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "radio-mast",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "camp-bench",
+          "type": "Asset",
+          "x": 147.2,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-9",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "camp-bench",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -984.9653274741411,
+          "y": -219.3270661801903,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-10",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7630048318393527,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 124.09813520522454,
+          "y": 961.0652261845119,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-11",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7782149894814938,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -180.85963914041545,
+          "y": -1250.8333205167924,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-12",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7928159007802604,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 180.71694197630654,
+          "y": -1197.2550474982872,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-13",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9474128461349753,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 231.64165064656936,
+          "y": -910.9582733807005,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-14",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.80003942778334,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -670.8384208370437,
+          "y": 888.5788718740174,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-15",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9195761489029972,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -1257.2401597633898,
+          "y": -207.72310535489407,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-16",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9425381333380936,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 562.752271776226,
+          "y": -776.7945044438899,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-17",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8558882359508424,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 1099.1983134232098,
+          "y": 647.4069400559079,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-18",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8610317935980856,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 1267.1983247232745,
+          "y": 226.0556654071462,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-19",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7766492667328566,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 1300.9322210508499,
+          "y": -132.82312457872047,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-20",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9505230216309426,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -250.2800525350638,
+          "y": -1082.7084160305405,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-21",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9130145032424477,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 1070.7684854316788,
+          "y": -352.5736574522158,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-22",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8473480486683544,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 236.40937930196512,
+          "y": -933.6902815198896,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-23",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8943575912620871,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -1110.0789372859608,
+          "y": -485.9406722833079,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-24",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8018525053560732,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 1159.2374675742592,
+          "y": 3.686076248326919,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-25",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7412588416133075,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -92.164947494635,
+          "y": -1225.7932173816503,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-26",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.806692203003913,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -937.4327380670718,
+          "y": -475.68278351015374,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-27",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.6941185114067046,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 1009.3794548561759,
+          "y": -203.1856768289691,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-28",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.720758914835751,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -671.002765226321,
+          "y": -971.6771198815715,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-29",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9573950852919368,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -1014.2839617541398,
+          "y": 380.34663870926886,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-30",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8487311572395264,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -1014.069701950296,
+          "y": -242.88532494444732,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-31",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8194685567077247,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 1108.3789953003354,
+          "y": -499.40023303744965,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-32",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8162499710172413,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -81.78321865430732,
+          "y": -1284.5242706202323,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-33",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9281287091318515,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -1093.6220585042952,
+          "y": -42.94957577164893,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-34",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7907197026349602,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 727.1801422170767,
+          "y": -886.384276054951,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-35",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8916883973311631,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 875.6944830273893,
+          "y": 318.4728052743069,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-36",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.72773378547281,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -63.16647471236475,
+          "y": 1068.638308586094,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-37",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8457218286115675,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -838.567680671041,
+          "y": -928.8913061032404,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-38",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8831255210749802,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -893.2366802700258,
+          "y": -374.5439639256275,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-39",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7754278440680353,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -758.4173019256349,
+          "y": -574.0716767007381,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-40",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8906438603997229,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 942.4023869232662,
+          "y": -241.22519639178853,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-41",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8336181998346,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -761.4920289354473,
+          "y": -581.2745904253749,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-42",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9152541850693523,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -573.5415750107146,
+          "y": 1126.9317494829493,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-43",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.764330848334357,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -524.9910805039881,
+          "y": 1063.9328948164973,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-44",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8320640886202453,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 570.3815759856236,
+          "y": 778.5740812824962,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-45",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8620682195294647,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 1002.5174971176768,
+          "y": 602.1894026466662,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-46",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9408741577528414,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -245.23607025230612,
+          "y": 1054.944914709292,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-47",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9566605021711436,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -52.45747850599118,
+          "y": 1288.3710208942832,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-48",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7063537535816429,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -1147.1731965879121,
+          "y": -47.269653741647126,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-49",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9337539250496774,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -1092.0376478887072,
+          "y": 368.4141319144375,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-50",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9238417928852138,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 710.1886443422156,
+          "y": -779.6078395809217,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-51",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9009240382444113,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -1186.4269162429587,
+          "y": -398.63196763055697,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-52",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9407725293561815,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 950.8817141068662,
+          "y": -731.5180906420383,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-53",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7294139943737536,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -906.8647121210712,
+          "y": -433.4123688374269,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-54",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.923726334851235,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -1143.173721598388,
+          "y": -624.5273281635859,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-55",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.861497829845175,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -194.37232427560835,
+          "y": 1220.236066305484,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-56",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8011054806411264,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 428.1591404092387,
+          "y": 876.1041943301855,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-57",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8734687461052089,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -590.031462043107,
+          "y": -933.9099268918395,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-58",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7414349186606704,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 660.5288683136441,
+          "y": -1092.0011320676801,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-59",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9242523908894507,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 157.4151938944868,
+          "y": 1011.3889576330632,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-60",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7372880627587437,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 1095.3409410607812,
+          "y": 160.9065587543214,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-61",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.959645139472559,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 1089.6482230756596,
+          "y": 431.5502417412708,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-62",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9148375699482856,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": 130.85649025647027,
+          "y": -1110.028147518159,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-63",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.912177375918254,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "foothill-1",
+          "type": "Asset",
+          "x": -33.42602114502314,
+          "y": -1000.3440369568431,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-64",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-1",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.9490311216562985,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": -203.6333268939087,
+          "y": -1285.6309259279124,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-65",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8166017743293195,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 1155.2543943899625,
+          "y": 490.8034266568239,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-66",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7443922049738465,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "foothill-2",
+          "type": "Asset",
+          "x": 1085.1875609149126,
+          "y": 237.32572622528778,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 90,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-67",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-2",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.8410065800976008,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": -1196.4867395037822,
+          "y": -240.72799777816002,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-68",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.7614458939060567,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "foothill-3",
+          "type": "Asset",
+          "x": 936.2946975387858,
+          "y": 60.42030906755687,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-69",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "foothill-3",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": -1.693553891154006,
+              "type": "float"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "flagpole",
+          "type": "Asset",
+          "x": 0,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "detail-70",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "flagpole",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "castsShadow",
+              "value": true,
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "gate",
+          "type": "Asset",
+          "x": 0,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-1",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "gate",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "gate",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "clinic",
+          "type": "Asset",
+          "x": -320,
+          "y": 64,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-2",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "clinic",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "clinic",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "shelter",
+          "type": "Asset",
+          "x": -352,
+          "y": -288,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-3",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "shelter",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "shelter",
+          "type": "Asset",
+          "x": 288,
+          "y": -576,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-4",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "shelter",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "garage",
+          "type": "Asset",
+          "x": 288,
+          "y": -288,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-5",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "garage",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "garage",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "market",
+          "type": "Asset",
+          "x": 320,
+          "y": 128,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-6",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "market",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "market",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "watertower",
+          "type": "Asset",
+          "x": -96,
+          "y": -448,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-7",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "watertower",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "tower",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "watchtower",
+          "type": "Asset",
+          "x": 480,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-8",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "watchtower",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "bus",
+          "type": "Asset",
+          "x": -352,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-9",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "bus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "well",
+          "type": "Asset",
+          "x": -32,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-10",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "well",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "water",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "campfire",
+          "type": "Asset",
+          "x": 160,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-11",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "campfire",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "generator",
+          "type": "Asset",
+          "x": 448,
+          "y": -160,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-12",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "generator",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "generator",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "solar",
+          "type": "Asset",
+          "x": 480,
+          "y": -416,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-13",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "solar",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "solar",
+          "type": "Asset",
+          "x": -192,
+          "y": -320,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-14",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "solar",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "name": "crates",
+          "type": "Asset",
+          "x": 416,
+          "y": -256,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-15",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "crates",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "name": "crates",
+          "type": "Asset",
+          "x": 224,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 180,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-16",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "crates",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "crates",
+          "type": "Asset",
+          "x": -448,
+          "y": -160,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 270,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-17",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "crates",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 96,
+          "name": "barrels",
+          "type": "Asset",
+          "x": -192,
+          "y": -448,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-18",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "barrels",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 97,
+          "name": "barrels",
+          "type": "Asset",
+          "x": 416,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-19",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "barrels",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 98,
+          "name": "barrels",
+          "type": "Asset",
+          "x": -448,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-20",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "barrels",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 99,
+          "name": "barrels",
+          "type": "Asset",
+          "x": 352,
+          "y": -416,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-21",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "barrels",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 100,
+          "name": "scrap",
+          "type": "Asset",
+          "x": -192,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-22",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "scrap",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "scrap-a",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 101,
+          "name": "scrap",
+          "type": "Asset",
+          "x": 288,
+          "y": 352,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 300,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-23",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "scrap",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "scrap-b",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "name": "scrap",
+          "type": "Asset",
+          "x": 480,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 240,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-24",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "scrap",
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "value": "scrap-c",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 103,
+          "name": "sign",
+          "type": "Asset",
+          "x": 96,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-25",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "sign",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 104,
+          "name": "sign",
+          "type": "Asset",
+          "x": -128,
+          "y": -128,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 340,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-26",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "sign",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 105,
+          "name": "lamp",
+          "type": "Asset",
+          "x": 96,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-27",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "lamp",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 106,
+          "name": "lamp",
+          "type": "Asset",
+          "x": -128,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-28",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "lamp",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 107,
+          "name": "lamp",
+          "type": "Asset",
+          "x": 128,
+          "y": -96,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-29",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "lamp",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 108,
+          "name": "lamp",
+          "type": "Asset",
+          "x": -160,
+          "y": -384,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-30",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "lamp",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 109,
+          "name": "lamp",
+          "type": "Asset",
+          "x": 448,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-31",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "lamp",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 110,
+          "name": "cliff",
+          "type": "Asset",
+          "x": -672,
+          "y": -480,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 340,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-64",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 111,
+          "name": "cliff",
+          "type": "Asset",
+          "x": -512,
+          "y": -704,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-65",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 112,
+          "name": "cliff",
+          "type": "Asset",
+          "x": -256,
+          "y": -736,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 330,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-66",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 113,
+          "name": "cliff",
+          "type": "Asset",
+          "x": 32,
+          "y": -768,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 290,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-67",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 114,
+          "name": "cliff",
+          "type": "Asset",
+          "x": 512,
+          "y": -704,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 350,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-68",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 115,
+          "name": "cliff",
+          "type": "Asset",
+          "x": 704,
+          "y": -480,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 320,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-69",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cliff",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 116,
+          "name": "rocks",
+          "type": "Asset",
+          "x": -672,
+          "y": -160,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-70",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 117,
+          "name": "rocks",
+          "type": "Asset",
+          "x": 704,
+          "y": 32,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 300,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-71",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 118,
+          "name": "rocks",
+          "type": "Asset",
+          "x": -640,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 290,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-72",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 119,
+          "name": "rocks",
+          "type": "Asset",
+          "x": 608,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-73",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 120,
+          "name": "rocks",
+          "type": "Asset",
+          "x": -480,
+          "y": 672,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 340,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-74",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 121,
+          "name": "rocks",
+          "type": "Asset",
+          "x": 352,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 315,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-75",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "rocks",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 122,
+          "name": "cactus",
+          "type": "Asset",
+          "x": -512,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-76",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cactus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 123,
+          "name": "cactus",
+          "type": "Asset",
+          "x": -640,
+          "y": 96,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-77",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cactus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 124,
+          "name": "cactus",
+          "type": "Asset",
+          "x": 672,
+          "y": -224,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-78",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cactus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 125,
+          "name": "cactus",
+          "type": "Asset",
+          "x": 448,
+          "y": 608,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-79",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cactus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 126,
+          "name": "cactus",
+          "type": "Asset",
+          "x": -256,
+          "y": 608,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "object-80",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "cactus",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 127,
+          "name": "resident-guard",
+          "type": "Asset",
+          "x": 76.8,
+          "y": 464,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 337.0816881947671,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "resident-guard",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "resident-guard",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "role",
+              "value": "guard",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 128,
+          "name": "resident-mechanic",
+          "type": "Asset",
+          "x": 256,
+          "y": -166.4,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 337.0816881947671,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "resident-mechanic",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "resident-mechanic",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "role",
+              "value": "mechanic",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 129,
+          "name": "resident-medic",
+          "type": "Asset",
+          "x": -256,
+          "y": 172.8,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 337.0816881947671,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "resident-medic",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "resident-medic",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "role",
+              "value": "medic",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 130,
+          "name": "resident-trader",
+          "type": "Asset",
+          "x": 288,
+          "y": 233.6,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 337.0816881947671,
+          "point": true,
+          "properties": [
+            {
+              "name": "uid",
+              "value": "resident-trader",
+              "type": "string"
+            },
+            {
+              "name": "asset",
+              "value": "resident-trader",
+              "type": "string"
+            },
+            {
+              "name": "y",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "role",
+              "value": "trader",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Fences and openings",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "index",
+      "offsetx": 768,
+      "offsety": 768,
+      "objects": [
+        {
+          "id": 131,
+          "name": "perimeter-1",
+          "type": "Fence",
+          "x": -512,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1024,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "uid",
+              "value": "perimeter-1",
+              "type": "string"
+            },
+            {
+              "name": "kit",
+              "value": "scrap",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 132,
+          "name": "Gap",
+          "type": "Opening",
+          "x": 0,
+          "y": 544,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "fence",
+              "value": 131,
+              "type": "object"
+            },
+            {
+              "name": "segment",
+              "value": 0,
+              "type": "int"
+            },
+            {
+              "name": "offset",
+              "value": 12,
+              "type": "int"
+            },
+            {
+              "name": "width",
+              "value": 8,
+              "type": "int"
+            }
+          ]
+        },
+        {
+          "id": 133,
+          "name": "perimeter-2",
+          "type": "Fence",
+          "x": -512,
+          "y": -640,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1024,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "uid",
+              "value": "perimeter-2",
+              "type": "string"
+            },
+            {
+              "name": "kit",
+              "value": "scrap",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 134,
+          "name": "perimeter-3",
+          "type": "Fence",
+          "x": -576,
+          "y": -576,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 1152
+            }
+          ],
+          "properties": [
+            {
+              "name": "uid",
+              "value": "perimeter-3",
+              "type": "string"
+            },
+            {
+              "name": "kit",
+              "value": "scrap",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 135,
+          "name": "perimeter-4",
+          "type": "Fence",
+          "x": 576,
+          "y": -576,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 1152
+            }
+          ],
+          "properties": [
+            {
+              "name": "uid",
+              "value": "perimeter-4",
+              "type": "string"
+            },
+            {
+              "name": "kit",
+              "value": "scrap",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Spawn and boundary",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "index",
+      "offsetx": 768,
+      "offsety": 768,
+      "objects": [
+        {
+          "id": 136,
+          "name": "Spawn",
+          "type": "Spawn",
+          "x": 0,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "point": true
+        },
+        {
+          "id": 137,
+          "name": "Boundary",
+          "type": "Boundary",
+          "x": -768,
+          "y": -512,
+          "width": 0,
+          "height": 0,
+          "visible": true,
+          "rotation": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 256,
+              "y": -256
+            },
+            {
+              "x": 1280,
+              "y": -256
+            },
+            {
+              "x": 1536,
+              "y": 0
+            },
+            {
+              "x": 1536,
+              "y": 1024
+            },
+            {
+              "x": 1280,
+              "y": 1280
+            },
+            {
+              "x": 256,
+              "y": 1280
+            },
+            {
+              "x": 0,
+              "y": 1024
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

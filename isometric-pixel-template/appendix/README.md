@@ -16,6 +16,10 @@
 
 进一步查阅时，[物件导览](../src/scene/README.md)按画面内容找文件，[实现索引](../references/implementation.md)按技术找真实调用，[单项实验](../references/README.md)把多个因素拆开看。若任务就是改编该作品，可在仓库根运行 `npm run scene:new -- my-dock --example harbour`；要带走某组铺地、边线或投影配置，见[选项的使用范围](../preview/README.md)。从这份附录返回一般任务时，先把当前工程的输入、尺寸与目标格式代入，再判断同一做法是否成立。[返回工作流](../course/README.md)
 
+## 场景数据交付示例
+
+[尘港的 TMJ 与 PixiJS 重放附录](../../dusthaven/appendix/README.md)演示把固定等距作品交付成可改布局、可重打光的场景包。这里可以追踪独立资产、程序化地面、围栏路径和实时投影怎样分别进入重放器。
+
 ## 重现示例
 
 修改教程时直接编辑对应的 Markdown 文件。需要重现实验时，在模板目录安装依赖。要改一项实验，先用 `npm run studies -- --list` 找到名字，再用 `npm run studies -- --try thin-members` 这样的命令出变体，结果在 `references/variants/`。运行 `npm run verify` 会检验全部标准实验，重建原作和机位选项预览。自己的工程用自己的构建命令；这些示例验证不要求新作品采用相同的图像结果。[工具依赖](../../tools/README.md#截图和烘焙需要什么)

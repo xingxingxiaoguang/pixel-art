@@ -41,7 +41,8 @@
     }
   ],
   "outline": {
-    "enabled": true
+    "enabled": true,
+    "strength": 0.8
   },
   "lightDir": [
     -23.8587,

@@ -12,6 +12,7 @@
 | 交付离线二维画面 | 在作品的 `src/art.json` 选用 `bake`，然后从作品目录运行 `npm run build` | [bake-scene.mjs](bake-scene.mjs) 按机位取帧，[pack-animation.py](lib/pack-animation.py) 将多帧编码为无损 WebP，[baked.html](lib/baked.html) 是二维播放器的页面原稿。[verify-bake.mjs](lib/verify-bake.mjs) 可对照播放器、取景页和整像素平移的结果。 |
 | 将网格交给另一个三维工程 | 构建好作品后，在作品目录运行 `npm run export` | [export-glb.mjs](export-glb.mjs) 写入 `export/model.glb`、清单和三维页面，实际材质转换由工程内的 [src/export.js](../isometric-pixel-template/src/export.js) 完成。 |
 | 维护已有的旧作品 | 按对应作品的 `package.json` 运行 | [check-lines.mjs](check-lines.mjs) 与 [line-baseline.json](line-baseline.json) 用于登记了行数预算的作品。[golden.mjs](golden.mjs) 用于有金标的作品。模板的日常学习入口是选项预览和单项实验。 |
+| 导出可重放场景 | 仓库根目录，`npm run replay:export -- --config 场景配置 --out 产物目录` | [TMJ 与 PixiJS 场景工具](replay/README.md)，包含资产图集、地图、程序地表和投影代理。 |
 
 ## 截图和烘焙需要什么
 

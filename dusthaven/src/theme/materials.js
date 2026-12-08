@@ -158,12 +158,7 @@ function makeTexture(def, seed) {
   return texture;
 }
 
-const gradient = new THREE.DataTexture(
-  new Uint8Array([70, 135, 205, 255]),
-  4,
-  1,
-  THREE.RedFormat,
-);
+const gradient = new THREE.DataTexture(new Uint8Array([70, 135, 205, 255]), 4, 1, THREE.RedFormat);
 gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
 gradient.generateMipmaps = false;
 gradient.needsUpdate = true;
@@ -194,7 +189,19 @@ export function solid(color, emissive = false) {
   return solidCache.get(key);
 }
 
+const clinicRoofTexture = makeTexture({ colors: ["#9b9275", "#a79d80", "#827e65", "#b0a284"], type: "concrete" }, 143);
+const roofPaint = clinicRoofTexture.image.getContext("2d");
+roofPaint.fillStyle = "#92573f";
+for (const arm of [[15, 27, 34, 10], [27, 14, 10, 36]]) roofPaint.fillRect(...arm);
+roofPaint.fillStyle = "#9b9275";
+for (const [x, y, w, h] of [[15, 27, 5, 2], [27, 14, 3, 5], [43, 33, 6, 4], [33, 46, 4, 4], [29, 30, 3, 2]])
+  roofPaint.fillRect(x, y, w, h);
+
 export const tones = {
+  homeWindow: solid("#d0a76a"),
+  clinicPlaster: new THREE.MeshToonMaterial({ map: materials.concrete.map, color: "#fff0d6", gradientMap: gradient }),
+  clinicRoof: new THREE.MeshToonMaterial({ map: clinicRoofTexture, gradientMap: gradient }),
+  shopTin: new THREE.MeshToonMaterial({ map: makeTexture({ colors: ["#777b68", "#888978", "#656c5d", "#897c63"], type: "metal" }, 207), gradientMap: gradient }),
   dark: solid("#36463a"),
   metal: solid("#5a6559"),
   trim: solid("#d2c293"),
