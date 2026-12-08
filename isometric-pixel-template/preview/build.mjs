@@ -6,7 +6,7 @@ import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { scaffoldScene, template } from '../../tools/lib/scaffold.mjs';
-import { loadPlaywright } from '../../tools/lib/capture.mjs';
+import { dataUrlToBuffer, loadPlaywright } from '../../tools/lib/capture.mjs';
 import { catalog, resolveChoices } from '../src/scene/choices.js';
 
 const art = JSON.parse(await readFile(path.join(template, 'src/art.json'), 'utf8'));
@@ -74,6 +74,13 @@ try {
   const staging = await mkdtemp(path.join(template, '.preview-'));
   try {
     await writeFile(path.join(staging, 'preview.html'), output);
+    // 教材插图直接取预览里原作的同一帧，改店面后随预览一起更新。
+    const original = variants[axes.map(axis => authored[axis]).join('/')];
+    for (const [frame, file] of [['harbour', 'screenshot.png'], ['sail-loft', 'references/images/sail-loft.png']]) {
+      const staged = path.join(staging, path.basename(file));
+      await writeFile(staged, dataUrlToBuffer(original[frame]));
+      await rename(staged, path.join(template, file));
+    }
     await rename(path.join(staging, 'preview.html'), path.join(template, 'preview.html'));
   } finally {
     await rm(staging, { recursive: true, force: true });

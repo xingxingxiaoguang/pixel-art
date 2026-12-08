@@ -16,6 +16,7 @@ import { slipway, derrick, powerLine, eastBerth, gaffCutter } from './boatyard.j
 import { tideStation, reef } from './tide-station.js';
 import { sailLine, launchRails, handcart } from './ropewalk.js';
 import { sparShed, cuttingFloor, waterTank } from './spar-shed.js';
+import { clothShop } from './cloth-shop.js';
 
 export async function buildWorld() {
   const choices = resolveChoices(ART.choices);
@@ -43,6 +44,7 @@ export async function buildWorld() {
   k.tag('rig').group(() => derrick(k));
   k.tag('rig').group(() => powerLine(k));
   k.tag('loft').group(() => sparShed(world, k, materials));
+  k.tag('loft').group(() => clothShop(k, -89, -65, 15.2));
   k.group(() => cuttingFloor(k));
   k.tag('rig').group(() => waterTank(k, -147, -29));
   k.tag('boat').group(() => gaffCutter(k, -34, 132));

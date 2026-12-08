@@ -6,6 +6,7 @@
 
 | 文件 | 能交给它什么，它会给你什么 |
 | --- | --- |
+| [glyphs.js](glyphs.js) | `layoutGlyphs(face, text, gap)` 由作品的字稿排出整行点阵，`glyphRuns(layout)` 提供适合画矩形或墙面贴花的横向笔段。[字稿格式与调用](../../../isometric-pixel-template/course/visual-language/lettering/README.md) |
 | [world.js](world.js) | `createWorld({ palette })` 建立场景。`world.addMesh(kit)` 接收按像素搭好的几何；`world.addModel(root, { id, ramp, flags })` 接收 Three 的模型层级。同一个场景可以用两种入口。 |
 | [kit.js](kit.js) | 传入网格位置和材质编号，得到墙、斜顶、门窗、梯子、栏杆或自定义面。细线用 `ribbon`，悬索用 `cable`，索上的夹点用 `cablePoint`。画下一件需要独立边线的物体时用 `group` 分组。 |
 | [palette.js](palette.js) | `createPalette` 接受材质名和颜色，返回名字到编号的映射 `M` 及 GPU 查色表。输入可为单个十六进制色值或五个色值。顺序是亮、中、暗、描边、投影，表可容纳 256 种材质。 |

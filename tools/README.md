@@ -4,6 +4,7 @@
 
 | 要做什么 | 在哪运行 | 实现与输出 |
 | --- | --- | --- |
+| 用真实文案试排像素字 | 模板或新生成的项目目录，`npm run glyphs -- --font 字稿.json --text '文案'` | [proof-glyphs.mjs](proof-glyphs.mjs) 打印字样和格数。加 `--png shots/label.png` 可通过 Chromium 导出透明原图。[从自己的字稿到墙面试样](../isometric-pixel-template/course/visual-language/lettering/README.md) |
 | 创建新场景 | 仓库根目录，`npm run scene:new -- my-scene` | [new-scene.mjs](new-scene.mjs) 解析参数，[lib/scaffold.mjs](lib/scaffold.mjs) 复制通用管线并写入项目首页。默认得到空白工程。需要改编[完整示例](../isometric-pixel-template/appendix/README.md)时，加 `--example harbour`。 |
 | 画碎石、积尘，清理孤立亮点 | 在作品的索引地面绘制函数里导入 | [groundkit.mjs](groundkit.mjs) 的 `speckle` 画成团小物，`dustPatch` 画有连续边缘的色斑，`denoise` 清理孤岛。`measureNoise` 可以测结果。[完整的调用方](../isometric-pixel-template/src/scene/yard.js) |
 | 检查地面和机位 | 新项目目录，`npm run check`。正式构建也会执行这两项。 | [check-ground.mjs](check-ground.mjs) 用本项目色板的明度检查孤立点；[check-pixels.mjs](check-pixels.mjs) 检查投影和机位的像素网格。旧地面的历史值保存在 [ground-baseline.json](ground-baseline.json)。 |

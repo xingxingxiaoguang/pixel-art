@@ -10,6 +10,10 @@
 | 门窗、连续栏杆或可重复台阶跟随结构 | `wallWithOpenings / railing / ladder / stairs` 接收位置与间隔。叠面开口适用于看见门窗表面的情况。[构造原语](src/core/kit.js) | [主棚](src/scene/buildings.js#L56)用墙的局部尺寸安放构件。可抄构件与墙一起定位的方式；数量、尺度、通透程度与材料需要重新定。 |
 | 细线连续且能被其他物体遮住 | `ribbon` 给直线指定投影宽度；`cable` 与 `cablePoint` 共用抛物线，分别用于画弧和取挂点。端点在三维空间，屏幕宽按当前 2:1 机位计算。[线带](src/core/kit.js#L210) · [悬索](src/core/kit.js#L233) | [晾帆索](src/scene/ropewalk.js#L6)让夹点跟随弧线。可直接抄取点关系；固定在哪里、拉紧还是下垂、需要多宽以及是否免描边由本作品决定。[细杆实验](references/README.md#细线与细杆) |
 
+## 像素文字与标牌
+
+`layoutGlyphs` 用作品自己的点阵排出文字，`glyphRuns` 给出连续同色的笔段。修帆所的帆布店用它把“布行”写在柜台上方，试排命令 `npm run glyphs` 读取的也是店里这份字稿。可以照用的是先排整行、再回真实机位辨字的方法。店名、笔形、配色和承载面由作品决定。[店铺实景](preview.html#frame=sail-loft) · [字稿与试排方法](course/visual-language/lettering/README.md)
+
 ## 地面与高差
 
 需要在固定位置画图案时，可以把材质编号写入 `GroundPainter` 的格点。修帆所的 `paintYard` 先铺大块地面再添痕迹。[索引画笔](src/core/ground.js)与[成团细节、积尘和去孤岛](../tools/groundkit.mjs)可以直接使用；索引范围、图案的走向、底色和细节颜色要按当前布局确定。在索引地面里，碎石或浮土至少用两个相邻格成团，细节与底色的中阶明度差小于 18，最后用 `denoise(gp, 2)` 清孤岛。新场景的孤立高对比像素预算为 0.12%；已登记的旧作品按各自基线检查。这是选择索引地面时的构建约束，不能据此推导整幅作品需要低对比。[地面检查](../tools/check-ground.mjs)[作业坪源码](src/scene/yard.js#L9)

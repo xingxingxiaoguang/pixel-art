@@ -4,6 +4,7 @@
 
 | 你在画面里遇到什么 | 看哪个实验 | 改哪里可以自己试 |
 | --- | --- | --- |
+| 字稿清楚，到了牌面上却难辨认 | [修帆所的帆布店](../preview.html#frame=sail-loft) | 用 `npm run glyphs` 展开店铺的实际字稿，回同一机位查看笔画、背景和遮挡。[改一笔再看](../course/visual-language/lettering/README.md) |
 | 房子缺乏轮廓，或细杆一移动就断 | [原生像素建模](#原生像素建模)和[细杆](#细线与细杆) | [foundations.js](foundations.js) 的 `nativeBuilding / thinMembers`。只改门高或线宽，看成品变多少。 |
 | 两件东西粘成一片，或者轮廓太黑 | [色阶与描边](#色阶与描边) | [foundations.js](foundations.js) 里的 `edgeGroups / edgeTypes`。先看无后期图，再看成品中哪一侧多了一条线。 |
 | 路面零碎得像噪声，或者砖缝跨不过两块地板 | [平地索引图](#平地索引图)和[地形](#地形) | [paintFlat](foundations.js) 里改变笔触的大小。[paving](../src/scene/quay.js) 里看两块石板怎样取得同一纹理坐标。 |
@@ -11,7 +12,7 @@
 | 带贴图的模型和手搭的模型摆在一起显得悬空 | [混合建模](#混合建模) | [mixed](studies.js) 把两台绞盘并排摆放，先核尺寸和落点，再看亮面与编号。 |
 | 贴坡的石块浮起来，或者烟在透明底上消失 | [地形](#地形)和[透明与移动](#透明与移动) | [bank / transparency / stipple](studies.js) 分别隔离坡面、连续透明度与抖动覆盖。 |
 
-这些小实验服务于[修帆所综合示例](../appendix/README.md)。它们把已实现的机制拆成能复查的条件，方便判断哪一部分可以移植。看原图后，先记下保持不变的条件、被改动的变量和观察到的结果，再决定本作品需要什么表现。取用接口可查[能力地图](../CAPABILITIES.md)和[真实调用索引](implementation.md)。
+这些小实验把已实现的机制拆成能复查的条件。需要核对技法放回作品的效果时，可以回到[修帆所综合示例](../appendix/README.md)查实际调用。看原图后，先记下保持不变的条件、被改动的变量和观察到的结果，再决定本作品需要什么表现。取用接口可查[能力地图](../CAPABILITIES.md)和[真实调用索引](implementation.md)。
 
 ## 改一张实验图
 

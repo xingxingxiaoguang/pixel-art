@@ -14,6 +14,7 @@
 | 门窗、贴花、栏杆、梯子和台阶 | [Kit](../src/core/kit.js) 的 `wallWithOpenings` 在墙面上画门窗和窗框。`patch` 把一块色斑贴到指定四边形。`railing / ladder / stairs` 根据端点和步距搭结构。 | [buildLoft](../src/scene/buildings.js#L56) 示范怎样让门窗跟墙走，[tideStation](../src/scene/tide-station.js) 示范怎样向水边逐级降阶。这个门窗工具用叠面表现开口。需要从门洞看穿墙时，作者要在几何上留空。 |
 | 木杆、罐体、船腹和不规则岩石 | [Kit](../src/core/kit.js) 的 `cyl / cylX / cylZ` 可沿三个轴造柱体。`rock / octa` 提供有棱面的体块。`mulberry32` 可让同一种变化在下次构建时重现。 | [水罐和支架](../src/scene/spar-shed.js)、[船身的横剖面](../src/scene/boatyard.js)和[礁石](../src/scene/tide-station.js)用了不同做法。船首要多尖、岩石在哪成团，由题材和观看距离决定。 |
 | 一像素的天线、吊索和下垂电缆 | [ribbon](../src/core/kit.js#L210)、[cable](../src/core/kit.js#L233)、[cablePoint](../src/core/kit.js#L12) 分别画直线、画悬索、找索上某个挂点。宽度按原生像素给，端点仍在三维空间，能被前面的物体挡住。 | [powerLine 和 derrick](../src/scene/boatyard.js) 分别接架空线和垂直吊索。[sailLine](../src/scene/ropewalk.js#L6) 用同一条曲线挂夹子。你要给出固定点、松紧程度，以及线经过什么背景才读得清。 |
+| 字形跟着牌面投影和遮挡 | [layoutGlyphs 与 glyphRuns](../src/core/glyphs.js) 排出整行与同色笔段。 | 帆布店的 [fascia](../src/scene/cloth-shop.js) 把笔段画到柜台上的招牌。用自己的文案确定字宽、板面和色值。[店面实景](../preview.html#frame=sail-loft) |
 | 物件缩成十几个像素仍然认得出 | 可以用同一套 Kit 另画小尺寸的轮廓。把两个版本摆到相同投影尺寸，再比较它们。 | [sizes 对照](./studies.js#L32) 同时展示完整、直接缩小和重新归纳的灯塔、人物与船。小灯塔留下挑檐和色带，小人物留下帽沿和靴子。你的物件需要保住哪两三个特征，由你挑。[对照图](./README.md#造型) |
 
 ## 地面与高差

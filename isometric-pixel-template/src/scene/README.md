@@ -17,4 +17,8 @@
 | 门灯、炊烟、按姿态换帧的旗 | [buildings.js](buildings.js) 定灯和烟囱的位置，[weather.js](weather.js) 的 `harbourWeather` 创建烟和旗 | 光源或烟的起点应和实际几何共用落点。用绝对时间求姿态，能在烘焙时回到同一帧。烟量、旗形与周期由作者决定。 |
 | 同一幅画切换铺地或边线 | [choices.json](choices.json) 列出名字，[choices.js](choices.js) 检查取值，[world.js](world.js) 选择地面和边线，[主题色板](../theme/palette.js) 选择投影色 | 新题材只有在同一职责确实有不同画法时才需要设计选择。不同物件可以各用合适的方法，沿用同一套管线。 |
 
+## 布行与修帆棚
+
+在[这一机位](../../../isometric-pixel-template/preview.html#frame=sail-loft)，左边是临街的帆布店，右边是修帆棚。要改牌上的字，编辑[店名和点阵](../theme/shop-sign.json)。要移动柜台、布卷或牌面，看 [clothShop 与 fascia](cloth-shop.js)。同一份字稿如何试排、怎样把识别笔画换成自己的风格，见[像素字形](../../../isometric-pixel-template/course/visual-language/lettering/README.md)。要改右边的门灯，查[灯光、表面痕迹和整幅画的效果](../theme/README.md#灯光表面痕迹和整幅画的效果)。
+
 要编辑本作品使用的机位，改 [art.json](../art.json) 中的 `frames`。想看只保留一项变量的实验，可直接比较[裸岸与种植后的坡岸](../../../isometric-pixel-template/references/README.md#地形)，或从[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)比较画法，确定做法后查[函数和实际调用](../../../isometric-pixel-template/references/implementation.md)。

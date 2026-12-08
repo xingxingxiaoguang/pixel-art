@@ -9,6 +9,7 @@
     "dev": "node build.mjs --watch",
     "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs .",
     "shot": "node ../tools/shot.mjs .",
+    "glyphs": "node ../tools/proof-glyphs.mjs",
     "export": "node ../tools/export-glb.mjs .",
     "verify": "npm run studies && npm run build",
     "bake": "node build.mjs --bake",
