@@ -1,4 +1,4 @@
-import { Color, Vector2 } from "three";
+import { Color, Matrix4, Vector2 } from "three";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 
 const fragmentShader = /* glsl */ `
@@ -15,6 +15,8 @@ const fragmentShader = /* glsl */ `
   uniform float orthographicCamera;
   uniform float normalEdgeStrength;
   uniform float depthEdgeStrength;
+  uniform float groundContactHeight;
+  uniform mat4 inverseViewProjection;
   varying vec2 vUv;
 
   float viewDepth(vec2 uv) {
@@ -29,8 +31,19 @@ const fragmentShader = /* glsl */ `
     return normalize(texture2D(tNormal, uv).rgb * 2.0 - 1.0);
   }
 
+  vec2 adjacentUv(vec2 offset) {
+    return clamp(vUv + offset * resolution.zw, resolution.zw * 0.5, vec2(1.0) - resolution.zw * 0.5);
+  }
+
+  bool touchesBackground() {
+    return texture2D(tDepth, adjacentUv(vec2(1.0, 0.0))).r >= 0.99999
+      || texture2D(tDepth, adjacentUv(vec2(-1.0, 0.0))).r >= 0.99999
+      || texture2D(tDepth, adjacentUv(vec2(0.0, 1.0))).r >= 0.99999
+      || texture2D(tDepth, adjacentUv(vec2(0.0, -1.0))).r >= 0.99999;
+  }
+
   vec2 edgeAt(vec2 offset, float depth, vec3 normal, vec2 pixelSize) {
-    vec2 uv = clamp(vUv + offset * resolution.zw, resolution.zw * 0.5, vec2(1.0) - resolution.zw * 0.5);
+    vec2 uv = adjacentUv(offset);
     float difference = viewDepth(uv) - depth;
 
     // Remove the center surface's depth slope so flat floors stay unmarked
@@ -56,9 +69,19 @@ const fragmentShader = /* glsl */ `
     }
 
     // Clear background pixels cannot produce a geometry outline.
-    if (texture2D(tDepth, vUv).r >= 0.99999) {
+    float rawDepth = texture2D(tDepth, vUv).r;
+    if (rawDepth >= 0.99999) {
       gl_FragColor = texel;
       return;
+    }
+
+    // An isolated asset has no ground mesh. Its origin defines the support plane.
+    if (groundContactHeight > 0.0) {
+      vec4 point = inverseViewProjection * vec4(vUv * 2.0 - 1.0, rawDepth * 2.0 - 1.0, 1.0);
+      if (abs(point.y / point.w) < groundContactHeight && touchesBackground()) {
+        gl_FragColor = texel;
+        return;
+      }
     }
 
     float depth = viewDepth(vUv);
@@ -85,20 +108,26 @@ export class PixelOutlinePass extends RenderPixelatedPass {
       cameraNear: { value: camera.near },
       cameraFar: { value: camera.far },
       orthographicCamera: { value: camera.isOrthographicCamera ? 1 : 0 },
+      groundContactHeight: { value: 0 },
+      inverseViewProjection: { value: new Matrix4() },
     });
     this.pixelatedMaterial.fragmentShader = fragmentShader;
     this.pixelatedMaterial.needsUpdate = true;
     this.setOutlines(true);
   }
 
-  setOutlines(enabled) {
+  setOutlines(enabled, groundContactHeight = 0) {
     this.depthEdgeStrength = enabled ? 0.9 : 0;
     this.normalEdgeStrength = enabled ? 0.5 : 0;
+    this.pixelatedMaterial.uniforms.groundContactHeight.value = enabled ? groundContactHeight : 0;
   }
 
   render(renderer, writeBuffer) {
     const uniforms = this.pixelatedMaterial.uniforms;
     const projection = this.camera.projectionMatrixInverse.elements;
+    if (uniforms.groundContactHeight.value > 0) {
+      uniforms.inverseViewProjection.value.multiplyMatrices(this.camera.matrixWorld, this.camera.projectionMatrixInverse);
+    }
     uniforms.cameraNear.value = this.camera.near;
     uniforms.cameraFar.value = this.camera.far;
     uniforms.orthographicCamera.value = this.camera.isOrthographicCamera

@@ -80,7 +80,7 @@ export class AssetCapture {
     return this.canvas.toDataURL("image/png").split(",")[1];
   }
 
-  render(spec, emission = false) {
+  render(spec, emission = false, contactHeight = 0) {
     const key = spec.asset;
     if (!this.objects.has(key)) {
       const object = this.source.createAsset(key);
@@ -103,7 +103,7 @@ export class AssetCapture {
     object.rotation.y = THREE.MathUtils.degToRad(spec.rotation);
     this.source.poseAsset?.(object, spec);
     this.scene.updateMatrixWorld(true);
-    const albedo = this.renderUnlit(object);
+    const albedo = this.renderUnlit(object, false, contactHeight);
     this.scene.overrideMaterial = this.normalMaterial;
     this.renderer.setRenderTarget(this.readTarget);
     this.renderer.render(this.scene, this.camera);
@@ -158,7 +158,7 @@ export class AssetCapture {
     return { vertices, indices };
   }
 
-  renderUnlit(object, emission = false) {
+  renderUnlit(object, emission = false, contactHeight = 0) {
     const originals = [], converted = new Map();
     const materialFor = (original) => {
       if (!converted.has(original)) converted.set(original, new THREE.MeshBasicMaterial({
@@ -177,7 +177,7 @@ export class AssetCapture {
       child.material = Array.isArray(child.material) ? child.material.map(materialFor) : materialFor(child.material);
     });
     try {
-        this.pixelPass.setOutlines(!emission && this.config.outlines);
+      this.pixelPass.setOutlines(!emission && this.config.outlines, contactHeight);
       this.pixelPass.render(this.renderer, this.outlineTarget);
       this.outputPass.render(this.renderer, this.readTarget, this.outlineTarget);
       return this.png();

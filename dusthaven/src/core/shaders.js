@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { ART, G } from '../config.js';
 import { lutTexture, LUT_N } from '../theme/palette.js';
 
+export const F_GROUND_CONTACT = 8;
 const GF = G.toFixed(8);
 
 // 所有材质共用的 uniform（同一个对象引用，改一处全部生效）
@@ -120,7 +121,7 @@ export function makeShadowMat() { return new THREE.MeshBasicMaterial({ colorWrit
 const NO_FX = { defines: {}, uniforms: {}, uniformsGLSL: '', functions: '', call: 'col' };
 const POST_FS = fx => /* glsl */`
 uniform sampler2D tColor, tDepth, tNormal, tId, tOutline, tLut, tShadow;
-uniform float uGroupBlend, uOutlineStrength, uLutN, uDepthRange, uTime;
+uniform float uGroupBlend, uOutlineStrength, uLutN, uDepthRange, uTime, uGroundContactHeight;
 uniform vec2 uRes; uniform bool uBaseView, uOpaqueSky;
 uniform mat4 uInvViewProj, uView, uShadowMat;
 uniform vec3 uLightDir;
@@ -130,7 +131,7 @@ varying vec2 vUv;
 vec3 ramp(float idx, float row) { return texture2D(tLut, vec2((idx + 0.5) / uLutN, (row + 0.5) / 5.0)).rgb; }
 vec4 idAt(vec2 uv) {
   vec4 bytes = floor(texture2D(tId, uv) * 255.0 + 0.5);
-  return vec4(bytes.r + 256.0 * bytes.b, bytes.g, 0.0, bytes.a);
+  return vec4(bytes.r + 256.0 * bytes.b, bytes.g, mod(floor(bytes.a / ${F_GROUND_CONTACT}.0), 2.0), mod(bytes.a, ${F_GROUND_CONTACT}.0));
 }
 vec3 outlineColor(float objectId, vec3 fallback) {
   ivec2 size = textureSize(tOutline, 0);
@@ -140,13 +141,14 @@ vec3 outlineColor(float objectId, vec3 fallback) {
   return mix(fallback, entry.rgb, entry.a);
 }
 ${fx.functions}
-
 void main() {
   vec2 uv = vUv;
   vec4 c0 = texture2D(tColor, uv);
   float d0 = texture2D(tDepth, uv).r;
   if (d0 >= 1.0 && !uOpaqueSky) { gl_FragColor = vec4(0.0); return; }
   if (uBaseView) { gl_FragColor = vec4(c0.rgb, 1.0); return; }
+  vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
+  vec3 wp = wp4.xyz / wp4.w;
   vec3 n0 = normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0);
   vec4 i0 = idAt(uv);
   vec3 nv = mat3(uView) * n0;
@@ -155,6 +157,7 @@ void main() {
   bool silhouette = false; vec3 col = c0.rgb;
 #ifdef OUTLINE
   // 四邻域：剪影=平面预测失败，折角=法线突变，接缝=ID 变化；都只写 1px
+  bool atContact = false, ground = i0.x == 0.0 && n0.y > 0.98 && abs(wp.y) < 0.5;
   for (int k = 0; k < 4; k++) {
     vec2 off = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(-1.0, 0.0) : k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
     vec2 uvn = uv + off / uRes;
@@ -162,33 +165,36 @@ void main() {
     vec3 nn = normalize(texture2D(tNormal, uvn).xyz * 2.0 - 1.0);
     vec4 inx = idAt(uvn);
     if (inx.w >= 1.5) continue;
+    float dz = zn - z0;
+    if ((ground && inx.z > 0.5) || (i0.z > 0.5 && inx.x == 0.0 && nn.y > 0.98)) {
+      float neighborY = wp.y + (uInvViewProj * vec4(off * 2.0 / uRes, dz * 2.0 / uDepthRange, 0.0)).y;
+      atContact = ground ? abs(neighborY) < uGroundContactHeight : abs(neighborY) < 0.5 && abs(wp.y) < uGroundContactHeight;
+      if (atContact) break;
+    }
     // 平面预测在掠射面上会爆掉（1/nz），先夹住，再用绝对深度差兜底
     float nz = abs(nv.z) < 0.2 ? (nv.z < 0.0 ? -0.2 : 0.2) : nv.z;
     float pred = clamp((nv.x * off.x + nv.y * off.y) / nz, -6.0, 6.0);
-    float dev = zn - (z0 + pred), dz = zn - z0;
+    float dev = zn - (z0 + pred);
     if (dev < -0.7 && dz > 1.6 && dev < silDev) { silDev = dev; silId = inx; }
     if (i0.w < 1.5 && dot(n0, nn) < 0.9 && dev > 0.0 && dot(nn, uLightDir) > dot(n0, uLightDir) + 0.12) crease = 1.0;
     if (inx.x != i0.x && i0.w < 1.5 && (zn < z0 - 0.02 || (abs(zn - z0) <= 0.02 && inx.x < i0.x))) {
       idEdge = 1.0; idMat = inx.y; idEdgeId = inx.x;
     }
   }
-  silhouette = silDev < 0.0;
+  silhouette = !atContact && silDev < 0.0;
   if (silhouette) {
     vec3 line = ramp(silId.y, 3.0);
     col = mix(line, outlineColor(silId.x, line), uGroupBlend);
   }
-  else if (crease > 0.5) col = mix(c0.rgb, ramp(i0.y, c0.a > 0.75 ? 1.0 : 0.0), 0.74);
-  else if (idEdge > 0.5) {
+  else if (!atContact && crease > 0.5) col = mix(c0.rgb, ramp(i0.y, c0.a > 0.75 ? 1.0 : 0.0), 0.74);
+  else if (!atContact && idEdge > 0.5) {
     vec3 line = mix(ramp(idMat, 2.0), ramp(idMat, 3.0), 0.28);
     col = mix(line, outlineColor(idEdgeId, line), uGroupBlend * 0.6);
   }
   col = mix(c0.rgb, col, uOutlineStrength);
 #endif
-  vec4 wp4 = uInvViewProj * vec4(uv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
-  vec3 wp = wp4.xyz / wp4.w;
   gl_FragColor = vec4(${fx.call}, 1.0);
 }`;
-
 // fx 契约（theme/atmosphere.js 提供）：defines / uniforms / uniformsGLSL / functions / call。
 // call 是 main 末尾的调用表达式，可读 col、c0、wp、n0、i0、z0、uv、silhouette。
 export function makePostMat(fx = NO_FX) {
@@ -199,6 +205,7 @@ export function makePostMat(fx = NO_FX) {
       tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, tId: { value: null },
       tOutline: { value: null }, uBaseView: { value: false }, uOpaqueSky: { value: false }, uGroupBlend: { value: 0.7 },
       uOutlineStrength: { value: ART.outline?.strength ?? 1 },
+      uGroundContactHeight: { value: (ART.outline?.groundContact?.height ?? 0) * (ART.scene?.pixelsPerMeter ?? 1) },
       uRes: { value: new THREE.Vector2() }, uInvViewProj: { value: new THREE.Matrix4() },
       uView: { value: new THREE.Matrix4() }, uDepthRange: { value: 1 },
       uTime: { value: 0 },

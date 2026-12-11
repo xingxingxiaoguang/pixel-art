@@ -1,4 +1,4 @@
-// 打包：src/main.js → 单个自包含的 index.html（离线可用，双击即可打开）
+// 取景与探索分别打成自包含页面，取景页用于烘焙二维成品。
 import { build, context } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -30,7 +30,8 @@ function checkLines() { gate('check-lines.mjs', '代码预算检查', '（core �
 
 
 const options = {
-  entryPoints: [path.join(root, 'src/main.js')],
+  entryPoints: { render: path.join(root, 'src/main.js'), play: path.join(root, 'play/main.js') },
+  outdir: root,
   bundle: true,
   format: 'iife',
   minify: true,
@@ -42,14 +43,17 @@ const options = {
 
 async function emit(result) {
   if (result.errors.length || !result.outputFiles) return;
-  const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-  const tpl = await readFile(path.join(root, 'src/template.html'), 'utf8');
   const art = JSON.parse(await readFile(path.join(root, 'src/art.json'), 'utf8'));
   const title = (art.title ?? path.basename(root)).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const html = tpl.replaceAll('{{SCENE_TITLE}}', () => title).replace('/*__BUNDLE__*/', () => js);
-  const filename = art.bake ? 'render.html' : 'index.html';
-  await writeFile(path.join(root, filename), html);
-  console.log(`${filename}  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
+  await Promise.all(result.outputFiles.map(async (file) => {
+    const game = path.basename(file.path) === 'play.js';
+    const tpl = await readFile(path.join(root, game ? 'play/template.html' : 'src/template.html'), 'utf8');
+    const js = file.text.replace(/[ \t]+$/gm, '').replace(/^ +(?=\t)/gm, '').replace(/<\/script/gi, '<\\/script');
+    const html = tpl.replaceAll('{{SCENE_TITLE}}', () => title).replace('/*__BUNDLE__*/', () => js);
+    const filename = game ? 'play.html' : art.bake ? 'render.html' : 'index.html';
+    await writeFile(path.join(root, filename), html);
+    console.log(`${filename}  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
+  }));
   if (!watch && (art.bake || process.argv.includes('--bake'))) {
     execFileSync(process.execPath, [path.join(root, '..', 'tools/bake-scene.mjs'), root], { stdio: 'inherit' });
   }

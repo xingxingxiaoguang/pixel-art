@@ -25,6 +25,7 @@ Kit 几何经 `world.addMesh` 注册，带原材质的模型层级经 `world.add
 | 改木柱的亮暗或雨痕 | 给 `createWorld` 传 `surface`。`shade` 负责 Kit 的光照分阶，`finish` 可对表面颜色作最后处理。场景可在 `addMesh` 时给一组几何单独的参数。[coastalSurface](src/theme/coastal-light.js) |
 | 让导入模型和 Kit 的投影方向一致 | 作品提供光向和 `world.bounds`，管线按范围安排阴影相机。将作品的 Three 方向光设为 `world.keyLight`，再为要投影或接收阴影的模型设置相应属性。[lightHarbour](src/theme/lighting.js) · [船厂的范围](src/scene/world.js) |
 | 让同一艘船用一组线色 | 在场景里标出对象 ID 对应的组，在作品里给组取色。管线使用 `world.outline` 或配置中的 `outline`，没有登记组色的对象可以沿用材质线色。[对象分组](src/scene/world.js) · [线色查询](src/core/pipeline.js) |
+| 去掉物件接地处的线 | 在 `outline.groundContact.height` 设定接触距离，用 `F_GROUND_CONTACT` 标记物件，用 `F_GROUND_SURFACE` 标记承载面。索引地面自带承载面标志。Kit 用 `f(flags)`，导入模型用 `addModel(model, { flags })`。距离以渲染场景的世界单位计，沿承载面的法线量取。[标志](src/core/kit.js) · [接触判断](src/core/shaders.js) · [单件烘焙](../tools/replay/README.md#接地免描边) |
 | 让灯泡旁边的墙也变暖 | 灯泡本身可标 `F_EMIT`。墙上的光池交给 `world.atmosphere`。它在合成时根据深度还原墙面位置，再按距离和朝向决定亮度。灯的位置和光色都由作品提供。[lampSpill](src/theme/coastal-light.js) |
 
 写自定义着色时再关心通道如何存。颜色图的 alpha 留给真实透明度。法线图的 RGB 保存世界法线，A 保存 Kit 已经算好的明暗阶，原生模型在这一项给出朝向光源的近似值。后期表达式可以分别读取 `alpha` 和 `surfaceTone`。旧式后期表达式在 `fx.call` 内仍可从 `c0.a` 读明暗阶。[着色器接口](src/core/shaders.js)

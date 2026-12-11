@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>像素场景</title>
 <style>body{margin:0;overflow:hidden} img{position:absolute;display:block;image-rendering:pixelated}</style>
+<style>#explore{position:fixed;right:18px;bottom:18px;padding:10px 16px;background:#282820;color:#f0dfbd;border:1px solid #947859;font:600 14px system-ui;text-decoration:none}#explore:hover{background:#4d4432}#explore:focus-visible{outline:2px solid #f0dfbd}</style>
 </head>
 <body>
 <img id="scene" alt="">
+<a id="explore" data-scene-control hidden>进入探索</a>
 <script>
-const {title, frames} = {"title":"尘港 · 07 号聚落","frames":[{"name":"village","size":[960,576],"still":"1-village.png","motion":"1-village.webp"},{"name":"gate","size":[360,216],"still":"2-gate.png","motion":"2-gate.webp"},{"name":"workshop","size":[360,216],"still":"3-workshop.png","motion":"3-workshop.webp"}]};
+const {title, frames, play} = {"title":"尘港 · 07 号聚落","frames":[{"name":"village","size":[960,576],"still":"1-village.png","motion":"1-village.webp"},{"name":"gate","size":[360,216],"still":"2-gate.png","motion":"2-gate.webp"},{"name":"workshop","size":[360,216],"still":"3-workshop.png","motion":"3-workshop.webp"},{"name":"square","size":[600,360],"still":"4-square.png","motion":"4-square.webp"}],"play":"../play.html"};
 document.title = title;
+if (play) {
+  const explore = document.getElementById('explore');
+  explore.href = play;
+  explore.hidden = false;
+}
 const picture = document.getElementById('scene');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let frame, x = 0, y = 0;

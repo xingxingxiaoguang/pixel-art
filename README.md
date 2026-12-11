@@ -7,7 +7,7 @@
 | [`isometric-pixel-template/`](isometric-pixel-template) | [**AI 等距像素场景创作指南**](isometric-pixel-template/README.md) · [修帆所选项预览](isometric-pixel-template/preview.html)，在相同机位比较铺地、边线与投影配色 |
 | [零点急诊 · NIGHT SHIFT 07](neon-district-hospital/index.html) | 霓虹雨夜中的第七区总医院，含街区全景、急诊街口和屋顶救援坪。[场景源码与构建说明](neon-district-hospital) |
 | [`wasteland-village/`](wasteland-village) | 暖风废土 · 新手村：月夜篝火、屋顶哨塔、水塔与风车，索引地面上的废土聚落 |
-| [尘港 · 07 号聚落](dusthaven/index.html) | 从原三维模型、UV 材质与 24×24 地块烘焙的二维村落，含全景、入口与修理铺。[场景源文件](dusthaven) · [TMJ 导出与 PixiJS 重放附录](dusthaven/appendix/README.md) |
+| [尘港 · 07 号聚落](dusthaven/index.html) | 暖风废土小镇，旧公路接入水站广场，石板街通往诊所、修理棚和集市。[进入探索](dusthaven/play.html) · [场景源文件](dusthaven) · [TMJ 导出与 PixiJS 重放附录](dusthaven/appendix/README.md) |
 | [`jiangnan-town/`](jiangnan-town) | 烟雨江南 · 水镇：白墙黛瓦、石拱桥、乌篷船、水面倒影 |
 | [`mining-village/`](mining-village) | 矿村 · 赭石谷：分层岩壁台地与矿洞、斜坡栈桥、选矿楼、井架与卷扬机房、原木村落、料场矿车 |
 | [`wasteland-factory/`](wasteland-factory) | 末日废土 · 工厂区：锯齿天窗厂房、砖烟囱、水泥筒仓与输送廊、冷却塔、仓库月台、储油罐区、废料场 |

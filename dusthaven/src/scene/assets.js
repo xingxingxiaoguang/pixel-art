@@ -9,17 +9,10 @@ const tileMaterials = {
   "grass-tile": "grass",
   "road-tile": "asphalt",
   "concrete-tile": "concrete",
+  "flagstone-tile": "flagstone",
 };
 
-export function mesh(
-  group,
-  geometry,
-  material,
-  x = 0,
-  y = 0,
-  z = 0,
-  rotation = null,
-) {
+export function mesh(group, geometry, material, x = 0, y = 0, z = 0, rotation = null) {
   const object = new THREE.Mesh(geometry, material);
   object.position.set(x, y, z);
   if (rotation) object.rotation.set(...rotation);
@@ -36,56 +29,23 @@ export function box(group, width, height, depth, x, y, z, material, rotation) {
   for (let i = 0; i < uv.count; i++) {
     const verticalFace = Math.abs(normals.getY(i)) < 0.5;
     const surfaceWidth = Math.abs(normals.getX(i)) > 0.5 ? depth : width;
-    uv.setXY(
-      i,
-      (uv.getX(i) * surfaceWidth) / 3,
-      (uv.getY(i) * (verticalFace ? height : depth)) / 3,
-    );
+    uv.setXY(i, (uv.getX(i) * surfaceWidth) / 3, (uv.getY(i) * (verticalFace ? height : depth)) / 3);
   }
   return mesh(group, geometry, material, x, y, z, rotation);
 }
 
-export function cylinder(
-  group,
-  radiusTop,
-  radiusBottom,
-  height,
-  x,
-  y,
-  z,
-  material,
-  sides = 8,
-  rotation,
-) {
-  return mesh(
-    group,
-    new THREE.CylinderGeometry(radiusTop, radiusBottom, height, sides),
-    material,
-    x,
-    y,
-    z,
-    rotation,
-  );
+export function cylinder(group, radiusTop, radiusBottom, height, x, y, z, material, sides = 8, rotation) {
+  const geometry = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, sides);
+  return mesh(group, geometry, material, x, y, z, rotation);
 }
 
 export function beam(group, start, end, thickness, material) {
   const a = new THREE.Vector3(...start);
   const b = new THREE.Vector3(...end);
-  const object = box(
-    group,
-    thickness,
-    a.distanceTo(b),
-    thickness,
-    0,
-    0,
-    0,
-    material,
-  );
+  const length = a.distanceTo(b);
+  const object = box(group, thickness, length, thickness, 0, 0, 0, material);
   object.position.copy(a).add(b).multiplyScalar(0.5);
-  object.quaternion.setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    b.sub(a).normalize(),
-  );
+  object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
   return object;
 }
 
@@ -118,12 +78,11 @@ export function signTexture(
 }
 
 const signs = {
-  home: signTexture("SHELTER 07"),
-  clinic: signTexture("+ CLINIC", "#c5b18a", "#713e32", 40, 11, 1),
-  garage: signTexture("REPAIR", "#bfa15d", "#363c30", 46, 11, 2),
-  gate: signTexture("D U S T H A V E N", "#577768", "#e2d7a8", 256, 40),
-  market: signTexture("GOODS", "#4f7264", "#dbc896", 35, 12, 1),
-  water: signTexture("WATER 07", "#668678", "#ddd6ad"),
+  clinic: signTexture("CLINIC", "#bfa98e", "#715046", 34, 11, 1),
+  garage: signTexture("REPAIR", "#a98c5c", "#443d39", 46, 11, 2),
+  gate: signTexture("D U S T H A V E N", "#88473f", "#f0cf9f", 256, 40),
+  market: signTexture("MART", "#4c7066", "#e3ca99", 28, 10, 1),
+  basket: signTexture("▣", "#76513b", "#f0d6a1", 11, 9, 1),
   left: signTexture("← WATER", "#ab9b70", "#48543d"),
   right: signTexture("REPAIR →", "#8c9d77", "#384e3d"),
 };
@@ -159,212 +118,216 @@ function roof(group, width, depth, y, material, slope = 0.14) {
 }
 
 export function barrel(group, x, z, color = materials.rust, y = 0, scale = 1) {
-  cylinder(
-    group,
-    0.43 * scale,
-    0.43 * scale,
-    1.15 * scale,
-    x,
-    y + 0.575 * scale,
-    z,
-    color,
-    12,
-  );
+  const bodyRadius = 0.43 * scale, hoopRadius = 0.445 * scale;
+  cylinder(group, bodyRadius, bodyRadius, 1.15 * scale, x, y + 0.575 * scale, z, color, 12);
   for (const offset of [0.1, 0.36, 0.85, 1.08])
-    cylinder(
-      group,
-      0.445 * scale,
-      0.445 * scale,
-      0.055 * scale,
-      x,
-      y + offset * scale,
-      z,
-      tones.dark,
-      12,
-    );
-  cylinder(
-    group,
-    0.07 * scale,
-    0.07 * scale,
-    0.03,
-    x + 0.21 * scale,
-    y + 1.16 * scale,
-    z,
-    tones.metal,
-    6,
-  );
+    cylinder(group, hoopRadius, hoopRadius, 0.055 * scale, x, y + offset * scale, z, tones.dark, 12);
+  const capRadius = 0.07 * scale;
+  cylinder(group, capRadius, capRadius, 0.03, x + 0.21 * scale, y + 1.16 * scale, z, tones.metal, 6);
 }
 
 export function crate(group, x, y, z, scale = 1) {
   box(group, scale, scale, scale, x, y + scale / 2, z, materials.wood);
   for (const offset of [-0.39, 0.39]) {
-    box(
-      group,
-      scale * 1.05,
-      0.09,
-      0.09,
-      x,
-      y + scale * (0.5 + offset),
-      z + scale * 0.51,
-      tones.trim,
-    );
-    box(
-      group,
-      0.09,
-      scale * 1.04,
-      0.09,
-      x + offset * scale,
-      y + scale / 2,
-      z + scale * 0.52,
-      tones.trim,
-    );
-    box(
-      group,
-      0.1,
-      0.08,
-      scale,
-      x + offset * scale,
-      y + scale + 0.03,
-      z,
-      tones.trim,
-    );
+    const edgeX = x + offset * scale;
+    box(group, scale * 1.05, 0.09, 0.09, x, y + scale * (0.5 + offset), z + scale * 0.51, tones.trim);
+    box(group, 0.09, scale * 1.04, 0.09, edgeX, y + scale / 2, z + scale * 0.52, tones.trim);
+    box(group, 0.1, 0.08, scale, edgeX, y + scale + 0.03, z, tones.trim);
   }
-  beam(
-    group,
-    [x - scale * 0.4, y + scale * 0.12, z + scale * 0.55],
-    [x + scale * 0.4, y + scale * 0.88, z + scale * 0.55],
-    0.08,
-    tones.trim,
-  );
+  const front = z + scale * 0.55;
+  beam(group, [x - scale * 0.4, y + scale * 0.12, front], [x + scale * 0.4, y + scale * 0.88, front], 0.08, tones.trim);
 }
 
 function shelter(group) {
   box(group, 6.1, 0.3, 5.1, 0, 0.15, 0, materials.concrete);
-  box(group, 5.7, 2.76, 4.6, 0, 1.68, 0, materials.wood);
-  const gable = new THREE.Shape().moveTo(-2.85, 0).lineTo(0, 1.23).lineTo(2.85, 0).closePath();
-  mesh(group, new THREE.ExtrudeGeometry(gable, { depth: 4.6, bevelEnabled: false }), materials.wood, 0, 3.04, -2.3);
-  for (const side of [-1, 1])
-    box(group, 3.47, 0.19, 5.35, side * 1.6, 3.71, 0, materials.teal, [0, 0, -side * 0.397]);
-  box(group, 0.2, 0.15, 5.39, 0, 4.42, 0, tones.metal);
-  box(group, 0.48, 1.55, 0.45, -1.54, 4.16, -0.9, materials.rust);
-  box(group, 0.65, 0.14, 0.63, -1.54, 4.95, -0.9, tones.dark);
-  door(group, 0.82, 2.37);
+  box(group, 5.7, 2.76, 4.6, 0, 1.68, 0, tones.adobe);
+  box(group, 5.95, 0.18, 4.84, 0, 3.10, 0, materials.concrete);
+  for (const x of [-2.86, 2.86]) box(group, 0.22, 0.45, 4.85, x, 3.31, 0, tones.adobe);
+  for (const z of [-2.31, 2.31]) box(group, 5.55, 0.37, 0.22, 0, 3.27, z, tones.adobe);
+  box(group, 0.48, 0.84, 0.45, -1.54, 3.62, -0.9, materials.rust);
+  box(group, 0.65, 0.14, 0.63, -1.54, 4.08, -0.9, tones.dark);
+  box(group, 2.14, 0.06, 1.15, 1.05, 3.23, 0.75, materials.wood, [0, 0.09, 0]);
+  door(group, 0.82, 2.37, materials.teal);
   windowFrame(group, -1.46, 1.85, 2.36, 1.36, 1, tones.homeWindow);
   const sideWindow = new THREE.Group();
   sideWindow.position.x = 2.88;
   sideWindow.rotation.y = Math.PI / 2;
   windowFrame(sideWindow, 0.23, 1.85, 0, 1.45, 1, tones.homeWindow);
   group.add(sideWindow);
-  box(group, 2.4, 0.17, 1.38, 0.82, 2.6, 2.88, materials.wood, [0.16, 0, 0]);
-  for (const x of [-0.24, 1.88]) box(group, 0.14, 2.45, 0.14, x, 1.23, 3.44, materials.wood);
-  plaque(group, signs.home, 1.75, 0.4, 0.82, 2.86, 2.43);
+  box(group, 2.4, 0.11, 1.38, 0.82, 2.68, 2.89, tones.awning, [0.26, 0, 0]);
+  box(group, 2.4, 0.19, 0.09, 0.82, 2.46, 3.55, tones.awning);
+  for (const x of [-0.24, 1.88]) beam(group, [x, 2.49, 3.57], [x, 2.14, 2.34], 0.12, materials.wood);
 }
 
 function clinic(group) {
+  const oxide = solid("#925f51"), enamel = solid("#ccba9d"), doorPaint = solid("#586c64");
   box(group, 6.2, 0.35, 5, 0, 0.175, 0, materials.concrete);
   box(group, 5.9, 2.75, 4.7, 0, 1.7, 0, tones.clinicPlaster);
   box(group, 6.18, 0.16, 4.98, 0, 3.14, 0, materials.concrete);
   mesh(group, new THREE.PlaneGeometry(6.14, 4.94), tones.clinicRoof, 0, 3.23, 0, [-Math.PI / 2, 0, 0]);
-  box(group, 5.94, 0.29, 0.17, 0, 3.34, -2.36, tones.clinicPlaster);
-  box(group, 0.17, 0.29, 3.64, 2.93, 3.34, -0.52, tones.clinicPlaster);
-  box(group, 0.065, 0.57, 2.08, 2.975, 0.63, -0.92, materials.rust);
-  for (const x of [-0.7, 2.1]) box(group, 0.16, 1.12, 0.19, x, 3.25, 2.38, materials.rust);
-  plaque(group, signs.clinic, 4.041, 0.907, 0.7, 3.45, 2.5);
-  box(group, 2.18, 2.15, 0.12, 0.85, 1.42, 2.36, tones.dark);
-  for (const x of [0.36, 1.34]) box(group, 0.9, 1.97, 0.08, x, 1.41, 2.45, materials.teal);
-  windowFrame(group, -1.56, 1.87, 2.39, 1.55, 0.86);
-  box(group, 2.72, 0.16, 1.2, 0.85, 2.63, 2.89, materials.rust, [0.13, 0, 0]);
-  box(group, 2.56, 0.27, 0.65, 0.85, 0.18, 2.76, materials.concrete);
-  box(group, 2.56, 0.15, 1.34, 0.85, 0.14, 3.72, materials.concrete, [0.17, 0, 0]);
+  box(group, 5.94, 0.4, 0.2, 0, 3.39, -2.36, tones.clinicPlaster);
+  for (const x of [-2.93, 2.93]) box(group, 0.2, 0.4, 4.68, x, 3.39, 0, tones.clinicPlaster);
+  const parapet = new THREE.Shape().moveTo(-3, 0).lineTo(3, 0).lineTo(3, 0.42)
+    .lineTo(1.64, 0.42).lineTo(1.18, 1.16).lineTo(0.65, 1.46)
+    .lineTo(-0.65, 1.46).lineTo(-1.18, 1.16).lineTo(-1.64, 0.42).lineTo(-3, 0.42).closePath();
+  mesh(group, new THREE.ExtrudeGeometry(parapet, { depth: 0.28, bevelEnabled: false }), tones.clinicPlaster, 0, 3.17, 2.18);
+  box(group, 0.10, 0.48, 4.7, 2.96, 0.57, 0, oxide);
+  box(group, 5.91, 0.48, 0.10, 0, 0.57, 2.36, oxide);
+  cylinder(group, 0.72, 0.72, 0.09, 0, 3.92, 2.49, oxide, 8, [Math.PI / 2, 0, 0]);
+  box(group, 1.00, 0.30, 0.04, 0, 3.92, 2.55, enamel);
+  box(group, 0.32, 1.00, 0.04, 0, 3.92, 2.554, enamel);
+  box(group, 0.16, 0.085, 0.02, -0.425, 3.80, 2.575, oxide);
+  box(group, 0.11, 0.13, 0.02, 0.11, 4.36, 2.579, oxide);
+  box(group, 2.18, 2.2, 0.15, 0, 1.47, 2.40, tones.dark);
+  for (const x of [-0.49, 0.49]) box(group, 0.9, 2.01, 0.08, x, 1.46, 2.5, doorPaint);
+  for (const x of [-1.99, 1.99]) windowFrame(group, x, 1.84, 2.44, 1.06, 0.91);
+  plaque(group, signs.clinic, 2.24, 0.58, 0, 2.85, 2.53);
+  box(group, 2.82, 0.18, 0.78, 0, 2.53, 2.74, oxide, [0.19, 0, 0]);
+  for (let i = 0; i < 3; i++) box(group, 2.53, 0.14, 0.54, 0, 0.07 + i * 0.14, 3.31 - i * 0.34, materials.concrete);
+}
+
+export function spannerGeometry(scale) {
+  const outline = new THREE.Shape().moveTo(-0.96, 0).lineTo(-0.83, -0.17).lineTo(0.29, -0.17)
+    .lineTo(0.63, -0.4).lineTo(1.02, -0.28).lineTo(0.71, 0).lineTo(1.02, 0.28)
+    .lineTo(0.63, 0.4).lineTo(0.29, 0.17).lineTo(-0.83, 0.17).closePath();
+  return new THREE.ExtrudeGeometry(outline, { depth: 0.12, bevelEnabled: false }).scale(scale, scale, scale);
+}
+
+function garageRoof(group) {
+  const ridge = [-0.36, 4.91], eaves = [[-3.96, 3.62], [4.06, 3.55]];
+  const tin = tones.garageTin, sheets = [tin, tones.shopTin, tin, materials.rust, tin];
+  const overhangs = [0.07, -0.08, 0.16, -0.13, 0.06];
+  for (const [side, [eaveX, eaveY]] of eaves.entries()) {
+    for (const [i, extension] of overhangs.entries()) {
+      const endX = eaveX + Math.sign(eaveX) * extension;
+      const dx = endX - ridge[0], dy = eaveY - ridge[1];
+      const z = -2.35 + i * 1.16, material = sheets[(i + side * 2) % sheets.length];
+      box(group, Math.hypot(dx, dy) + 0.07, 0.17, i === 4 ? 1.42 : 1.21,
+        ridge[0] + dx / 2, ridge[1] + dy / 2, z, material, [0, 0, Math.atan(dy / dx)]);
+      for (const offset of [-0.31, 0.24]) {
+        const ribZ = z + offset;
+        beam(group, [ridge[0], ridge[1] + 0.10, ribZ], [endX, eaveY + 0.10, ribZ], 0.084, material);
+      }
+    }
+    beam(group, [ridge[0], ridge[1] - 0.14, 2.72], [eaveX, eaveY - 0.12, 2.72], 0.22, materials.rust);
+    beam(group, [eaveX * 0.75, 3.67, 2.72], [eaveX * 0.43, 4.23, 2.72], 0.15, tones.metal);
+  }
+  box(group, 0.32, 0.15, 5.93, ridge[0], ridge[1] + 0.095, 0.04, tones.shopTin);
+  box(group, 0.59, 0.09, 0.98, 4.16, 3.49, 1.01, tin, [0.045, 0.06, -0.53]);
+  const rear = new THREE.Shape().moveTo(-3.51, 3.49).lineTo(3.51, 3.49).lineTo(ridge[0], ridge[1] - 0.12).closePath();
+  mesh(group, new THREE.ExtrudeGeometry(rear, { depth: 0.16, bevelEnabled: false }), tones.shopTin, 0, 0, -2.47);
 }
 
 function garage(group) {
+  const tin = tones.garageTin, hoistPaint = solid("#c59451");
   box(group, 7.4, 0.2, 5.4, 0, 0.1, 0, materials.concrete);
   box(group, 5, 0.18, 1.25, 0, 0.09, 3.31, materials.concrete);
-  box(group, 7, 3.76, 0.24, 0, 2.08, -2.42, materials.rust);
+  box(group, 7, 3.76, 0.24, 0, 2.08, -2.42, tones.shopTin);
   for (const x of [-3.39, 3.39]) {
-    box(group, 0.22, 3.48, 4.7, x, 1.94, 0, materials.rust);
-    box(group, 1.16, 3.45, 0.33, x * 0.86, 1.94, 2.33, materials.rust);
+    box(group, 0.22, 3.48, 4.7, x, 1.94, 0, tin);
+    box(group, 1.16, 3.45, 0.33, x * 0.86, 1.94, 2.33, tones.shopTin);
   }
-  box(group, 7.6, 0.2, 2.9, 0, 3.91, 1.3, materials.rust, [0.18, 0, 0]);
-  box(group, 7.35, 0.88, 0.2, 0, 4.55, -0.16, tones.metal);
-  for (const x of [-2.33, 0, 2.33]) box(group, 2.06, 0.57, 0.16, x, 4.57, -0.01, tones.glass);
-  box(group, 7.6, 0.21, 2.76, 0, 4.58, -1.42, materials.rust, [-0.4, 0, 0]);
-  const roofEnd = new THREE.Shape().moveTo(-2.5, 0).lineTo(-2.5, 0.45).lineTo(-0.18, 1.43)
-    .lineTo(-0.18, 0.56).lineTo(2.35, 0.11).lineTo(2.35, 0).closePath();
-  const flashing = new THREE.ExtrudeGeometry(roofEnd, { depth: 0.16, bevelEnabled: false });
-  for (const x of [-3.42, 3.58]) mesh(group, flashing.clone(), materials.rust, x, 3.61, 0, [0, -Math.PI / 2, 0]);
-  flashing.dispose();
-  box(group, 4.82, 0.83, 0.33, 0, 3.57, 2.67, tones.metal);
-  plaque(group, signs.garage, 4.647, 0.907, 0, 3.58, 2.87);
-  for (const x of [-2.21, 2.21]) box(group, 0.17, 2.93, 0.23, x, 1.66, 2.37, tones.yellow);
+  garageRoof(group);
+  box(group, 0.065, 1.45, 1.42, 3.516, 1.06, -1.3, tones.shopTin);
+  box(group, 0.065, 1.17, 0.82, 3.518, 0.88, 1.71, materials.rust);
+  box(group, 7.22, 0.25, 0.36, 0, 3.65, 2.63, tones.dark);
+  plaque(group, signs.garage, 3.8, 0.62, -0.19, 3.77, 2.85);
   for (const x of [-1, 1]) box(group, 0.29, 0.025, 4.05, x, 0.212, 1.87, tones.metal);
-  for (const x of [-1.57, 1.57]) {
-    box(group, 0.22, 2.64, 0.26, x, 1.52, 1.95, tones.yellow);
-    box(group, 1.1, 0.14, 0.22, x * 0.7, 0.51, 2.06, tones.yellow);
-  }
-  box(group, 3.36, 0.24, 0.29, 0, 2.76, 1.95, tones.yellow);
-  box(group, 0.34, 0.27, 0.32, -0.48, 2.54, 1.95, tones.metal);
-  box(group, 0.087, 0.95, 0.087, -0.48, 2.03, 1.95, tones.metal);
   box(group, 1.45, 0.88, 0.63, 2.22, 0.65, 1.38, materials.rust);
   box(group, 1.55, 0.12, 0.75, 2.22, 1.15, 1.38, tones.metal);
-  const spanner = new THREE.Shape().moveTo(-0.96, 0).lineTo(-0.83, -0.17).lineTo(0.29, -0.17)
-    .lineTo(0.63, -0.4).lineTo(1.02, -0.28).lineTo(0.71, 0).lineTo(1.02, 0.28)
-    .lineTo(0.63, 0.4).lineTo(0.29, 0.17).lineTo(-0.83, 0.17).closePath();
-  mesh(group, new THREE.ShapeGeometry(spanner).scale(1.24, 1.24, 1), tones.trim, 3.512, 2.24, 0.28, [0, Math.PI / 2, 0.57]);
+  mesh(group, spannerGeometry(1.34), tones.yellow, 3.51, 2.24, 0.28, [0, Math.PI / 2, 0.57]);
+  const gantryZ = 3.19;
+  for (const x of [-2.5, 2.5]) {
+    box(group, 0.67, 0.24, 0.7, x, 0.28, gantryZ, tones.metal);
+    beam(group, [x, 0.35, gantryZ], [x * 0.91, 3.09, gantryZ], 0.34, hoistPaint);
+    beam(group, [x * 0.94, 2.30, gantryZ], [x * 0.63, 3.02, gantryZ], 0.17, hoistPaint);
+  }
+  box(group, 5.04, 0.33, 0.42, 0, 3.13, gantryZ, hoistPaint);
+  box(group, 0.50, 0.29, 0.50, -0.55, 2.93, gantryZ, tones.dark);
+  box(group, 0.09, 0.63, 0.09, -0.55, 2.54, gantryZ, tones.metal);
+  mesh(group, new THREE.TorusGeometry(0.23, 0.085, 6, 10, 4.7), tones.trim, -0.55, 2.06, gantryZ, [0, 0, 1.05]);
+  beam(group, [-0.55, 1.88, gantryZ], [-0.96, 1.49, gantryZ], 0.07, tones.metal);
+  beam(group, [-0.55, 1.88, gantryZ], [-0.14, 1.49, gantryZ], 0.07, tones.metal);
+  box(group, 1.14, 0.44, 0.74, -0.55, 1.27, gantryZ, tones.metal);
+  for (const x of [-0.90, -0.55, -0.20]) cylinder(group, 0.12, 0.14, 0.18, x, 1.54, gantryZ, tones.trim);
 }
 
 function market(group) {
-  box(group, 5.12, 0.22, 4.12, 0, 0.11, 0, materials.concrete);
-  const shell = new THREE.Shape().moveTo(-1.94, 0).lineTo(1.94, 0)
-    .lineTo(1.94, 2.41).lineTo(-1.94, 3.11).closePath();
-  mesh(group, new THREE.ExtrudeGeometry(shell, { depth: 4.86, bevelEnabled: false }), materials.wood, 2.43, 0.22, 0, [0, -Math.PI / 2, 0]);
-  const slope = 0.18;
-  box(group, 5.34, 0.16, 4.52, 0, 3.08, 0, tones.shopTin, [slope, 0, 0]);
-  box(group, 1.74, 0.08, 1.61, 1.31, 3.3, -0.67, materials.teal, [slope, 0.04, 0]);
-  box(group, 1.23, 0.07, 0.98, -1.49, 3.05, 0.72, materials.rust, [slope, -0.1, 0]);
-  box(group, 0.12, 1.24, 1.74, 2.45, 0.86, 0.8, tones.shopTin);
-  box(group, 0.09, 0.92, 1.26, 2.46, 0.7, -0.71, materials.rust);
-  door(group, 1.28, 2.01, materials.teal);
-  box(group, 2.27, 1.01, 0.15, -0.7, 1.57, 1.99, tones.dark);
-  box(group, 2.0, 0.59, 0.07, -0.7, 1.44, 2.1, tones.glass);
-  box(group, 2.18, 0.36, 0.13, -0.7, 1.91, 2.13, tones.shopTin);
-  for (const x of [-1.79, 0.39]) box(group, 0.1, 0.97, 0.14, x, 1.56, 2.12, tones.metal);
-  box(group, 2.43, 0.15, 0.41, -0.7, 1.04, 2.11, materials.wood);
-  box(group, 0.44, 0.26, 0.04, -1.25, 1.33, 2.15, tones.stone);
-  box(group, 0.29, 0.35, 0.04, -0.68, 1.37, 2.15, tones.stone);
-  for (const x of [-0.7, 1.68]) box(group, 0.15, 1.22, 0.17, x, 3.21, 1.99, materials.wood);
-  plaque(group, signs.market, 3.536, 0.99, 0.49, 3.51, 2.12);
+  const band = solid("#56776f"), fadedStripe = solid("#aa785b");
+  box(group, 5.74, 0.23, 4.99, 0, 0.115, 0.39, materials.concrete);
+  box(group, 5.42, 2.73, 0.22, 0, 1.57, -1.95, tones.clinicPlaster);
+  for (const x of [-2.62, 2.62]) box(group, 0.18, 2.73, 4.12, x, 1.57, 0, tones.clinicPlaster);
+  box(group, 5.54, 0.18, 4.24, 0, 2.98, 0, materials.asphalt);
+  for (const x of [-2.68, 2.68]) box(group, 0.19, 0.34, 4.24, x, 3.18, 0, tones.clinicPlaster);
+  box(group, 5.42, 0.34, 0.19, 0, 3.18, -2.04, tones.clinicPlaster);
+  box(group, 5.62, 0.61, 0.46, 0, 2.99, 2.05, band);
+  box(group, 5.69, 0.11, 0.49, 0, 2.74, 2.06, fadedStripe);
+  box(group, 0.12, 0.11, 1.60, 2.73, 2.74, 1.24, fadedStripe);
+  for (const [x, width] of [[-1.42, 2.72], [1.64, 2.28]]) box(group, width, 0.075, 0.05, x, 3.25, 2.29, tones.trim);
+  plaque(group, signs.market, 3.78, 0.60, -0.22, 3.01, 2.32);
+  box(group, 1.83, 0.065, 0.94, -0.94, 3.105, 0.78, tones.shopTin, [0, 0.12, 0]);
+  box(group, 1.17, 0.58, 0.82, 1.40, 3.31, -0.69, tones.garageTin);
+  box(group, 1.26, 0.11, 0.91, 1.40, 3.62, -0.69, materials.rust);
+  for (const y of [3.19, 3.32, 3.45]) box(group, 0.75, 0.042, 0.03, 1.40, y, -0.264, tones.dark);
+  box(group, 3.00, 0.60, 0.22, -1.20, 0.53, 2.05, tones.clinicPlaster);
+  box(group, 2.80, 1.77, 0.12, -1.15, 1.66, 1.69, solid("#66574a"));
+  for (const x of [-2.50, -1.29, 0.30]) box(group, 0.10, 1.82, 0.18, x, 1.71, 2.15, tones.metal);
+  for (const y of [0.94, 1.53]) box(group, 2.68, 0.10, 0.44, -1.08, y, 1.94, materials.wood);
+  for (const [i, [x, width, color]] of [
+    [-2.09, 0.50, tones.trim], [-1.57, 0.34, fadedStripe], [-0.95, 0.38, band],
+    [-0.50, 0.35, tones.yellow], [-0.08, 0.31, tones.trim],
+  ].entries()) {
+    box(group, width, 0.31 + 0.05 * (i % 2), 0.27, x, 1.16, 2, color);
+    cylinder(group, width * 0.32, width * 0.37, 0.29 + 0.07 * (i % 3), x, 1.77 - 0.02 * (i % 2), 1.94, color);
+  }
+  box(group, 0.86, 0.23, 0.10, -2.00, 0.96, 2.25, materials.wood, [0, 0, 0.09]);
+  box(group, 0.59, 2.40, 0.22, 2.42, 1.43, 2.05, tones.clinicPlaster);
+  for (const x of [0.35, 2.06]) box(group, 0.17, 2.39, 0.24, x, 1.43, 2.18, band);
+  box(group, 1.88, 0.20, 0.43, 1.20, 2.57, 2.22, band);
+  box(group, 1.24, 0.08, 0.13, 1.22, 2.48, 2.38, tones.light);
+  box(group, 1.51, 0.026, 0.54, 1.20, 0.244, 2.59, solid("#947b58"));
+  const leaf = new THREE.Group();
+  leaf.position.set(0.43, 0, 2.10);
+  leaf.rotation.y = 1.14;
+  box(leaf, 1.46, 2.20, 0.08, 0.73, 1.33, 0, band);
+  box(leaf, 1.25, 1.65, 0.10, 0.73, 1.50, 0, tones.glass);
+  box(leaf, 0.12, 0.32, 0.12, 1.27, 1.23, 0.065, tones.trim);
+  group.add(leaf);
+  const blade = new THREE.Group();
+  blade.position.set(2.47, 2.76, 2.75);
+  blade.rotation.y = 1.0;
+  group.add(blade);
+  box(group, 0.12, 0.12, 1.10, 2.47, 3.23, 2.66, tones.dark);
+  plaque(blade, signs.basket, 1.06, 0.90, 0, 0, 0);
+  box(group, 0.10, 1.31, 1.23, 2.74, 1.10, 0.41, tones.shopTin);
+  box(group, 0.69, 1.45, 0.71, 2.94, 0.82, 1.48, materials.teal);
+  box(group, 0.52, 0.75, 0.045, 2.94, 1.05, 1.86, tones.glass);
+  crate(group, -1.96, 0.02, 2.82, 0.68);
 }
 
 function waterTower(group) {
-  for (const x of [-1.35, 1.35])
-    for (const z of [-1.35, 1.35]) {
-      box(group, 0.8, 0.25, 0.8, x, 0.125, z, materials.concrete);
-      beam(group, [x, 0.2, z], [x * 0.78, 5.8, z * 0.78], 0.19, tones.dark);
+  for (const x of [-1.62, 1.62])
+    for (const z of [-1.62, 1.62]) {
+      box(group, 0.85, 0.25, 0.85, x, 0.125, z, materials.concrete);
+      beam(group, [x, 0.2, z], [x * 0.84, 4.5, z * 0.84], 0.27, tones.dark);
     }
-  for (const z of [-1.28, 1.28]) {
-    beam(group, [-1.25, 0.7, z], [1.12, 3.2, z * 0.9], 0.09, tones.metal);
-    beam(group, [1.25, 0.7, z], [-1.12, 3.2, z * 0.9], 0.09, tones.metal);
-    beam(
-      group,
-      [-1.12, 3.2, z * 0.9],
-      [1.06, 5.6, z * 0.83],
-      0.09,
-      tones.metal,
-    );
+  for (const z of [-1.60, 1.60]) {
+    beam(group, [-1.57, 0.65, z], [1.39, 4.39, z * 0.86], 0.16, tones.metal);
+    beam(group, [1.57, 0.65, z], [-1.39, 4.39, z * 0.86], 0.16, tones.metal);
   }
-  cylinder(group, 2, 2, 0.2, 0, 5.7, 0, materials.wood, 12);
-  cylinder(group, 1.65, 1.65, 2.5, 0, 7, 0, materials.teal, 16);
-  for (const y of [5.85, 6.45, 7.6, 8.2]) cylinder(group, 1.69, 1.69, 0.12, 0, y, 0, tones.trim, 16);
-  cylinder(group, 0.3, 1.73, 0.45, 0, 8.5, 0, materials.rust, 16);
-  cylinder(group, 0.17, 0.17, 0.4, 0, 8.9, 0, tones.dark);
-  const ladderX = 2.04;
-  for (const z of [-0.35, 0.35]) box(group, 0.085, 6.25, 0.085, ladderX, 3.125, z, tones.metal);
-  for (let y = 0.4; y < 5.8; y += 0.35) box(group, 0.09, 0.075, 0.74, ladderX, y, 0, tones.trim);
-  box(group, 0.28, 0.1, 0.82, ladderX - 0.08, 5.75, 0, tones.metal);
-  plaque(group, signs.water, 1.8, 0.65, 0, 7.05, 1.65);
-  cylinder(group, 0.13, 0.13, 5.8, -0.65, 3, 0.55, materials.rust);
+  cylinder(group, 2.16, 2.16, 0.26, 0, 4.47, 0, materials.wood, 16);
+  cylinder(group, 2.0, 2.0, 3.65, 0, 6.39, 0, materials.teal, 16);
+  for (const y of [4.68, 4.94, 7.97, 8.23]) cylinder(group, 2.04, 2.04, 0.14, 0, y, 0, tones.metal, 16);
+  cylinder(group, 0.62, 2.03, 0.63, 0, 8.55, 0, materials.teal, 16);
+  cylinder(group, 0.48, 0.53, 0.22, 0, 8.94, 0, tones.metal, 12);
+  const ladderX = 2.18;
+  for (const z of [-0.31, 0.31]) box(group, 0.1, 4.68, 0.10, ladderX, 2.34, z, tones.metal);
+  for (let y = 0.4; y < 4.6; y += 0.37) box(group, 0.10, 0.085, 0.68, ladderX, y, 0, tones.trim);
+  const drop = new THREE.Shape().moveTo(0, 1.1).lineTo(0.68, 0.04)
+    .quadraticCurveTo(0.97, -0.87, 0, -0.88).quadraticCurveTo(-0.97, -0.87, -0.68, 0.04).closePath();
+  mesh(group, new THREE.ShapeGeometry(drop), tones.trim, 1.25, 6.35, 1.58, [0, 0.63, 0]);
+  beam(group, [-0.72, 4.68, 1.42], [-0.72, 3.62, 1.92], 0.30, tones.metal);
+  beam(group, [-0.72, 3.7, 1.92], [-0.72, 0.08, 1.92], 0.24, materials.teal);
 }
 
 function watchtower(group) {
@@ -469,17 +432,48 @@ function generator(group) {
 }
 
 function well(group) {
-  cylinder(group, 1.3, 1.4, 0.25, 0, 0.125, 0, materials.concrete, 12);
-  cylinder(group, 1.05, 1.05, 0.6, 0, 0.5, 0, tones.stone, 12);
-  cylinder(group, 0.77, 0.77, 0.04, 0, 0.82, 0, tones.dark, 12);
-  cylinder(group, 0.19, 0.25, 1.55, 0.1, 1.2, 0.1, materials.teal, 8);
-  box(group, 0.45, 0.32, 0.35, 0.1, 2.02, 0.1, materials.teal);
-  beam(group, [0.1, 2.14, 0.1], [0.9, 2.5, 0.1], 0.1, tones.dark);
-  beam(group, [0.9, 2.5, 0.1], [1.15, 1.9, 0.1], 0.09, tones.dark);
-  beam(group, [0, 1.75, 0.1], [-0.7, 1.75, 0.1], 0.15, materials.teal);
-  beam(group, [-0.7, 1.75, 0.1], [-0.7, 1.55, 0.1], 0.15, materials.teal);
-  cylinder(group, 0.32, 0.25, 0.45, -0.7, 1.06, 0.1, tones.metal);
-  barrel(group, 0.8, -0.9, materials.teal, 0, 0.65);
+  cylinder(group, 1.97, 2.10, 0.25, 0, 0.125, 0, materials.concrete, 12);
+  cylinder(group, 1.64, 1.64, 0.22, 0, 0.36, 0, tones.water, 12);
+  for (let i = 0; i < 12; i++) {
+    const angle = i * Math.PI / 6, x = Math.cos(angle) * 1.66, z = Math.sin(angle) * 1.66;
+    const yaw = -angle - Math.PI / 2;
+    box(group, 0.90, 0.52, 0.36, x, 0.40, z, materials.concrete, [0, yaw, 0]);
+    box(group, 0.92, 0.13, 0.44, x, 0.71, z, i % 4 ? tones.trim : tones.stone, [0, yaw, 0]);
+  }
+  cylinder(group, 0.21, 0.32, 1.68, -0.22, 0.99, -0.85, materials.teal);
+  cylinder(group, 0.22, 0.22, 0.16, -0.22, 1.86, -0.85, tones.trim);
+  beam(group, [-0.22, 1.63, -0.86], [-0.22, 1.46, -0.10], 0.24, materials.teal);
+  beam(group, [-0.22, 1.47, -0.10], [-0.13, 0.50, 0.04], 0.13, tones.waterLight);
+  for (const [x, z, width] of [[0.16, 0.52, 0.77], [-0.54, 0.2, 0.40], [0.63, -0.41, 0.47]])
+    box(group, width, 0.02, 0.10, x, 0.48, z, tones.waterLight, [0, 0.18, 0]);
+  box(group, 1.54, 0.23, 0.67, 0.02, 0.11, 1.84, materials.concrete);
+}
+
+function shadeShelter(group) {
+  for (const x of [-2.05, 2.05]) for (const z of [-1.49, 1.49]) {
+    cylinder(group, 0.30, 0.33, 0.32, x, 0.16, z, materials.concrete, 8);
+    beam(group, [x, 0.26, z], [x, z > 0 ? 2.51 : 3.12, z], 0.16, materials.wood);
+  }
+  const fabric = new THREE.PlaneGeometry(4.35, 3.13, 8, 4).rotateX(-Math.PI / 2);
+  const p = fabric.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    p.setY(i, 2.85 - z * 0.20 - 0.33 * Math.cos(x * Math.PI / 4.35));
+  }
+  fabric.computeVertexNormals();
+  mesh(group, fabric, tones.awning);
+  box(group, 3, 0.18, 0.57, 0, 0.67, -0.9, materials.wood);
+  for (const x of [-1, 1]) box(group, 0.28, 0.59, 0.52, x, 0.30, -0.9, materials.concrete);
+}
+
+function approach(group) {
+  const shape = new THREE.Shape().moveTo(-4, 10).lineTo(4, 10).lineTo(4, -7)
+    .lineTo(3.1, -10).lineTo(-3.3, -10).lineTo(-4, -7).closePath();
+  const paving = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
+  const positions = paving.attributes.position, uv = paving.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, positions.getX(i) / 4, -(positions.getZ(i) + 10) / 4);
+  mesh(group, paving, materials.asphalt, 0, 0.007, 0);
+  for (let z = -9; z < 8; z += 3.5) box(group, 0.25, 0.015, 1.44, 0, 0.009, z, tones.roadStripe);
 }
 
 function lamp(group) {
@@ -530,15 +524,8 @@ function solar(group) {
 function scrap(group) {
   box(group, 1.6, 0.12, 1.3, 0, 0.15, 0, materials.rust, [0.1, 0.3, 0.1]);
   box(group, 1.1, 0.1, 0.7, 0.2, 0.4, 0, materials.teal, [0.25, -0.7, 0.25]);
-  mesh(
-    group,
-    new THREE.TorusGeometry(0.36, 0.14, 5, 10),
-    tones.black,
-    -0.4,
-    0.35,
-    0.5,
-    [Math.PI / 2 + 0.3, 0.1, 0],
-  );
+  const tire = new THREE.TorusGeometry(0.36, 0.14, 5, 10);
+  mesh(group, tire, tones.black, -0.4, 0.35, 0.5, [Math.PI / 2 + 0.3, 0.1, 0]);
   cylinder(group, 0.12, 0.12, 1.1, 0.4, 0.35, 0.3, tones.metal, 6, [0, 0, 1.4]);
   box(group, 0.4, 0.35, 0.3, -0.3, 0.55, -0.3, tones.yellow);
 }
@@ -546,33 +533,13 @@ function scrap(group) {
 function campfire(group) {
   for (let i = 0; i < 8; i++) {
     const angle = (i * Math.PI) / 4;
-    mesh(
-      group,
-      new THREE.DodecahedronGeometry(0.24, 0),
-      tones.stone,
-      Math.cos(angle) * 0.7,
-      0.17,
-      Math.sin(angle) * 0.7,
-    );
+    const rock = new THREE.DodecahedronGeometry(0.24, 0);
+    mesh(group, rock, tones.stone, Math.cos(angle) * 0.7, 0.17, Math.sin(angle) * 0.7);
   }
   cylinder(group, 0.12, 0.12, 1, 0, 0.2, 0, materials.wood, 6, [0, 0, 1.6]);
   cylinder(group, 0.12, 0.12, 1, 0, 0.3, 0, materials.wood, 6, [1.6, 0, 0.4]);
-  mesh(
-    group,
-    new THREE.ConeGeometry(0.35, 0.9, 5),
-    solid("#c38338", true),
-    0,
-    0.65,
-    0,
-  );
-  mesh(
-    group,
-    new THREE.ConeGeometry(0.19, 0.65, 4),
-    solid("#e0bc62", true),
-    0.1,
-    0.55,
-    0.12,
-  );
+  mesh(group, new THREE.ConeGeometry(0.35, 0.9, 5), solid("#c38338", true), 0, 0.65, 0);
+  mesh(group, new THREE.ConeGeometry(0.19, 0.65, 4), solid("#e0bc62", true), 0.1, 0.55, 0.12);
 }
 
 function sign(group) {
@@ -614,7 +581,7 @@ function cliff(group, random) {
         x,
         h * (layer + 0.5),
         z,
-        solid(["#877d60", "#a49774", "#b1a07b", "#bdac83"][layer]),
+        solid(["#8b5f53", "#a06b56", "#b47c60", "#c28c6b"][layer]),
         5,
       );
       object.rotation.y = i * 0.8;
@@ -630,40 +597,13 @@ export function grassTuft(group, x, z, scale = 1, color = "#8c9564") {
     const dx = Math.cos(a) * 0.22 * scale;
     const dz = Math.sin(a) * 0.22 * scale;
     const height = (0.3 + i * 0.08) * scale;
-    vertices.push(
-      x - dx,
-      0,
-      z - dz,
-      x + dx,
-      0,
-      z + dz,
-      x + dx * 1.7,
-      height,
-      z + dz * 1.7,
-    );
-    vertices.push(
-      x + dx,
-      0,
-      z + dz,
-      x - dx,
-      0,
-      z - dz,
-      x + dx * 1.7,
-      height,
-      z + dz * 1.7,
-    );
+    const left = [x - dx, 0, z - dz], right = [x + dx, 0, z + dz];
+    const tip = [x + dx * 1.7, height, z + dz * 1.7];
+    vertices.push(...left, ...right, ...tip, ...right, ...left, ...tip);
   }
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(vertices, 3),
-  );
-  geometry.setAttribute(
-    "uv",
-    new THREE.Float32BufferAttribute(
-      new Float32Array((vertices.length / 3) * 2),
-      2,
-    ),
-  );
+  const uv = new Float32Array((vertices.length / 3) * 2);
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   geometry.computeVertexNormals();
   mesh(group, geometry, solid(color));
 }
@@ -722,6 +662,8 @@ const factories = {
   bus,
   generator,
   well,
+  "shade-shelter": shadeShelter,
+  approach,
   lamp,
   fence,
   solar,
@@ -760,26 +702,9 @@ export function createAsset(id) {
           );
     } else factories[id](group, randomSeed(44));
     const merged = mergeStatic(group);
+    if (id === "approach") for (const part of merged.children) part.castShadow = false;
     merged.userData.assetId = id;
     assetCache.set(id, merged);
   }
   return assetCache.get(id).clone();
-}
-
-export function createCharacter(color = "#bf9b60", hat = false) {
-  const group = new THREE.Group();
-  const coat = solid(color);
-  box(group, 0.45, 0.6, 0.29, 0, 0.86, 0, coat);
-  box(group, 0.32, 0.32, 0.29, 0, 1.3, 0, solid("#bbac80"));
-  box(group, 0.35, 0.12, 0.31, 0, 1.47, 0, hat ? tones.dark : solid("#5d6351"));
-  if (hat) box(group, 0.5, 0.06, 0.45, 0, 1.42, 0.02, tones.dark);
-  box(group, 0.35, 0.15, 0.1, 0, 1.1, 0.17, materials.rust);
-  box(group, 0.32, 0.42, 0.17, 0, 0.9, -0.2, tones.dark);
-  box(group, 0.16, 0.48, 0.18, -0.13, 0.3, 0, tones.dark);
-  box(group, 0.16, 0.48, 0.18, 0.13, 0.3, 0, tones.dark);
-  box(group, 0.14, 0.5, 0.16, -0.31, 0.85, 0, coat);
-  box(group, 0.14, 0.5, 0.16, 0.31, 0.85, 0, coat);
-  box(group, 0.18, 0.12, 0.28, -0.13, 0.08, 0.06, tones.black);
-  box(group, 0.18, 0.12, 0.28, 0.13, 0.08, 0.06, tones.black);
-  return group;
 }

@@ -5,7 +5,7 @@ window.openReplayCapture = async (sourceUrl, config) => {
   const source = await openSource(config);
   const capture = new AssetCapture(config, source);
   window.replayCapture = {
-    render: (spec, emission) => capture.render(spec, emission),
+    render: (spec, emission, contactHeight) => capture.render(spec, emission, contactHeight),
     caster: (id) => capture.caster(id),
     terrainTextures(names) {
       return Object.fromEntries(names.map((name) => {

@@ -21,7 +21,8 @@ import { clothShop } from './cloth-shop.js';
 export async function buildWorld() {
   const choices = resolveChoices(ART.choices);
   const world = createWorld({ palette, surface: coastalSurface(), paintGround, groundArea: ART.ground });
-  world.outline = choices.outline === 'group' ? ART.outline : { enabled: choices.outline === 'material' };
+  world.outline = choices.outline === 'group' ? ART.outline
+    : { enabled: choices.outline === 'material', groundContact: ART.outline?.groundContact };
   world.atmosphere = lampSpill(workLamp);
   lightHarbour(world);
   world.bounds = [-200, -10, -132, 186, 83, 155];

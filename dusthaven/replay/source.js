@@ -1,10 +1,11 @@
 import { Group, MathUtils } from 'three';
-import { createAsset, createCharacter } from '../src/scene/assets.js';
+import { createAsset } from '../src/scene/assets.js';
 import { CELL_SIZE, MAP_LIMIT, MAP_SIZE, tileIndex, tileMaterials } from '../src/scene/land.js';
 import { createDefaultMap } from '../src/scene/map.js';
+import { createCharacter } from '../src/scene/residents.js';
 import { Surroundings } from '../src/scene/surroundings.js';
 import { materials } from '../src/theme/materials.js';
-import { fenceModule, fencePaths, plateau, surroundingsModels } from './architecture.js';
+import { fenceModule, fencePaths, surroundingsModels, terrainBoundary } from './architecture.js';
 
 class ResidentAnchors extends Surroundings {
   createGround() {}
@@ -17,20 +18,20 @@ class ResidentAnchors extends Surroundings {
 
 export default function openScene({ rotations }) {
   const source = createDefaultMap();
-  const platform = plateau(source);
   const details = surroundingsModels(source.objects);
   const residents = new ResidentAnchors(source);
   const custom = new Map(details.models);
-  for (const [id, model] of platform.models) custom.set(id, () => model.clone());
   for (const id of ['fence-panel', 'fence-post']) custom.set(id, () => fenceModule(id));
 
   const residentObjects = residents.npcs.filter(({ character }) => character.visible).map((npc) => {
     const uid = `resident-${npc.id}`;
     const { x, y, z } = npc.character.position;
-    custom.set(uid, () => createCharacter(npc.color, npc.hat));
+    custom.set(uid, () => createCharacter(npc.id));
     return { uid, asset: uid, x, y, z, rotation: MathUtils.radToDeg(npc.character.rotation.y), role: npc.id };
   });
-  const objects = [...platform.objects, ...details.objects, ...source.objects.filter(({ asset }) => asset !== 'fence'), ...residentObjects];
+  const layout = source.objects.filter(({ asset }) => asset !== 'fence')
+    .map((object) => object.asset === 'approach' ? { ...object, castsShadow: false } : object);
+  const objects = [...details.objects, ...layout, ...residentObjects];
   const headings = new Map([['fence-panel', new Set([0, 90])], ['fence-post', new Set([0])]]);
   for (const { asset, rotation } of objects) {
     if (!headings.has(asset)) {
@@ -54,7 +55,7 @@ export default function openScene({ rotations }) {
       version: 2, name: source.name, spawn: [0, 14], objects, fences: fencePaths(source.objects),
       terrain: {
         origin: [-MAP_LIMIT, -MAP_LIMIT], width: MAP_SIZE, height: MAP_SIZE, cellSize: CELL_SIZE,
-        seed: 8673, tiles: source.tiles, palette: tileMaterials, boundary: platform.boundary, decals,
+        seed: 8673, tiles: source.tiles, palette: tileMaterials, boundary: terrainBoundary(), decals,
       },
     },
     createAsset: (id) => custom.has(id) ? custom.get(id)() : createAsset(id),

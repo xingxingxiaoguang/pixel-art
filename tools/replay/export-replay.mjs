@@ -35,6 +35,11 @@ function validateConfig(config) {
     throw new Error("Invalid export settings: check camera, dimensions, depth range and asset selection.");
   }
   frameSpecs({ id: "default", rotations: config.rotations }, config);
+  const contact = config.groundContact;
+  if (contact !== undefined && (!Number.isFinite(contact?.height) || contact.height <= 0 ||
+      (contact.assets !== undefined && (!Array.isArray(contact.assets) || !contact.assets.every(assetId))))) {
+    throw new Error("Ground contact needs a positive height and an optional list of asset IDs.");
+  }
   const { texelsPerUnit, chunkCells, outside, materials, surfaceHeight } = config.terrain ?? {};
   if (!Number.isInteger(texelsPerUnit) || texelsPerUnit < 1 || texelsPerUnit > 128 ||
       !Number.isInteger(chunkCells) || chunkCells < 1 || chunkCells > 64 || !Number.isFinite(surfaceHeight) ||
@@ -44,6 +49,16 @@ function validateConfig(config) {
           !Number.isInteger(edge.width) || edge.width < 1))) {
     throw new Error("Invalid terrain material rules.");
   }
+}
+
+function groundContactHeight(asset, config) {
+  if (asset.groundContact !== undefined && typeof asset.groundContact !== "boolean") {
+    throw new Error(`${asset.id}: groundContact must be true or false`);
+  }
+  const inherited = config.groundContact?.assets?.includes(asset.id) ?? false;
+  return config.outlines && (asset.groundContact ?? inherited)
+    ? config.groundContact?.height ?? 1 / config.pixelsPerUnit
+    : 0;
 }
 
 function frameSpecs(asset, config) {
@@ -97,12 +112,12 @@ function bounds(data, width, height) {
   return { left, top, right, bottom };
 }
 
-async function captureGroup(page, definitions, config, raw, emission) {
+async function captureGroup(page, definitions, config, raw, { emission, contactHeight }) {
   const images = [];
   let left = config.captureSize, top = config.captureSize, right = -1, bottom = -1;
   for (const definition of definitions) {
-    const rendered = await page.evaluate(({ spec, emission }) => window.replayCapture.render(spec, emission),
-      { spec: definition, emission });
+    const rendered = await page.evaluate(({ spec, emission, contactHeight }) => window.replayCapture.render(spec, emission, contactHeight),
+      { spec: definition, emission, contactHeight });
     const masks = {};
     const colorChannel = emission ? "color" : "albedo";
     const buffers = {};
@@ -277,17 +292,20 @@ async function captureBundle({ config, source, prefix, fenceKits, input, sourceH
     }
     const selected = Object.fromEntries(entries.filter((asset) => asset.always ||
       config.assets === "all" || config.assets.includes(asset.id)).map((asset) => [asset.id, asset]));
-    const groups = Object.values(selected).map((asset) => ({ asset, frames: frameSpecs(asset, config) }));
+    const groups = Object.values(selected).map((asset) => ({
+      asset, frames: frameSpecs(asset, config), contactHeight: groundContactHeight(asset, config),
+    }));
     validateFenceKits(fenceKits, catalog);
     const baseLayout = checkLayout(sourceMap, catalog, selected, config, fenceKits);
     const layout = input ? checkLayout(input, catalog, selected, config, fenceKits) : baseLayout;
     const models = Object.create(null), assets = Object.create(null), frames = [], records = [];
-    for (const { asset, frames: specs } of groups) {
-      const { id, name = id, rotations, frames: definitions, always, emission, ...metadata } = asset;
+    for (const { asset, frames: specs, contactHeight } of groups) {
+      const { id, name = id, rotations, frames: definitions, always, emission, groundContact, ...metadata } = asset;
       console.log(`Capturing ${id}: ${specs.length} frames`);
-      const capture = await captureGroup(page, specs, config, raw, emission === true);
+      const capture = await captureGroup(page, specs, config, raw, { emission: emission === true, contactHeight });
       const { crop, pivot } = capture;
-      assets[id] = { ...metadata, name, outlines: config.outlines, frameSize: { width: crop.width, height: crop.height }, pivot, crop };
+      assets[id] = { ...metadata, name, outlines: config.outlines, groundContact: contactHeight > 0,
+        frameSize: { width: crop.width, height: crop.height }, pivot, crop };
       if (!emission) models[id] = await page.evaluate((id) => window.replayCapture.caster(id), id);
       frames.push(...capture.frames);
       records.push(...capture.records);

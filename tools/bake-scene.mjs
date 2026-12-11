@@ -42,16 +42,17 @@ try {
   if (errors.length) throw new Error(errors.join('\n'));
   const template = await readFile(new URL('./lib/baked.html', import.meta.url), 'utf8');
   const metadata = { title: art.title ?? path.basename(dir), frames };
+  const play = art.play ? 'play.html' : undefined;
   const viewer = info => template.replace('/*__SCENE__*/', () => JSON.stringify(info).replaceAll('<', '\\u003c'));
   const files = frames.flatMap(f => [f.still, f.motion].filter(Boolean));
-  await writeFile(path.join(temporary, 'index.html'), viewer(metadata));
+  await writeFile(path.join(temporary, 'index.html'), viewer({ ...metadata, play: play && `../${play}` }));
   if (art.bake) {
     for (const frame of frames) for (const key of ['still', 'motion']) {
       if (!frame[key]) continue;
       const bytes = await readFile(path.join(temporary, frame[key]));
       frame[key] = 'data:image/' + (key === 'still' ? 'png' : 'webp') + ';base64,' + bytes.toString('base64');
     }
-    await writeFile(path.join(temporary, 'standalone.html'), viewer(metadata));
+    await writeFile(path.join(temporary, 'standalone.html'), viewer({ ...metadata, play }));
   }
   const out = path.join(dir, 'baked');
   await mkdir(out, { recursive: true });

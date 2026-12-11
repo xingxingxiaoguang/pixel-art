@@ -7,6 +7,8 @@ import { G, V, CAM_DIR as VIEW, SCREEN_R } from '../config.js';
 
 export const F_NOLINE = 2;   // 不参与描边（细线、烟、尘）
 export const F_EMIT = 4;     // 自发光
+export const F_GROUND_CONTACT = 8;   // 仅在与承载面相接时免描边
+export const F_GROUND_SURFACE = 16;  // 接地判定的承载面
 
 // 索具与挂件共同取样同一条中心线。t 为两端之间的比例，返回 Kit 空间的三维点。
 export function cablePoint(start, end, sag, t) {

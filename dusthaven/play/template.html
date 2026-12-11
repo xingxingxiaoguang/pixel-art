@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SCENE_TITLE}} · 探索</title>
+<style>
+  html { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; background: #211e19; color: #ebdcc2; font: 14px system-ui, sans-serif; }
+  canvas { display: block; max-width: 100vw; height: auto !important; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  canvas:focus-visible { outline: 2px solid #d3a66f; outline-offset: -2px; }
+  .controls { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px 12px; border: 1px solid #735b42; background: #282219f2; box-shadow: 0 2px 8px #1c171580; }
+  .controls span { line-height: 1.5; }
+  a { color: #efd2a2; text-decoration: none; white-space: nowrap; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid #e0b980; outline-offset: 3px; }
+  #status { position: fixed; top: 1rem; max-width: min(40ch, 90vw); padding: 10px; background: #282219; }
+  kbd { font: inherit; color: #f8e6c7; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="尘港探索场景" aria-describedby="controls"></canvas>
+<div class="controls" id="controls">
+  <span><kbd>WASD</kbd> 或方向键移动 · 点击地面前往 · <kbd>Esc</kbd> 停止</span>
+  <a href="index.html">返回场景</a>
+</div>
+<p id="status" role="status">正在载入尘港</p>
+<script>/*__BUNDLE__*/</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { grassTuft, mesh } from "./assets.js";
-import { materials, tones, randomSeed } from "../theme/materials.js";
+import { materialDefinitions, materials, tones, randomSeed } from "../theme/materials.js";
 
 // Shared by the live world and offline baking. Resolve the whole map before
 // cutting render chunks, so neighbors and seeded scatter never reset at seams.
 export const MAP_SIZE = 24;
 export const CELL_SIZE = 2;
 export const MAP_LIMIT = 24;
-export const tileMaterials = ["sand", "grass", "asphalt", "concrete"];
+export const tileMaterials = ["sand", "grass", "asphalt", "concrete", "flagstone"];
 
 export function insideMap(x, z, margin = 0) {
   return (
@@ -75,19 +75,8 @@ export function paintGroundTexture(canvas, map) {
       const index = row * MAP_SIZE + column;
       const type = map.tiles[index];
       const source = materials[tileMaterials[type]].map.image;
-      const px = column * 32;
-      const py = row * 32;
-      ctx.drawImage(
-        source,
-        (column % 2) * 32,
-        (row % 2) * 32,
-        32,
-        32,
-        px,
-        py,
-        32,
-        32,
-      );
+      const px = column * 32, py = row * 32;
+      ctx.drawImage(source, px % 64, py % 64, 32, 32, px, py, 32, 32);
       if (type !== 0) {
         const neighbors = [
           column > 0 ? map.tiles[index - 1] : 0,
@@ -95,14 +84,14 @@ export function paintGroundTexture(canvas, map) {
           row > 0 ? map.tiles[index - MAP_SIZE] : 0,
           row < MAP_SIZE - 1 ? map.tiles[index + MAP_SIZE] : 0,
         ];
-        ctx.fillStyle = "#b6a57d";
+        ctx.fillStyle = materialDefinitions.sand.colors[0];
         for (let step = 0; step < 32; step += 2) {
           const roughness = 1 + Math.floor(random() * (type === 1 ? 5 : 3));
           if (neighbors[0] === 0) ctx.fillRect(px, py + step, roughness, 2);
           if (neighbors[1] === 0)
             ctx.fillRect(px + 32 - roughness, py + step, roughness, 2);
           if (neighbors[2] === 0) ctx.fillRect(px + step, py, 2, roughness);
-          if (neighbors[3] === 0)
+          if (neighbors[3] === 0 && !(row === MAP_SIZE - 1 && type === 2))
             ctx.fillRect(px + step, py + 32 - roughness, 2, roughness);
         }
       }
@@ -119,12 +108,12 @@ export function paintGroundTexture(canvas, map) {
 
 export function createGroundDetails(map, random = randomSeed(414)) {
   const details = new THREE.Group();
-  for (let i = 0; i < 330; i++) {
+  for (let i = 0; i < 245; i++) {
     const x = random() * 46 - 23;
     const z = random() * 46 - 23;
     if (!insideMap(x, z, 0.5)) continue;
     const type = map.tiles[tileIndex(x, z)];
-    if (type === 2 || type === 3 || (Math.abs(x) < 5 && Math.abs(z) < 6))
+    if (type >= 2 || (Math.abs(x) < 5 && Math.abs(z) < 6))
       continue;
     if (i % 3)
       grassTuft(
@@ -132,7 +121,7 @@ export function createGroundDetails(map, random = randomSeed(414)) {
         x,
         z,
         0.5 + random() * 0.7,
-        ["#8e9566", "#9a9c68", "#797f54"][i % 3],
+        ["#9f8c52", "#b09a65", "#84774f"][i % 3],
       );
     else {
       const rock = mesh(

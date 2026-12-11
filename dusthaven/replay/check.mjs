@@ -26,7 +26,8 @@ for (const [i, object] of tiled.objects.entries()) {
 const fenceObjects = expandFencePaths(tiled.fences, manifest.fenceKits).objects;
 assert.equal(fenceObjects.filter(({ asset }) => asset === 'fence-panel').length, 32);
 assert(tiled.fences.some(({ openings }) => openings.some(({ width }) => width === 8)));
-assert(tiled.objects.some(({ asset }) => asset === 'plateau-edge'));
+assert(tiled.objects.some(({ asset, role }) => asset === 'watertower' && role === 'tower'));
+assert(tiled.objects.some(({ asset, role }) => asset === 'well' && role === 'water'));
 assert.equal(tiled.objects.filter(({ uid }) => uid.startsWith('resident-')).length, 4);
 assert(!manifest.frames.some(({ channels }) => Object.hasOwn(channels, 'shadow')));
 
@@ -75,6 +76,8 @@ try {
   assert.equal(await checksum(), daylight);
   await page.getByRole('button', { name: '修理铺' }).click();
   assert.deepEqual(await size(), [360, 216]);
+  await page.getByRole('button', { name: '水站广场' }).click();
+  assert.deepEqual(await size(), [600, 360]);
   await page.getByLabel('查看通道').selectOption('normal');
   const normal = await checksum();
   await page.getByLabel('查看通道').selectOption('depth');

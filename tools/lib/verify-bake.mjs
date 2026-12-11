@@ -27,7 +27,9 @@ export async function verifyBake(dir, renderer, names, { time = 0.75, count = 1 
       url.hash = name ?? '';
       await viewer.goto(url.href);
       await viewer.locator('img').evaluate(img => img.decode());
-      const screenshot = async () => 'data:image/png;base64,' + (await viewer.screenshot({ omitBackground: true })).toString('base64');
+      const screenshot = async () => 'data:image/png;base64,' + (await viewer.screenshot({
+        omitBackground: true, style: '[data-scene-control] { visibility: hidden; }',
+      })).toString('base64');
       const still = await screenshot();
       await viewer.evaluate(() => window.__pixelBake.panBy(1, 0));
       const moved = await screenshot();

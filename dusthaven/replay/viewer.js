@@ -5,7 +5,7 @@ import { fetchResources } from '../../tools/replay/pixi/resources.js';
 import { ART, CAM_TARGET, FRAMES, G, viewSizes } from '../src/config.js';
 
 const get = (id) => document.getElementById(id);
-const frameNames = { village: '聚落全景', gate: '聚落入口', workshop: '修理铺' };
+const frameNames = { village: '聚落全景', gate: '聚落入口', workshop: '修理铺', square: '水站广场' };
 const lights = { ...outdoorLightPresets, afternoon: { ...outdoorLightPresets.afternoon, direction: ART.lightDir } };
 
 function fileScript() {

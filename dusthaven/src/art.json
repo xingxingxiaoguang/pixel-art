@@ -4,7 +4,7 @@
     960,
     576
   ],
-  "background": "#a7ac8e",
+  "background": "#d39158",
   "camera": {
     "target": [
       -22,
@@ -12,7 +12,8 @@
     ],
     "zooms": [
       960,
-      360
+      360,
+      600
     ]
   },
   "frames": [
@@ -26,42 +27,60 @@
     {
       "name": "gate",
       "target": [
-        -18,
-        122
+        -22,
+        140
       ],
       "zoom": 1
     },
     {
       "name": "workshop",
       "target": [
-        62,
-        -106
+        86,
+        -118
       ],
       "zoom": 1
+    },
+    {
+      "name": "square",
+      "target": [
+        0,
+        -12
+      ],
+      "zoom": 2
     }
   ],
   "outline": {
     "enabled": true,
-    "strength": 0.8
+    "strength": 0.8,
+    "groundContact": {
+      "assets": ["gate", "clinic", "garage", "market", "shelter", "watertower", "watchtower", "well", "shade-shelter"],
+      "height": 0.25
+    }
   },
   "lightDir": [
-    -23.8587,
-    39.5032,
-    25
+    -21,
+    34,
+    29
   ],
   "animation": {
     "stepFps": 8,
     "renderFps": 8
   },
   "scene": {
-    "pixelsPerMeter": 14
+    "pixelsPerMeter": 16
+  },
+  "play": {
+    "spawn": [0, 21],
+    "zoom": 1,
+    "lookAhead": 18,
+    "walkSpeed": 2.5
   },
   "atmosphere": {
-    "sky": "#fff0cf",
-    "ground": "#687959",
-    "fill": 1.65,
-    "sun": "#fff0ce",
-    "key": 2.2
+    "sky": "#e9e4f1",
+    "ground": "#7f6783",
+    "fill": 1.35,
+    "sun": "#ffe1b4",
+    "key": 2.45
   },
   "bake": {
     "time": 0.75,

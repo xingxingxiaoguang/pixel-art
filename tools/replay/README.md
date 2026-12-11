@@ -33,6 +33,14 @@ npm run replay:export -- --config dusthaven/replay/profile.mjs --out dusthaven/a
 | `caster(id)` | 可选。为活动物件提供固定局部投影几何，或返回 `null` 关闭这一资产的投影 |
 | `omissions` | 可选。把需要独立绘制或暂未适配的内容记入清单 |
 
+## 接地免描边
+
+在场景的 `art.json` 中配好 `outline.groundContact`，导出 profile 将该对象传给 `config.groundContact`。`assets` 列出默认免去底边的资产 ID，`height` 用采集模型的世界单位。例如尘港的 `height: 0.25` 表示四分之一米。场景和导出共用这份资产名单。[尘港配置](../../dusthaven/src/art.json) · [导出 profile](../../dusthaven/replay/profile.mjs)
+
+资产清单的单项可以声明 `groundContact: true` 或 `groundContact: false`，分别开启或关闭单件烘焙的接地免描边。省略该字段时按场景名单继承。场景未配置接触距离时，显式开启使用一个采集像素对应的世界距离。全局 `outlines` 仍控制图集描边的总开关。
+
+单件以模型根原点为落地标高。烘焙器只在靠近该标高、且与透明背景相邻的轮廓像素跳过描边。导出的清单在各资产的 `groundContact` 记录最终生效值。
+
 ## 宿主接入
 
 `pixi/replay.js` 导出处理 PixiJS 8 WebGL2 的 `OutdoorReplay` 和 `createDepthSurface`。宿主以清单和地图 URL 加载场景，决定视口、光向和绘制时机。移动实例时提交已经算好的姿态。输入、物理和时序由宿主负责。资源可由宿主注入读取器，附录用这一接口读取本地副本。[宿主示例](../../dusthaven/replay/viewer.js)

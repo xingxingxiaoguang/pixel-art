@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import { beam, box, createCharacter, cylinder, mergeStatic, mesh } from "./assets.js";
-import { createGroundDetails, createGroundSurface, groundShape } from "./land.js";
-import { materials, randomSeed, solid, tones } from "../theme/materials.js";
+import { beam, box, cylinder, mergeStatic, mesh } from "./assets.js";
+import { createGroundDetails, createGroundSurface } from "./land.js";
+import { campBench, outlyingRocks, utilityPoles, utilityWireRadius } from "./map.js";
+import { createCharacter, residents } from "./residents.js";
+import { materials, randomSeed, tones } from "../theme/materials.js";
 
 export class Surroundings {
   constructor(map) {
@@ -15,54 +17,23 @@ export class Surroundings {
   }
 
   createGround() {
-    const shape = groundShape();
-    for (let i = 0; i < 3; i++) {
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: 0.65,
-        bevelEnabled: false,
-      });
-      const base = mesh(
-        this.root,
-        geometry,
-        solid(["#6e7156", "#8c8764", "#a99c75"][i]),
-        0,
-        -2 + i * 0.65,
-        0,
-        [-Math.PI / 2, 0, 0],
-      );
-      base.scale.setScalar(1 + (2 - i) * 0.009);
-    }
-    const surface = createGroundSurface(this.map);
-    this.root.add(surface.mesh);
+    this.root.add(createGroundSurface(this.map).mesh);
   }
 
   createLandscape() {
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(800, 800),
-      solid("#a1aa8b"),
-    );
+    const geometry = new THREE.PlaneGeometry(800, 800);
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 200, uv.getY(i) * 200);
+    const ground = new THREE.Mesh(geometry, materials.sand);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -2.15;
+    ground.position.y = -0.02;
     ground.receiveShadow = true;
     this.root.add(ground);
-    const random = randomSeed(771);
     const landscape = new THREE.Group();
-    for (let i = 0; i < 60; i++) {
-      const angle = random() * Math.PI * 2;
-      const distance = 29 + random() * 12;
-      const x = Math.cos(angle) * distance;
-      const z = Math.sin(angle) * distance;
-      const radius = 0.3 + random() * 0.9;
-      const rock = mesh(
-        landscape,
-        new THREE.DodecahedronGeometry(radius, 0),
-        tones.stone,
-        x,
-        -2.05 + radius * 0.3,
-        z,
-      );
+    for (const { x, z, radius, yaw } of outlyingRocks()) {
+      const rock = mesh(landscape, new THREE.DodecahedronGeometry(radius, 0), tones.stone, x, radius * 0.3, z);
       rock.scale.set(1.4, 0.8, 1);
-      rock.rotation.y = random() * 7;
+      rock.rotation.y = yaw;
     }
     this.root.add(mergeStatic(landscape));
   }
@@ -71,27 +42,22 @@ export class Surroundings {
     const random = randomSeed(414);
     const details = createGroundDetails(this.map, random);
     // Salvaged utility poles and sagging wires connect the occupied buildings.
-    const poles = [
-      [-6, -6],
-      [4, -6],
-      [14, 0],
-      [5, 11],
-    ];
-    for (const [x, z] of poles) {
+    for (const [x, z] of utilityPoles) {
       box(details, 0.15, 5, 0.15, x, 2.5, z, materials.wood);
       box(details, 1.15, 0.12, 0.14, x, 4.8, z, tones.dark);
       for (const dx of [-0.4, 0.4])
         cylinder(details, 0.1, 0.1, 0.15, x + dx, 4.92, z, tones.trim);
     }
-    for (let i = 0; i < poles.length - 1; i++) {
-      const start = new THREE.Vector3(poles[i][0], 4.95, poles[i][1]);
-      const end = new THREE.Vector3(poles[i + 1][0], 4.95, poles[i + 1][1]);
+    for (let i = 0; i < utilityPoles.length - 1; i++) {
+      const [x, z] = utilityPoles[i], [nextX, nextZ] = utilityPoles[i + 1];
+      const start = new THREE.Vector3(x, 4.95, z);
+      const end = new THREE.Vector3(nextX, 4.95, nextZ);
       const middle = start.clone().lerp(end, 0.5);
       middle.y -= 0.8;
       const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
       mesh(
         details,
-        new THREE.TubeGeometry(curve, 16, 0.025, 3, false),
+        new THREE.TubeGeometry(curve, 16, utilityWireRadius, 3, false),
         tones.dark,
       );
     }
@@ -109,15 +75,15 @@ export class Surroundings {
       );
     }
     // Low seats leave the campfire's approach open.
-    box(details, 2.3, 0.2, 0.5, 4.6, 0.65, 9, materials.wood);
-    for (const x of [3.8, 5.4])
-      box(details, 0.2, 0.6, 0.4, x, 0.3, 9, tones.dark);
+    const [benchX, benchZ] = campBench;
+    box(details, 2.3, 0.2, 0.5, benchX, 0.65, benchZ, materials.wood);
+    for (const dx of [-0.8, 0.8]) box(details, 0.2, 0.6, 0.4, benchX + dx, 0.3, benchZ, tones.dark);
     this.root.add(mergeStatic(details));
     this.flag = new THREE.Group();
     box(this.flag, 0.07, 5.5, 0.07, 4.1, 2.75, -1.5, tones.dark);
     const cloth = new THREE.PlaneGeometry(1.6, 0.8, 8, 2);
     const flagMaterial = new THREE.MeshToonMaterial({
-      color: "#9d6e4c",
+      color: "#3e837d",
       side: THREE.DoubleSide,
       gradientMap: materials.sand.gradientMap,
     });
@@ -168,41 +134,10 @@ export class Surroundings {
   }
 
   createResidents() {
-    this.residents = new THREE.Group();
-    this.root.add(this.residents);
-    const definitions = [
-      {
-        id: "guard",
-        name: "守门人 · 老赫",
-        position: [2.4, 14.5],
-        color: "#6b7e5b",
-        hat: true,
-      },
-      {
-        id: "mechanic",
-        name: "修理工 · 阿岚",
-        position: [8, -5.2],
-        color: "#ad8353",
-      },
-      {
-        id: "medic",
-        name: "医师 · 伊芙",
-        position: [-8, 5.4],
-        color: "#b7b69a",
-      },
-      {
-        id: "trader",
-        name: "商人 · 米娅",
-        position: [9, 7.3],
-        color: "#8d9170",
-      },
-    ];
-    this.npcs = definitions.map((definition) => {
-      const character = createCharacter(definition.color, definition.hat);
-      character.position.set(definition.position[0], 0, definition.position[1]);
-      character.rotation.y = 0.4;
-      this.residents.add(character);
-      return { ...definition, character };
+    this.npcs = residents.map((definition) => {
+      const character = createCharacter(definition.id);
+      this.root.add(character);
+      return { ...definition, character, head: character.getObjectByName("head") };
     });
   }
 
@@ -219,18 +154,14 @@ export class Surroundings {
       (record) => record.asset === "campfire",
     );
     this.smoke.visible = Boolean(this.campfire);
-    for (const [npcId, role, offset] of [
-      ["guard", "gate", [2.4, -2.5]],
-      ["mechanic", "garage", [-1, 3.8]],
-      ["medic", "clinic", [2, 3.4]],
-      ["trader", "market", [-1, 3.3]],
-    ]) {
-      const npc = this.npcs.find((item) => item.id === npcId);
+    for (const npc of this.npcs) {
+      const { character, heading, offset, role } = npc;
       const record = roleRecord(role);
-      npc.character.visible = Boolean(record);
+      character.visible = Boolean(record);
       if (!record) continue;
       const angle = THREE.MathUtils.degToRad(record.rotation);
-      npc.character.position.set(
+      npc.restHeading = character.rotation.y = angle + heading;
+      character.position.set(
         record.x + offset[0] * Math.cos(angle) + offset[1] * Math.sin(angle),
         0,
         record.z - offset[0] * Math.sin(angle) + offset[1] * Math.cos(angle),
@@ -263,7 +194,10 @@ export class Surroundings {
       puff.material.opacity = 0.3 * (1 - phase);
     });
     this.npcs.forEach((npc, index) => {
-      npc.character.rotation.y = Math.sin(cycle + index) * 0.18;
+      if (!npc.character.visible) return;
+      const phase = cycle + index;
+      npc.character.rotation.y = npc.restHeading + Math.sin(phase) * 0.12;
+      npc.head.rotation.y = Math.sin(phase - 0.7) * 0.19;
     });
   }
 }

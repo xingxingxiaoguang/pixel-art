@@ -51,6 +51,19 @@
         64,
         64
       ]
+    },
+    "flagstone": {
+      "edge": {
+        "into": "sand",
+        "width": 4,
+        "step": 2
+      },
+      "rect": [
+        256,
+        0,
+        64,
+        64
+      ]
     }
   },
   "atlas": "terrain.png"
