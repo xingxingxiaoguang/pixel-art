@@ -1,9 +1,27 @@
+# 本地依赖与工具缓存
 .DS_Store
 node_modules/
+.pnpm-store/
+__pycache__/
+*.py[cod]
+.playwright-cli/
+output/playwright/
+*.log
+
+# 作品主入口保留，派生页面和可重建的交付包留在本地。
 shots/
 ref/
+export/
+baked/
+render.html
+.pixel-bake-*/
+.preview-*/
+/field-guide.html
+/isometric-pixel-template/preview.html
+/isometric-pixel-template/references/variants/
+/lunar-loom/archive/
 
-# 二进制与图片：不进版本库
+# 导出的二进制及散图默认忽略，源码输入和模板教材按用途保留。
 *.png
 *.jpg
 *.jpeg
@@ -12,6 +30,8 @@ ref/
 *.bmp
 *.ico
 *.psd
+*.glb
+*.bin
 *.zip
 *.gz
 *.pdf
@@ -20,5 +40,10 @@ ref/
 *.woff
 *.woff2
 *.ttf
-!isometric-pixel-template/screenshot.png
-!neon-district-hospital/preview.png
+!/*/src/**/*.png
+!/*/src/**/*.glb
+!/*/src/**/*.bin
+!/neon-district-hospital/preview.png
+!/isometric-pixel-template/screenshot.png
+!/isometric-pixel-template/references/images/*.png
+/isometric-pixel-template/references/images/first-scene.png

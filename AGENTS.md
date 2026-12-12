@@ -4,7 +4,7 @@
 
 ## 仓库
 
-仓库含四个旧场景、等距像素模板和从该模板生成的尘港场景。旧场景各有自己的一份管线，渲染分辨率固定 480×270，
+仓库含四个旧场景、等距像素模板、尘港等独立作品和六个带透明资产图鉴的项目。旧场景各有自己的一份管线，渲染分辨率固定 480×270，
 `node build.mjs` 用 esbuild 打包成自包含的 `index.html`。`isometric-pixel-template` 是模板，
 分三层：技术要点在 `src/core/`，视觉语言在 `src/theme/`（项目色板与可选材质、后期效果），
 创作意图在 `src/scene/`。第一次接手从[AI 创作指南](isometric-pixel-template/README.md)开始，查文件再看[目录导览](isometric-pixel-template/src/README.md)，按需求找实现用[能力地图](isometric-pixel-template/CAPABILITIES.md)。底层改动前读[渲染流程](isometric-pixel-template/ARCHITECTURE.md)。
@@ -14,6 +14,10 @@ cd mining-village && npm i && node build.mjs     # 场景内构建
 node tools/check-ground.mjs                      # 全仓库地面检查
 node tools/check-ground.mjs wasteland-factory    # 只查一个
 ```
+
+## AI 创作与接续
+
+当前模板及六个图鉴作品先读本工程 README 的创作意图和 `src/art.json` 的机位目的。用 `npm run inspect -- --brief` 即时试画，或在仓库根执行 `node tools/inspect.mjs rime-archive --object loading.worker`。先看原生整图，再看摘要指向的局部、剪影和源码。遇到构图与造型问题查[经验索引](isometric-pixel-template/experience/INDEX.md)，命令与证据范围见[取景手册](isometric-pixel-template/course/fieldwork/inspect.md)。改后复查相关机位。取景不会更新交付文件。
 
 ## 使用索引地面时的画法
 
@@ -70,7 +74,7 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 
 ## 场景工具链（`tools/`）
 
-`isometric-pixel-template`、`mining-village`、`wasteland-factory`、`wasteland-village` 都已接线（`jiangnan-town` 待装依赖后补）；
+`isometric-pixel-template`、`mining-village`、`wasteland-factory`、`wasteland-village` 都已接线，`jiangnan-town` 使用旧版地面检查；
 新场景沿用三层结构与工具脚本，美术配置由项目提供：
 
 | 工具 | 作用 | 什么时候跑 |
@@ -78,6 +82,9 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | `check-ground.mjs` | 地面孤立高对比像素预算 | `build.mjs` 自动跑 |
 | `check-pixels.mjs` | `art.json` 的相机/机位是否落在整像素相位 | `build.mjs` 自动跑 |
 | `check-lines.mjs` | `src/core/` 与总行数预算 | 已选用的旧作品（含 `wasteland-village`） |
+| `inspect.mjs` | 原生取景台与遮挡、明度、跨帧报告，提示由创作者判断 | `npm run inspect` |
+| `sprites.mjs` | 按 world.assets 导出独立透明件与安装锚点 | 作品登记独立取景时 |
+| `check-art.mjs` | 核对六个图鉴工程的机位、封面和资产清单 | 根目录 `npm run check:art` |
 | `shot.mjs` | 按项目画幅出原图和 @2x 预览；机位可选 | `npm run shot` |
 | `golden.mjs` | 已选用金标的作品按自身格式比对 | `npm run golden` |
 | `export-glb.mjs` | `export/{index.html, model.glb, manifest.json}` | `npm run export` |
@@ -98,4 +105,4 @@ node tools/check-ground.mjs wasteland-factory    # 只查一个
 | `wasteland-village` | 0.780% | 三层结构的旧场景，基线锁住不再恶化，待清理 |
 | `mining-village` | 0.568% | 老场景，基线锁住不再恶化，待清理 |
 | `isometric-pixel-template` | 0.000% | 修帆所岸线用断面，作业坪可用索引地面 |
-| `jiangnan-town` | — | 本机未装依赖，检查跳过 |
+| `jiangnan-town` | 0.000% | 桥头错缝铺石，落英沿树冠分布 |

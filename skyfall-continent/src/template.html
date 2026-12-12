@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SCENE_TITLE}}</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100dvh;display:grid;align-content:center;justify-items:center;background:#292b30;color:#ede0c6;font:14px/1.5 system-ui,"PingFang SC",sans-serif}#view{display:block;image-rendering:pixelated;max-width:100vw;height:auto!important}footer{width:min(92vw,960px);display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;padding:13px 0 8px}strong{font:600 21px/1.2 "Songti SC",serif}nav{display:flex;gap:3px 9px;flex-wrap:wrap}button{color:inherit;background:none;border:1px solid transparent;border-radius:2px;padding:3px 6px;cursor:pointer;font:inherit}button[aria-pressed=true]{border-color:#b18565;background:#493e37}button:hover,button:focus-visible{color:#a1e5d2}p{width:min(92vw,960px);min-height:2.8em;color:#ccbda8;margin:0 0 5px;font-size:13px}body.specimen footer,body.specimen p{display:none}
+</style>
+<canvas id="view" role="img" aria-label="黎明沙海中的鸢尾城，舷腹没入沙脊，独行者沿风脊前行"></canvas>
+<footer><strong>坠穹荒陆</strong><nav aria-label="调查机位">
+<button data-view="meridian" aria-pressed="true">黎明全景</button><button data-view="citadel" aria-pressed="false">破舷与拱廊</button><button data-view="siphon" aria-pressed="false">塔冠与沙羽</button><button data-view="gallery" aria-pressed="false">大陆断层</button></nav></footer>
+<p id="field-note" aria-live="polite">黎明时分，一位行旅者越过风脊。鸢尾城露出破舷，更多城骸已淡入地平线。</p>
+<script>/*__BUNDLE__*/</script>
+<script>
+if(new URLSearchParams(location.search).has('specimen'))document.body.className='specimen';
+const notes={meridian:'黎明时分，一位行旅者越过风脊。鸢尾城露出破舷，更多城骸已淡入地平线。',citadel:'近处的沙舌越过左舷，原本悬空的引水拱廊成了步行入口。最大的破洞里还留着倾斜的升力导片。',siphon:'旧塔只剩分岔的鳃冠。它仍将水汽吹向西边；从这道细小的沙羽，可以认出失控的抽湿系统。',gallery:'一处风蚀切口掀开大陆表皮，褪色的夹层和支撑筋从沙下露出来。这里曾是一整块人工大陆。'};
+for(const button of document.querySelectorAll('button[data-view]'))button.onclick=()=>{
+ const scene=window.__pixelScene;if(!scene)return;
+ scene.setFrame(button.dataset.view);document.querySelector('#field-note').textContent=notes[button.dataset.view];
+ for(const b of document.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',String(b===button));
+};
+</script>
+</html>

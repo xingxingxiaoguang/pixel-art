@@ -1,0 +1,14 @@
+node_modules/
+shots/
+.DS_Store
+export/
+render.html
+baked/
+/assets/
+/cover.png
+/atlas.png
+/preview.html
+references/variants/
+!src/**/*.png
+!src/**/*.glb
+!src/**/*.bin

@@ -1,0 +1,15 @@
+{
+  "title": "月背织轨场 · 七号断轨",
+  "resolution": [512,320],
+  "background": "#12131b",
+  "camera": {"target":[0,0], "zooms":[512,256,192]},
+  "staticShadows": true,
+  "lightDir": [-0.95,0.66,-0.16],
+  "frames": [
+    {"name":"survey","label":"断轨工区", "watch": ["rail.press"], "study": "先找贯穿坑壁的长轴，再辨认压力舱与工作面的尺度。","target":[0,0]},
+    {"name":"spindle","label":"开壳线圈", "watch": ["rail.press"], "study": "沿破口看环箍、绕组和撕裂的薄片如何错开。","target":[-18,-28],"zoom":1},
+    {"name":"habitat","label":"坑壁气闸", "watch": ["court.center", "court.gate"], "study": "闸口通向平台，三名检修员在育苗架后方可辨。","target":[-31,105],"zoom":1},
+    {"name":"transfer","label":"换卷吊台", "watch": ["lift.box"], "study": "看吊索是否连接替换盒，底部留出起吊空隙。","target":[49,-51],"zoom":1},
+    {"name":"work-front","label":"断口旁路", "watch": ["rail.shuttle"], "study": "沿检修梭旁的低跨接线读出绕开断口的路线。","target":[127,-21],"zoom":1}
+  ]
+}

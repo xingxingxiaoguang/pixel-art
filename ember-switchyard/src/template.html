@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{SCENE_TITLE}}</title>
+<style>
+.camera-note{position:fixed;margin:0;top:12px;left:12px;color:#eed6ba;background:#29212de6;border-left:3px solid #d38966;padding:7px 11px;font-size:12px;letter-spacing:.04em}@media(max-width:600px){nav{width:max-content;max-width:100vw}button,a{padding:6px 7px!important}.camera-note{font-size:11px}}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#221c29;color:#e6c8ac;display:grid;place-items:center;font:13px system-ui}
+canvas{display:block;image-rendering:pixelated;max-width:100vw;max-height:100dvh;object-fit:contain}nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;background:#271f2c;gap:1px;border:1px solid #826877}button,a{font:inherit;white-space:nowrap;text-decoration:none;background:#352837;color:#ead4bb;padding:7px 11px;border:0;cursor:pointer}button[aria-pressed=true],a:hover,button:hover{color:#241e29;background:#d89b77}
+</style></head><body><canvas id="view" role="img" aria-label="火山灰日暮，三脚取热井、肋拱换流厅与馈线塔沿断崖相接"></canvas>
+<p class="camera-note" aria-live="polite">灰潮之后 · 西跨塌了，临时母排仍给山下送电。</p>
+<nav aria-label="取景"><button data-frame="court" aria-pressed="true">峡谷全景</button><button data-frame="nave">整流厅</button><button data-frame="well">取热井</button><button data-frame="bypass">旁路检修</button></nav>
+<script>/*__BUNDLE__*/</script>
+<script>document.querySelector('nav').addEventListener('click',event=>{const button=event.target.closest('[data-frame]');if(!button||!window.__pixelScene)return;window.__pixelScene.setFrame(button.dataset.frame);document.querySelector('.camera-note').textContent=({court:'灰潮之后 · 西跨塌了，临时母排仍给山下送电。',nave:'断开的西跨 · 旧相线垂进废墟，裸露阀塔接上幸存者的跨接排。',well:'二号井 · 回流歧管仍在冷凝，白盐结壳留下上次泄压的水位。',bypass:'旁路 · 阿灼举起信号牌，砾姐俯身对正第三只滤芯。'})[button.dataset.frame];document.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)))})</script></body></html>

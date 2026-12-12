@@ -33,6 +33,15 @@ async function start() {
 
   p.exportGLB = () => exportGLB(p.scene, p.postMat);
   window.__pixelScene = window.__wasteland = p;
+  function pickView() {
+    let name;
+    try { name = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (!p.frameNames().includes(name)) return;
+    p.setFrame(name);
+  }
+  addEventListener('hashchange', pickView);
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', pickView, {once:true});
+  else pickView();
 }
 
 start().catch((error) => {

@@ -1,0 +1,27 @@
+{
+  "name": "skyfall-continent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "skyfall-continent · 等距像素场景",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs .",
+    "shot": "node ../tools/shot.mjs .",
+    "glyphs": "node ../tools/proof-glyphs.mjs",
+    "export": "node ../tools/export-glb.mjs .",
+    "verify": "npm run build",
+    "bake": "node build.mjs --bake",
+    "inspect": "node ../tools/inspect.mjs .",
+    "art": "node tools/publish.mjs",
+    "publish:art": "npm run build && npm run shot && npm run art && npm run check:art -- --shots",
+    "check:art": "node ../tools/check-art.mjs ."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

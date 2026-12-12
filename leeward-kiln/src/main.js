@@ -49,5 +49,9 @@ try { start(); } catch (error) {
   window.__pixelSceneError = String(error);
   document.getElementById('view').hidden = true;
   document.getElementById('motion').hidden = true;
-  document.getElementById('still').hidden = false;
+  // 散图只在本地出图后存在。正常打开场景时无需请求它。
+  const still = document.getElementById('still');
+  still.onload = () => { still.hidden = false; };
+  still.onerror = () => still.replaceWith('场景未能启动，请使用支持 WebGL 2 的浏览器。');
+  still.src = 'shots/kiln@2x.png';
 }

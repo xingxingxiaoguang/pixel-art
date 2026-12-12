@@ -14,7 +14,9 @@
     "verify": "npm run studies && npm run build",
     "bake": "node build.mjs --bake",
     "studies": "node references/render.mjs",
-    "preview": "node preview/build.mjs"
+    "preview": "node preview/build.mjs",
+    "inspect": "node ../tools/inspect.mjs .",
+    "sprites": "node ../tools/sprites.mjs ."
   },
   "dependencies": {
     "three": "^0.187.0"

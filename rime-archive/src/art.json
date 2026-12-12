@@ -1,0 +1,17 @@
+{
+  "title":"霜线磁带库 · POLAR MEMORY FIELD STATION 07",
+  "resolution":[432,256],
+  "background":"#9fb3c1",
+  "camera":{"target":[0,0],"zooms":[432,216],"panLimit":200},
+  "frames":[
+    {"name":"field","label":"冰原总览", "watch": ["station.hall"], "study": "从破壳机房越过冰隙看向门吊，旧铁轨的断处要与补给线区分。","target":[0,0]},
+    {"name":"reels","label":"破壳计算厅", "watch": ["station.hall"], "study": "辨认停用机柜、撕开的保温层和仍在转录的卷盘。","target":[-48,10],"zoom":1},
+    {"name":"bypass","label":"应急旁路与旧阵列", "watch": ["station.array"], "study": "对照断馈的反射阵和沿暖舱垂下的两根旁路线。","target":[16,-76],"zoom":1},
+    {"name":"traverse","label":"裂谷补给线", "watch": ["loading.worker"], "study": "沿桥面看到履带车，检查人物脚下和画框下缘之间的余地。","target":[76,16],"zoom":1},
+    {"name":"changeover","label":"近岸换卷场", "watch": ["loading.worker"], "study": "让换卷员靠近履带车，在雪地上读出独立轮廓。","target":[129,49],"zoom":1},
+    {"name":"oldline","label":"折断的旧轨", "watch": ["rail.wreck"], "study": "破轨与遗留轮架应说明旧线在哪里中断。","target":[-19,133],"zoom":1}
+  ],
+  "staticShadows":true,
+  "lightDir":[-0.58,0.84,0.24],
+  "outline":{"enabled":false}
+}

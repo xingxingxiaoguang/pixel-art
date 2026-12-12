@@ -20,6 +20,7 @@
     {
       "name": "harbour",
       "label": "船厂全景",
+      "watch": ["quay.beacon"],
       "target": [
         -28,
         -18
@@ -29,6 +30,7 @@
     {
       "name": "rigging",
       "label": "西船台 · 吊架与架空线",
+      "watch": ["rig.derrick"],
       "target": [
         -130,
         -76
@@ -39,6 +41,7 @@
     {
       "name": "yard",
       "label": "作业坪 · 车辙与铺装",
+      "watch": ["yard.cart"],
       "target": [
         -42,
         -24
@@ -49,6 +52,7 @@
     {
       "name": "sail-loft",
       "label": "布行与修帆棚",
+      "watch": ["loft.shop"],
       "target": [
         -72,
         -86
@@ -59,6 +63,7 @@
     {
       "name": "shore",
       "label": "栈桥 · 绞盘与潮线",
+      "watch": ["quay.pier"],
       "target": [
         14,
         38
@@ -69,6 +74,7 @@
     {
       "name": "berth",
       "label": "东泊位 · 桅杆与系缆",
+      "watch": ["fleet.east"],
       "target": [
         65,
         77
@@ -79,6 +85,7 @@
     {
       "name": "anchorage",
       "label": "外锚地 · 帆形与支索",
+      "watch": ["fleet.red"],
       "target": [
         -61,
         105
@@ -88,6 +95,7 @@
     }
   ],
   "background": "#e9e6d5",
+  "staticShadows": true,
   "lightDir": [
     -0.55,
     0.83,

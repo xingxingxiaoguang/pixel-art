@@ -1,0 +1,12 @@
+{
+  "title":"坠穹荒陆 · The Desiccant Meridian",
+  "resolution":[512,288],
+  "camera":{"target":[0,0],"zooms":[512,256,160]},
+  "frames":[
+    {"name":"meridian","label":"黎明的坠城带", "watch": ["basin.pilgrim"], "study": "由微小旅人沿沙脊望向半埋的孤城，留住大块安静的背光面。","target":[0,0]},
+    {"name":"citadel","label":"破舷与拱廊", "watch": ["city.hull"], "study": "让前层沙舌盖过部分拱脚，拱洞和破舷仍可辨。","target":[2,-28],"zoom":1},
+    {"name":"siphon","label":"塔冠与沙羽", "watch": ["basin.wind"], "study": "比较沙羽与残冠，观察微小位移，保留低对比。","target":[-50,58],"zoom":2},
+    {"name":"gallery","label":"大陆断层", "watch": ["basin.seam"], "study": "让沙面只露出窄窄一段人工板壳，暗示地表下的结构。","target":[184,8],"zoom":2}
+  ],
+  "background":"#b6a4ad","outline":{"enabled":false},"animation":{"stepFps":6,"renderFps":6}
+}

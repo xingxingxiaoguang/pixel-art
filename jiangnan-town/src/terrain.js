@@ -4,6 +4,7 @@ import { M } from './palette.js';
 import { vnoise, fbm } from './ground.js';
 import { L } from './layout.js';
 import { Kit } from './kit.js';
+import { denoise } from '../../tools/groundkit.mjs';
 
 // ── 地面图：草地 / 夯土 / 石板街 / 河道 ──
 export function paintGround(gp) {
@@ -32,9 +33,12 @@ export function paintGround(gp) {
     if (m === M.leaf && vnoise(x * 0.5, z * 0.5, 17) < 0.3) m = M.grassB;
     gp.set(x, z, m);
   }
-  // 草地上的野花点
-  for (let z = z0; z < z0 + n; z++) for (let x = x0; x < x0 + n; x++) {
-    if (gp.get(x, z) === M.grass && vnoise(x * 0.9, z * 0.9, 19) > 0.965) gp.set(x, z, M.peachLight);
+  // 沿树冠下风侧留几团落英，把开阔草地留给白墙和树影。
+  for (const {x,z} of L.peach) {
+    for (const [dx,dz,w] of [[2,4,3],[5,2,2],[7,5,2],[-3,2,2]]) {
+      const a=x+dx, b=z+dz;
+      if (gp.get(a,b)===M.grass && gp.get(a+w-1,b)===M.grass) gp.rect(a,b,w,1,M.peach);
+    }
   }
   // 近岸每栋房子门前：一条土路从街边通到篱笆口
   for (const h of L.near) {
@@ -43,6 +47,7 @@ export function paintGround(gp) {
   }
   // 河道 = 水面索引（地面着色器挖空）
   gp.rect(CANAL.x0, CANAL.z0, CANAL.x1 - CANAL.x0, CANAL.z1 - CANAL.z0, M.water);
+  denoise(gp, 2);
 }
 
 // 青石板：6×4 的板，缝在 x%6 / z%4；偶尔一块偏色
@@ -55,13 +60,14 @@ function paintSlabs(gp, s) {
     gp.set(x, z, m);
   }
 }
-// 桥头：2×2 碎石
+// 桥头错缝小石，按整块石面换色，成排留出接缝
 function paintCobble(gp, p) {
   for (let z = p.z0; z < p.z1; z++) for (let x = p.x0; x < p.x1; x++) {
     if (x < gp.x0 || z < gp.z0 || x >= gp.x0 + gp.n || z >= gp.z0 + gp.n) continue;
-    const r = vnoise((x >> 1) * 0.9, (z >> 1) * 0.9, 13);
+    const row = Math.floor(z / 3), u = x + (row & 1) * 2;
+    const r = vnoise(Math.floor(u / 4) * 0.9, row * 0.9, 13);
     let m = r < 0.33 ? M.cobble : r < 0.66 ? M.slabB : M.stoneB;
-    if ((x & 1) === 0 && (z & 1) === 0) m = M.slabJoint;
+    if (z % 3 === 0 && u % 4 !== 0) m = M.slabJoint;
     gp.set(x, z, m);
   }
 }

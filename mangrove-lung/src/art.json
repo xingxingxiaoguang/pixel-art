@@ -1,0 +1,15 @@
+{
+  "title": "潮肺浮圩 · TIDAL LUNG",
+  "resolution": [416, 260],
+  "camera": { "target": [0,0], "zooms": [416,224] },
+  "frames": [
+    { "name": "estuary", "label": "潮间带全景", "watch": ["plant.lung"], "study": "顺着浅色陶膜看到两侧水路。远堤、断轨和树冠退入湿雾。", "target": [0,0] },
+    { "name": "lung", "label": "鳃室与呼吸囊", "watch": ["plant.lung"], "study": "在不规则破口中找出可抽换的膜匣和阀门。", "target": [-50,-30], "zoom": 1 },
+    { "name": "quay", "label": "滤床与换水码头", "watch": ["quay.keeper"], "study": "从守水人的落脚点沿栈桥看向饮水亭，检查人与栏杆的重叠。", "target": [40,30], "zoom": 1 },
+    { "name": "refuge", "label": "东圩应急渡台", "watch": ["refuge.landing"], "study": "从住宅与候船人之间找到渡台的双柱黄旗。", "target": [70,-52], "zoom": 1 },
+    { "name": "wreck", "label": "沉没二号压力池", "watch": ["west.wreck"], "study": "旧池的断肋与穿入的树根应在水线上相接。", "target": [27,125], "zoom": 1 }
+  ],
+  "atmosphere": {"tideHaze":"#7ba59c","distance":0.38},
+  "staticShadows": true,
+  "lightDir": [-0.54,0.85,0.47]
+}

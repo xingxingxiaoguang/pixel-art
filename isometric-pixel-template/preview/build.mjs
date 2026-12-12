@@ -1,5 +1,6 @@
 // 烘焙模板外层的同景对照。每个组合经过正式生成器、地面检查和构建；
 // 预览最终只读取像素图，作品、空白 starter 和 core 都不需要知道这个页面。
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, writeFile, symlink, rm, rename } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -28,7 +29,11 @@ let browser;
 try {
   await scaffoldScene(scene, 'harbour');
   await symlink(path.resolve(template, '../tools'), path.join(scratch, 'tools'), 'dir');
-  await symlink(path.join(template, 'node_modules'), path.join(scene, 'node_modules'), 'dir');
+  // 既支持场景内安装，也支持仓库根安装。临时样例不在仓库的模块查找路径上。
+  for (const [base, dest] of [[template, scene], [path.resolve(template,'..'), scratch]]) {
+    const deps = path.join(base, 'node_modules');
+    if (existsSync(deps)) await symlink(deps, path.join(dest, 'node_modules'), 'dir');
+  }
   const { chromium } = await loadPlaywright(template);
   browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] });
   const html = pathToFileURL(path.join(scene, 'index.html')).href;

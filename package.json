@@ -6,7 +6,9 @@
     "check": "node tools/check-ground.mjs",
     "check:update": "node tools/check-ground.mjs --update",
     "scene:new": "node tools/new-scene.mjs",
-    "replay:export": "node tools/replay/replay-cli.mjs"
+    "replay:export": "node tools/replay/replay-cli.mjs",
+    "check:art": "node tools/check-art.mjs",
+    "test:art": "node --test tools/test/*.test.mjs"
   },
   "type": "module",
   "devDependencies": {

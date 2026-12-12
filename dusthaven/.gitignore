@@ -1,13 +1,3 @@
-node_modules/
-shots/
-.DS_Store
-export/
-
-# 烘焙帧是可独立消费的作品交付物。
-!baked/*.png
-!baked/*.webp
-render.html
-
-# 附录的图集和地图是可直接使用的场景交付物。
-!appendix/scene/*.png
-!appendix/dusthaven-tiled.zip
+# 重放工程源码在 replay/，附录由 npm run replay 本地生成。
+/appendix/*
+!/appendix/README.md

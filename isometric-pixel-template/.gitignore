@@ -2,8 +2,13 @@ node_modules/
 shots/
 .DS_Store
 export/
-
 render.html
 baked/
-!references/images/*.png
+/assets/
+/cover.png
+/atlas.png
+/preview.html
 references/variants/
+!src/**/*.png
+!src/**/*.glb
+!src/**/*.bin

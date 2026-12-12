@@ -1,0 +1,71 @@
+{
+  "title": "余烬换流庭 · Cinder Relay",
+  "resolution": [
+    480,
+    320
+  ],
+  "camera": {
+    "target": [
+      -24,
+      -24
+    ],
+    "zooms": [
+      480,
+      240
+    ]
+  },
+  "lightDir": [
+    -0.26,
+    0.85,
+    0.48
+  ],
+  "frames": [
+    {
+      "name": "court",
+      "label": "峡谷全景",
+      "watch": ["plant.hall"],
+      "study": "从左侧井架追踪输电线路，留出向西取件的步行路。",
+      "target": [
+        -24,
+        -24
+      ]
+    },
+    {
+      "name": "nave",
+      "label": "整流厅",
+      "watch": ["plant.hall"],
+      "study": "辨认烧毁的肋座和重新接通的折角铜排。",
+      "target": [
+        -21,
+        -43
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "well",
+      "label": "深井与阀门",
+      "watch": ["shift.keeper"],
+      "study": "帆棚保留阴影，巡检工、灯案和备件架沿通路分开。",
+      "target": [
+        -72,
+        34
+      ],
+      "zoom": 1
+    },
+    {
+      "name": "bypass",
+      "label": "旁路检修",
+      "watch": ["lift.line", "lift.core"],
+      "study": "在 0.75 与 4.25 秒比较吊绳和滤芯，看运动时是否仍然接合。",
+      "target": [
+        64,
+        -76
+      ],
+      "zoom": 1
+    }
+  ],
+  "animation": {
+    "stepFps": 5,
+    "renderFps": 5
+  }
+}

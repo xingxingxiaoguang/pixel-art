@@ -2,6 +2,7 @@
 // 场景通过 world = buildWorld() 注入；换题材只换 scene/，换视觉语言改 theme/。
 import * as THREE from 'three';
 import { ART, G, V, PAN_LIMIT, CAM_TARGET, CAM_DIST, CAM_DIR, FRAMES, viewSizes, SCREEN_R, SCREEN_U } from '../config.js';
+import { framing } from './framing.js';
 import { getSceneUniforms } from './world.js';
 import { makePostMat } from './shaders.js';
 
@@ -109,6 +110,17 @@ export function createPipeline(canvas, world) {
     if (o.userData.mats) meshes.push(o);
     if (o.isLight && o.castShadow) renderer.shadowMap.enabled = true;
   });
+  // Three 会改写 customDepthMaterial.side。混合光照沿用原有背面投影，
+  // 但把两套投影的材质分开，让首帧、缓存与重画使用相同的面。
+  if (renderer.shadowMap.enabled) {
+    for (const m of meshes) {
+      if (!m.castShadow || !m.customDepthMaterial || m.customDepthMaterial !== m.userData.mats.shadow) continue;
+      const shadow = m.customDepthMaterial;
+      m.customDepthMaterial = shadow.clone();
+      m.customDepthMaterial.uniforms = shadow.uniforms;
+      shadow.side = THREE.BackSide;
+    }
+  }
   renderer.shadowMap.autoUpdate = false;
 
   const clearColor = new THREE.Color(0), clearNormal = new THREE.Color(0.5, 0.5, 1), clearHaze = pixelColor(world.skyColor ?? ART.background ?? 0);
@@ -119,14 +131,23 @@ export function createPipeline(canvas, world) {
     renderer.clear();
     renderer.render(scene, camera);
   }
+  // 仅在作品明确声明投影静止时复用。取景、换通道和非投影动画不会影响光空间。
+  let shadowDirty = true;
+  function invalidateShadows() {
+    if (shared.uHasShadow.value) fitShadow();
+    shadowDirty = true;
+  }
+  canvas.addEventListener('webglcontextrestored', invalidateShadows);
   function render() {
-    if (shared.uHasShadow.value) {
+    const refresh = ART.staticShadows !== true || shadowDirty;
+    if (refresh && shared.uHasShadow.value) {
       // 每个投影体保留自身的镂空贴图或 Kit 抖动覆盖。
       for (const m of meshes) m.material = m.userData.mats.shadow ?? m.userData.mats.toon;
       renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, shadowCam);
     }
-    renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
+    renderer.shadowMap.needsUpdate = refresh && renderer.shadowMap.enabled;
     pass('toon', colorRT, clearHaze, postMat.uniforms.uOpaqueSky.value ? 1 : 0);
+    shadowDirty = false;
     pass('normal', normalRT, clearNormal, 1);
     pass('id', idRT, clearColor, 0);
     for (const mesh of meshes) mesh.material = mesh.userData.mats.toon;
@@ -139,6 +160,30 @@ export function createPipeline(canvas, world) {
     u.uInvViewProj.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCam);
+  }
+
+  // 已摆放的实体表面查询。pixel 读像素中心的相机射线，xz 从正上方读多层承载面。
+  // 返回实际三角形交点，透明裁切、抖动、着色器位移仍应以取景 ID 为准。
+  function raycast({pixel, xz}) {
+    scene.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster();
+    if (pixel) {
+      const [x,y] = pixel;
+      ray.setFromCamera({x:2*(x+.5)/viewW-1, y:1-2*(y+.5)/viewH}, camera);
+    } else {
+      const [x,z] = xz;
+      const top = new THREE.Box3().setFromObject(scene).max.y;
+      if (!Number.isFinite(top)) return [];
+      ray.set(new THREE.Vector3(x*G, top+1, z*G), new THREE.Vector3(0,-1,0));
+    }
+    const targets = [];
+    scene.traverseVisible(o => { if (o.isMesh && o.userData.mats) targets.push(o); });
+    return ray.intersectObjects(targets, false).flatMap(({object,face,point}) => {
+      if (!face) return [];
+      const normal = face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(object.matrixWorld));
+      if (xz && normal.y <= 0) return [];
+      return [{object, vertex:face.a, at:[point.x/G,point.y/V,point.z/G], normal:normal.toArray()}];
+    });
   }
 
   // ── 画布整数倍放大 ──
@@ -203,7 +248,11 @@ export function createPipeline(canvas, world) {
   return {
     renderer, scene, camera, world, postMat, setZoom, setFrame, setPass, frameNames, panBy, render, layout, sampleTime, freeze,
     unfreeze() { frozenAt = null; },
-    reset,
+    reset, invalidateShadows, raycast, kitScale: [G,V,G],
+    get framing() {
+      const target = FRAMES.find(f=>f.name===frameName)?.target ?? CAM_TARGET;
+      return framing([viewW,viewH],target,[panX,panY]);
+    },
     get frozen() { return frozenAt; },
     get zoom() { return zoom; },
     get frame() { return frameName; },

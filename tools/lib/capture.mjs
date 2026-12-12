@@ -26,14 +26,15 @@ export async function loadPlaywright(sceneDir = process.cwd()) {
   throw new Error('找不到 playwright。装一个（npm i -D playwright）或设置 PLAYWRIGHT_PATH 指向它的 index.mjs');
 }
 
-export async function openScene(htmlPath) {
-  const { chromium } = await loadPlaywright(path.dirname(path.resolve(htmlPath)));
+export async function openScene(htmlPath, {sceneDir = path.dirname(path.resolve(htmlPath)), init} = {}) {
+  const { chromium } = await loadPlaywright(sceneDir);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1200, height: 760 } });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   try {
+    if (init) await page.addInitScript(init);
     await page.goto(pathToFileURL(path.resolve(htmlPath)).href);
     await page.waitForFunction('window.__pixelScene || window.__frames > 6 || window.__pixelSceneError', null, { timeout: 30000 });
     const error = await page.evaluate(() => window.__pixelSceneError);

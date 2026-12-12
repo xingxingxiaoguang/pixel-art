@@ -1,0 +1,104 @@
+{
+  "title": "白昼盐镜站 · HELIOGRAPH 03",
+  "resolution": [
+    432,
+    264
+  ],
+  "camera": {
+    "target": [
+      0,
+      0
+    ],
+    "zooms": [
+      432,
+      288,
+      216
+    ]
+  },
+  "frames": [
+    {
+      "name": "meridian",
+      "label": "盐海全景",
+      "target": [
+        0,
+        0
+      ],
+      "study": "在完整镜阵与东侧断口之间认出缺瓣主塔，盐海保留开阔亮面。",
+      "watch": [
+        "array.tower"
+      ]
+    },
+    {
+      "name": "shutter",
+      "label": "主镜缺口与俯仰驱动",
+      "target": [
+        -60,
+        -28
+      ],
+      "zoom": 1,
+      "study": "沿缺口看背架、驱动滚筒和检修梯能否分开。",
+      "watch": [
+        "array.tower"
+      ]
+    },
+    {
+      "name": "drydock",
+      "label": "换镜工场",
+      "target": [
+        -102,
+        32
+      ],
+      "zoom": 2,
+      "study": "从揭开的工棚找到换片位置，留出门吊与吊片间的空隙。",
+      "watch": [
+        "yard.shop"
+      ]
+    },
+    {
+      "name": "sag",
+      "label": "东阵塌陷与旁路",
+      "target": [
+        33,
+        -83
+      ],
+      "zoom": 2,
+      "study": "辨认东阵陷落的边缘，沿仍然完好的双线找回临时旁路。",
+      "watch": [
+        "array.sink"
+      ]
+    },
+    {
+      "name": "fault",
+      "label": "潮沟检修线",
+      "target": [
+        68,
+        54
+      ],
+      "zoom": 2,
+      "study": "沿检修桥和白色桥头柱看浅色道路如何折入站内。",
+      "watch": [
+        "road.bridge"
+      ]
+    },
+    {
+      "name": "tideline",
+      "label": "旧海床遗迹",
+      "target": [
+        2,
+        124
+      ],
+      "zoom": 2,
+      "study": "用船骸和测杆辨认旧水位，让它们与远处运行中的工站区分。",
+      "watch": [
+        "road.wreck"
+      ]
+    }
+  ],
+  "background": "#f1eddb",
+  "staticShadows": true,
+  "lightDir": [
+    -0.72,
+    0.92,
+    0.45
+  ]
+}

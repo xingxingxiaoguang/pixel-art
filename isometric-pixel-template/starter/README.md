@@ -44,3 +44,27 @@ export async function addAsset(world, data, resourcePath, at, placement, registr
 `at` 是目标 Kit 坐标；`placement.pivot` 是源模型局部坐标，`unitsPerUnit` 表示一个源单位对应多少世界单位，`yaw` 以弧度计。为注册提供当前实例的 `id` 和本项目色板中用于边线查色的 `ramp`。原始 UV 和材质由模型携带。修帆所的绞盘使用同样的连续三步，原调用还包含测得的底脚偏移、阴影开关和船厂色板编号。换模型时，按自己的输入重新确定这些值。[绞盘调用](../src/scene/winch.js) · [两条建模路线的取舍](../course/construction/README.md)
 
 各文件的职责还可以查[场景说明](scene/README.md)和[主题说明](theme/README.md)。需要排除场景错误时，先读[诊断目录](../course/questions.md)。
+
+## 在整景和单件之间复用同一份造型
+
+初次创作先做一组会互相遮挡的物件。先运行 `npm run inspect -- --brief`，从 `shots/inspect/brief.json` 读回原图与落点。用 `--pick 列,行` 查某个像素的来源。命名网格用 `mesh.name`，想在一个 Kit 内单独观察一部分，可以用 `kit.part('入口', () => drawEntrance(kit))`。名字只帮助取景，保留原来的线色分组。要追踪稳定 ID、查询支撑高度或看前后图，见[取景手册](../course/fieldwork/inspect.md)和[经验索引](../experience/INDEX.md)。按屏幕位置放置或混入二维远景可查[投影与图层](../ARCHITECTURE.md#把取景和画面检查接回装配)。
+
+需要透明精灵时，把同一造型函数用于正常装配与独立取景。[修帆所入口](../src/scene/world.js)提供可运行示例。下面的 `drawGate` 由当前作品提供。
+
+```js
+const world = createWorld({ palette });
+const gate = { id: 'gate', name: '入口', at: [0, 0, 0] };
+world.assets = [gate];
+if (new URLSearchParams(location.search).get('asset') === gate.id) {
+  const kit = new Kit();
+  drawGate(kit, ...gate.at);
+  world.addMesh(kit);
+  world.assetId = gate.id;
+  return world;
+}
+// 在这里按主场景实际位置调用同一个 drawGate，最后返回 world。
+```
+
+从当前工程运行 `npm run build` 和 `npm run sprites`，输出在 `shots/sprites/`。可用 `-- --out assets` 明确指定交付目录。资产 ID 用字母、数字、下划线或短横线。单独取景时 `at` 是需要投影的 Kit 安装点，可选 `time`、`padding` 和 `allowClip`，默认 0.75 秒、1 px 透明边距、触及画框时提醒重新取景。单件输出走透明通道，不用背景色抠图。完整场景与单件需要相同光向时，同时传入需要的灯光和包围盒。
+
+清单中 `anchor` 是裁后图片左上边缘到安装点的偏移。在二维端将目标安装位置减去该偏移即可放置，支持锚点在图外。精灵只能保留烘好的光色。要让角色从栏杆前走到栏杆后，可拆分遮挡层，或使用[深度重放工具](../../tools/replay/README.md)。

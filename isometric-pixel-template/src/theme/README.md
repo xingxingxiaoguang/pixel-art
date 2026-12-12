@@ -8,7 +8,7 @@
 
 想让木材受投影时偏紫，可以画木材自己的第五行。希望整套材料的投影都带相近冷调，可以研究 [cool-shadow.js](cool-shadow.js) 怎样从暗阶推导第五行。这两种做法在同一材质的同一行上二选一。描边色是第四行，太阳朝向来自作品的 [art.json](../art.json)，仍可分别选择。
 
-布行的漆字可以直接用 Kit 画在牌面上。[店名字稿](shop-sign.json)同时保存字形和每种笔触的颜色。主题把漆色加到 Kit 色板，[店铺](../scene/cloth-shop.js)把连续同色的格子画成横向贴花。要改字，先改字稿，再去同一机位看它在柜台和屋檐之间是否清楚。[布行与修帆棚](../../../isometric-pixel-template/preview.html#frame=sail-loft)
+布行的漆字可以直接用 Kit 画在牌面上。[店名字稿](shop-sign.json)同时保存字形和每种笔触的颜色。主题把漆色加到 Kit 色板，[店铺](../scene/cloth-shop.js)把连续同色的格子画成横向贴花。要改字，先改字稿，再去同一机位看它在柜台和屋檐之间是否清楚。[布行与修帆棚](../../../isometric-pixel-template/index.html#sail-loft)
 
 ## 有 UV 的表面怎样画笔触
 

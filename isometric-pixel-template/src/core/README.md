@@ -2,6 +2,8 @@
 
 这里的代码随生成器复制到每个项目，是两种建模路径共用的接口。从 `src/scene/world.js` 用本作品的参数调用它们。想同时看到通用做法、适用条件和示例里的创作决定，可以查[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)。
 
+[framing.js](framing.js) 管画面落点、局部轴和投影范围。[pixel-plane.js](pixel-plane.js) 安放带深度的原生 PNG。用 `Kit.part` 或网格名称给[实景取景台](../../../isometric-pixel-template/course/fieldwork/README.md)提供分件标签。普通建模可完全省略这些标注。
+
 ## 搭模型时最常用的入口
 
 | 文件 | 能交给它什么，它会给你什么 |

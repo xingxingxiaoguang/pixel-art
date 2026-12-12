@@ -68,6 +68,11 @@ npm run dev
 - 加物件或改摆放时，从本项目的[场景导览](src/scene/README.md)进入。[色板](src/theme/palette.js)管材质颜色，[作品配置](src/art.json)管画幅和机位。
 - 需要对齐创作意图、输入依赖和验证条件时，读[AI 创作指南](${lessons}/README.md)。要根据画面症状找原因，可以从[遇到问题](${lessons}/course/questions.md)进入。
 - 准备交付时，在这里运行 \`npm run build\`。只取一张 PNG 时，接着运行 \`npm run shot\`，图片会写入 \`shots/\`。[截图所需的软件](../tools/README.md#截图和烘焙需要什么)
+- 从源码试画用 \`npm run inspect -- --brief\`。先看 \`shots/inspect/brief.json\` 指向的原图，必要时按[取景手册](${lessons}/course/fieldwork/inspect.md)查询分件和承载面。遇到画面问题可查[经验索引](${lessons}/experience/INDEX.md)。
+
+## 创作意图与接续
+
+在这里保留值得后续作者知道的决定和原因。先用真实轮廓或体块验证最重要的关系，定好后再加材质和细节。让机位观察目的写在 [art.json](src/art.json) 的 \`study\`，需要追踪的少量物件可用 \`watch\`。这些信息按作品需要填写。
 `;
   await writeFile(path.join(dest, 'README.md'), readme);
 }

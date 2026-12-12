@@ -19,6 +19,6 @@
 
 ## 布行与修帆棚
 
-在[这一机位](../../../isometric-pixel-template/preview.html#frame=sail-loft)，左边是临街的帆布店，右边是修帆棚。要改牌上的字，编辑[店名和点阵](../theme/shop-sign.json)。要移动柜台、布卷或牌面，看 [clothShop 与 fascia](cloth-shop.js)。同一份字稿如何试排、怎样把识别笔画换成自己的风格，见[像素字形](../../../isometric-pixel-template/course/visual-language/lettering/README.md)。要改右边的门灯，查[灯光、表面痕迹和整幅画的效果](../theme/README.md#灯光表面痕迹和整幅画的效果)。
+在[这一机位](../../../isometric-pixel-template/index.html#sail-loft)，左边是临街的帆布店，右边是修帆棚。要改牌上的字，编辑[店名和点阵](../theme/shop-sign.json)。要移动柜台、布卷或牌面，看 [clothShop 与 fascia](cloth-shop.js)。同一份字稿如何试排、怎样把识别笔画换成自己的风格，见[像素字形](../../../isometric-pixel-template/course/visual-language/lettering/README.md)。要改右边的门灯，查[灯光、表面痕迹和整幅画的效果](../theme/README.md#灯光表面痕迹和整幅画的效果)。
 
 要编辑本作品使用的机位，改 [art.json](../art.json) 中的 `frames`。想看只保留一项变量的实验，可直接比较[裸岸与种植后的坡岸](../../../isometric-pixel-template/references/README.md#地形)，或从[能力地图](../../../isometric-pixel-template/CAPABILITIES.md)比较画法，确定做法后查[函数和实际调用](../../../isometric-pixel-template/references/implementation.md)。

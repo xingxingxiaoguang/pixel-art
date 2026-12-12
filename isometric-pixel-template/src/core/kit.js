@@ -43,8 +43,21 @@ export class Kit {
   group(fn) {
     const p = this._id, id = this.nextId++;
     this._id = id; this.groupNames[id] = this._tagNext ?? this._tag; this._tagNext = null;
+    if (globalThis.__pixelTrace) (this.traces ??= {})[id] = globalThis.__pixelTrace();
     fn(this);
     this._id = p;
+    return this;
+  }
+  // 只记录供取景诊断用的连续三角面范围。保持描边 ID、材质与绘制顺序。
+  part(spec, draw) {
+    const start = this.pos.length / 3;
+    draw(this);
+    const end = this.pos.length / 3;
+    if (end > start) {
+      const ranges = this.parts ??= [];
+      const meta = typeof spec === 'string' ? {name: spec} : spec;
+      ranges.push({ ...meta, start, end, trace: globalThis.__pixelTrace?.() });
+    }
     return this;
   }
   tag(name) { this._tagNext = name; return this; }   // 只作用于下一个 group()
@@ -379,6 +392,8 @@ export class Kit {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('aInfo', new THREE.Float32BufferAttribute(this.info, 4));
+    if (this.traces) g.userData.traces = this.traces;
+    if (this.parts) g.userData.pixelParts = this.parts.slice();
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }

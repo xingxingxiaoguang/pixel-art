@@ -1,6 +1,8 @@
 # 尘港附录 · 场景导出与重放
 
-[打开 PixiJS 重放](index.html) · [下载完整 Tiled 场景包](dusthaven-tiled.zip) · [查看 TMJ](scene/map.tmj) · [返回原作](../index.html)
+[返回原作](../index.html) · [构建与验收](#构建与验收)
+
+在尘港目录运行 `npm run replay`，生成本地 `appendix/index.html`、`appendix/dusthaven-tiled.zip` 和 `appendix/scene/map.tmj`。
 
 双击附录的 `index.html` 即可离线查看。选择全景、水站广场、入口或修理铺，用晨光、午后和月夜比较阴影，或打开法线、深度和投影可见度通道。拖动场景，或者聚焦画布后使用方向键，可以检查机位以外的模型摆放。在线打开时，PixiJS 直接请求 `scene/map.tmj` 与配套文件。离线页面读取同一批产物的本地副本。
 
@@ -10,10 +12,10 @@
 
 | 产物 | 游戏或工具如何使用 |
 | --- | --- |
-| [map.tmj](scene/map.tmj) · [map.json](scene/map.json) | 同一布局的 Tiled 文件与原生 JSON。包含地表索引、边界、贴花、摆放和围栏路径 |
-| [manifest.json](scene/manifest.json) · [图集索引](scene/dusthaven-0.json) | 相机投影、资源清单、资产枢轴、朝向与颜色、法线、深度通道 |
-| [terrain.json](scene/terrain.json) · [terrain.png](scene/terrain.png) | 小幅地表材质与邻接规则。PixiJS 按视口生成地块 |
-| [casters.json](scene/casters.json) | 局部投影几何。场景光向改变时，由 PixiJS 重算室外阴影 |
+| `scene/map.tmj` · `scene/map.json` | 同一布局的 Tiled 文件与原生 JSON。包含地表索引、边界、贴花、摆放和围栏路径 |
+| `scene/manifest.json` · `scene/dusthaven-0.json` | 相机投影、资源清单、资产枢轴、朝向与颜色、法线、深度通道 |
+| `scene/terrain.json` · `scene/terrain.png` | 小幅地表材质与邻接规则。PixiJS 按视口生成地块 |
+| `scene/casters.json` | 局部投影几何。场景光向改变时，由 PixiJS 重算室外阴影 |
 
 ## 作者怎样接入
 

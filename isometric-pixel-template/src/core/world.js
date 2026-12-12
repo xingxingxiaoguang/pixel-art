@@ -40,6 +40,7 @@ export function createWorld(options = {}, legacySurface) {
     normal.uniforms = toon.uniforms;
     const mesh = new THREE.Mesh(kit.toGeometry(), toon);
     mesh.userData.mats = { toon, normal, id, shadow };
+    if (globalThis.__pixelTrace) mesh.userData.trace = globalThis.__pixelTrace();
     mesh.customDepthMaterial = shadow;
     mesh.castShadow = cast;
     if (cast) mesh.layers.enable(1);
@@ -63,6 +64,8 @@ export function createWorld(options = {}, legacySurface) {
   geometry.setAttribute('aInfo', new THREE.BufferAttribute(info, 4));
   const ground = new THREE.Mesh(geometry, makeToonMat(true, surface, shared));
   ground.userData.mats = { toon: ground.material, normal: makeToonMat(true, surface, shared, true), id: makeIdMat(true, shared), shadow };
+  ground.name = '索引地面';
+  if (globalThis.__pixelTrace) ground.userData.trace = globalThis.__pixelTrace();
   scene.add(ground);
   return { scene, palette, ground, gp, addMesh, addModel, uniforms: shared };
 }

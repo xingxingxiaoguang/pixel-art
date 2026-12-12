@@ -1,0 +1,28 @@
+{
+  "name": "lunar-loom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "月背织轨场 · 月面避难站与磁轨运输概念美术",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "check": "node ../tools/check-ground.mjs . --strict && node ../tools/check-pixels.mjs .",
+    "shot": "node ../tools/shot.mjs .",
+    "glyphs": "node ../tools/proof-glyphs.mjs",
+    "export": "node ../tools/export-glb.mjs .",
+    "verify": "npm run build",
+    "bake": "node build.mjs --bake",
+    "art": "node render-art.mjs",
+    "inspect": "node ../tools/inspect.mjs .",
+    "publish:art": "npm run build && npm run shot && npm run art && npm run check:art -- --shots",
+    "check:art": "node ../tools/check-art.mjs .",
+    "sprites": "node ../tools/sprites.mjs ."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -2,6 +2,17 @@
 
 先用左侧的问题确定要解决什么，再读相关接口和实例。下文的“可复用”指输入条件和坐标约定成立时，可以直接采用该调用或实验方法。“本作品决定”说明换题材后由创作意图或已有资产重新确定的部分。综合示例均来自同一座修帆所，各能力可以独立选用。
 
+## 画面与装配之间往返
+
+| 需求 | 接口、适用条件与复查 |
+|---|---|
+| 从图上选落点、看投影占幅 | [framing](src/core/framing.js) 提供 `groundXZ / groundPoint / localBasis`，取景时用 `__pixelScene.framing.at / project / align / bounds`。二维坐标给定后仍需指定实际承载高度。[单位与示例](ARCHITECTURE.md#把取景和画面检查接回装配) |
+| 复查层次、遮挡和运动 | [源码取景](course/fieldwork/inspect.md) 用 `--brief` 查目的、遮挡与源码，`--object` 跨机位找物件，`--region` 统计和放大局部。标注不会改变描边。[按画面问题找试验](experience/INDEX.md) |
+| 拿屏幕位置回查实体 | `--pick` 按像素中心读可见分件，`--project` 投影 Kit 点，`--surface` 列出 x、z 上方的几何面，`--nearby` 查邻近投影框。程序中也可用 `__pixelScene.raycast({xz:[x,z]})`。 |
+| 为远景或标牌混入原生 PNG | [pixelPlane](src/core/pixel-plane.js) 在指定 Kit 安装点放置硬边图层，模型注册后参与深度遮挡。复杂穿插需要分层。 |
+| 从同一份模型发布透明件 | [独立取景与裁切](starter/README.md#在整景和单件之间复用同一份造型) 用当前资产的安装点计算锚点。修帆所的 `npm run sprites` 可直接试用。 |
+| 静态场景多次换机位 | 投影体、光向与有效范围固定时可选 `art.staticShadows`。[缓存更新](ARCHITECTURE.md#诊断与投影的开销) |
+
 ## 造型与细线
 
 | 想得到的结果 | 可复用的机制与条件 | 在示例里看什么，本作品决定什么 |
@@ -12,13 +23,13 @@
 
 ## 像素文字与标牌
 
-`layoutGlyphs` 用作品自己的点阵排出文字，`glyphRuns` 给出连续同色的笔段。修帆所的帆布店用它把“布行”写在柜台上方，试排命令 `npm run glyphs` 读取的也是店里这份字稿。可以照用的是先排整行、再回真实机位辨字的方法。店名、笔形、配色和承载面由作品决定。[店铺实景](preview.html#frame=sail-loft) · [字稿与试排方法](course/visual-language/lettering/README.md)
+`layoutGlyphs` 用作品自己的点阵排出文字，`glyphRuns` 给出连续同色的笔段。修帆所的帆布店用它把“布行”写在柜台上方，试排命令 `npm run glyphs` 读取的也是店里这份字稿。可以照用的是先排整行、再回真实机位辨字的方法。店名、笔形、配色和承载面由作品决定。[店铺实景](index.html#sail-loft) · [字稿与试排方法](course/visual-language/lettering/README.md)
 
 ## 地面与高差
 
 需要在固定位置画图案时，可以把材质编号写入 `GroundPainter` 的格点。修帆所的 `paintYard` 先铺大块地面再添痕迹。[索引画笔](src/core/ground.js)与[成团细节、积尘和去孤岛](../tools/groundkit.mjs)可以直接使用；索引范围、图案的走向、底色和细节颜色要按当前布局确定。在索引地面里，碎石或浮土至少用两个相邻格成团，细节与底色的中阶明度差小于 18，最后用 `denoise(gp, 2)` 清孤岛。新场景的孤立高对比像素预算为 0.12%；已登记的旧作品按各自基线检查。这是选择索引地面时的构建约束，不能据此推导整幅作品需要低对比。[地面检查](../tools/check-ground.mjs)[作业坪源码](src/scene/yard.js#L9)
 
-需要连续贴图时，先摆好网格，再用同一世界坐标求 UV，参考[分块铺纹](src/scene/quay.js#L7)。需要几何起伏时，`sectionSurface(profiles)` 根据有序断面生成三角面，`heightAt(x,z)` 用同一表面求高度，超出范围返回 `null`。可直接用[断面与高度查询](src/core/sections.js)；轮廓、分带和承载层由当前场地决定。两种铺装在同一机位的区别可看[作业坪对照](preview.html#frame=yard)。
+需要连续贴图时，先摆好网格，再用同一世界坐标求 UV，参考[分块铺纹](src/scene/quay.js#L7)。需要几何起伏时，`sectionSurface(profiles)` 根据有序断面生成三角面，`heightAt(x,z)` 用同一表面求高度，超出范围返回 `null`。可直接用[断面与高度查询](src/core/sections.js)；轮廓、分带和承载层由当前场地决定。两种铺装在同一机位的区别可看[作业坪对照](index.html#yard)。
 
 ## 模型与材质
 

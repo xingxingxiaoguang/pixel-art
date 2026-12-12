@@ -79,6 +79,7 @@ export function modelAdapter(scene, lightDirection) {
     root.traverse((o) => {
       if (!o.isMesh && !o.isPoints) return;
       if (o.isMesh && o.castShadow) o.layers.enable(1);
+      if (globalThis.__pixelTrace) o.userData.trace = globalThis.__pixelTrace();
       const original = o.material;
       const map = (fn) => (Array.isArray(original) ? original.map(fn) : fn(original));
       o.userData.mats = {

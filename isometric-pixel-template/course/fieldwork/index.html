@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一机位，四次改画</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ec;color:#1e3133;font:16px/1.7 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:36px 5vw}h1{font:600 clamp(26px,4vw,44px) serif;margin:6px 0 20px;letter-spacing:.05em}
+small,footer{color:#476165;font-size:13px}nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;padding:.35em .8em;background:transparent;border:1px solid #83928f;border-radius:4px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#254746;color:#fff;border-color:#254746}
+button:focus-visible,a:focus-visible{outline:3px solid #db9953}
+figure{margin:16px 0 12px;background:#202e32;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;min-height:300px;padding:12px}
+img{image-rendering:pixelated;flex:none;display:block}#size{margin-left:auto}label{cursor:pointer}
+h2{font-size:20px;margin:24px 0 0}p{max-width:780px;margin:6px 0 12px}
+footer{border-top:1px solid #b1bdb8;padding-top:14px;margin-top:18px}
+a{color:#12635e} @media(max-width:570px){main{padding:20px 12px}figure{min-height:190px}body{font-size:14px}}
+</style>
+<main><small>等距像素创作指南　/　实景复盘</small><h1>同一机位，四次改画</h1>
+<nav aria-label="实景案例"></nav>
+<figure><img alt=""></figure>
+<div class="row"><button id="before">改画前</button><button id="after">改画后</button><label><input type="checkbox" id="native"> 原生尺寸</label><small id="size"></small></div>
+<article aria-live="polite"><h2></h2><p></p><a id="src">查看装配源码</a></article>
+<footer>四组图都截取自作品的 0.75 秒。两张图的镜头、画幅和倍率保持一致。切回原生尺寸判断轮廓，放大后再检查具体成因。</footer>
+</main>
+<script>
+const cases=[
+ ['changeover','霜线磁带库','给车前的人留出雪地','看左侧橙色履带车前的白帽。换卷员原来只露出 4 个像素，移动到车前后可见 76 个。中间方案只移 4 像素也能全部露出，深色裤腿却还与履带连在一起。最后沿地面多走了 10 像素。','rime-archive/src/scene/world.js'],
+ ['estuary','潮肺浮圩','让远岸退到净水室后方','先看中央浅色陶膜，再看树冠和断轨。远岸单独向湿雾色靠拢，栈桥下的短水纹减量。饮水亭左侧的守水人移回桥面可辨的位置。留意两边住区是否还保留各自的形状。','mangrove-lung/src/scene/world.js'],
+ ['habitat','月背织轨场','给闸口和育苗架各留一层','旧站台有一部分埋在坡肩内，育苗架遮住了闸门和检修员。把闸前的坡肩挖平，育苗架沿坡向前移，再按地表高度补支撑。现在能沿检修平台数出三名白盔工人。','lunar-loom/src/scene/district.js'],
+ ['well','余烬换流庭','让人物从棚影里走出来','从左边的帆棚沿地表看向井架。巡检工、值簿灯案和备用滤芯原先与棚布挤在一起。保留棚下的暗面，让工人站在棚沿，器材沿通路排开。桥下的结构仍然允许互相遮挡。','ember-switchyard/src/scene/world.js']
+];
+const $=s=>document.querySelector(s), pic=$('img');
+let i=Math.max(0,cases.findIndex(c=>c[0]===location.hash.slice(1))), after=true;
+function fit(){
+ if(!pic.naturalWidth)return;
+ const scale=$('#native').checked?1:Math.max(1,Math.min(4,Math.floor(($('figure').clientWidth-24)/pic.naturalWidth)));
+ pic.width=pic.naturalWidth*scale;
+ $('#size').textContent=pic.naturalWidth+' × '+pic.naturalHeight+'　/　'+scale+'×';
+}
+function show(){
+ const [id,name,title,desc,path]=cases[i];
+ pic.alt=name+' · '+(after?'改画后':'改画前');
+ pic.src='../../references/images/'+id+(after?'-after.png':'-before.png');
+ for(const [j,b] of [...$('nav').children].entries())b.setAttribute('aria-pressed',i===j);
+ $('#after').setAttribute('aria-pressed',after);
+ $('#before').setAttribute('aria-pressed',!after);
+ $('h2').textContent=title;$('p').textContent=desc;$('#src').href='../../../'+path;
+}
+pic.onload=fit;
+cases.forEach((entry,j)=>{const b=document.createElement('button');b.textContent=entry[1];b.onclick=()=>{i=j;show()};$('nav').append(b)});
+$('#before').onclick=()=>{after=false;show()};$('#after').onclick=()=>{after=true;show()};
+$('#native').onchange=fit;new ResizeObserver(fit).observe($('figure'));show();
+</script></html>

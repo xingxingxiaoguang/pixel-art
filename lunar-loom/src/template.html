@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SCENE_TITLE}}</title>
+<style>
+:root{color-scheme:dark;background:#191625;color:#e8d8d3;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;align-content:center;justify-items:center;gap:14px;padding:16px}
+figure{margin:0;max-width:100%;display:grid;justify-items:center}canvas{display:block;max-width:100%;height:auto!important;image-rendering:pixelated;box-shadow:0 0 0 1px #504259}
+section{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;width:min(896px,100%)}
+h1{font-size:16px;letter-spacing:.13em;margin:0;color:#ffdc87}
+button{font:inherit;font-size:13px;color:#d6c3d2;background:transparent;border:1px solid #655269;border-radius:2px;padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{color:#212231;background:#8bc7b7;border-color:#8bc7b7}
+nav{display:flex;gap:5px;flex-wrap:wrap}button:focus-visible{outline:2px solid #ffdc87;outline-offset:2px}
+</style></head>
+<body><figure><canvas id="view" role="img" aria-label="月面七号导轨断裂，开壳机床上的门吊正悬起一组绕线盒。"></canvas></figure>
+<section><h1>月背织轨场</h1><nav aria-label="取景">
+<button data-frame="survey" aria-pressed="true">全景</button><button data-frame="spindle" aria-pressed="false">开壳线圈</button><button data-frame="habitat" aria-pressed="false">坑壁气闸</button><button data-frame="transfer" aria-pressed="false">换卷吊台</button><button data-frame="work-front" aria-pressed="false">断口旁路</button></nav></section>
+<script>/*__BUNDLE__*/</script>
+<script>document.querySelector('nav').addEventListener('click',e=>{const chosen=e.target.closest('button');if(!chosen||!window.__pixelScene)return;window.__pixelScene.setFrame(chosen.dataset.frame);document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===chosen)))})</script>
+</body></html>

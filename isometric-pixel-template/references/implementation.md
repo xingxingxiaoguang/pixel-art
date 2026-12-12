@@ -14,7 +14,7 @@
 | 门窗、贴花、栏杆、梯子和台阶 | [Kit](../src/core/kit.js) 的 `wallWithOpenings` 在墙面上画门窗和窗框。`patch` 把一块色斑贴到指定四边形。`railing / ladder / stairs` 根据端点和步距搭结构。 | [buildLoft](../src/scene/buildings.js#L56) 示范怎样让门窗跟墙走，[tideStation](../src/scene/tide-station.js) 示范怎样向水边逐级降阶。这个门窗工具用叠面表现开口。需要从门洞看穿墙时，作者要在几何上留空。 |
 | 木杆、罐体、船腹和不规则岩石 | [Kit](../src/core/kit.js) 的 `cyl / cylX / cylZ` 可沿三个轴造柱体。`rock / octa` 提供有棱面的体块。`mulberry32` 可让同一种变化在下次构建时重现。 | [水罐和支架](../src/scene/spar-shed.js)、[船身的横剖面](../src/scene/boatyard.js)和[礁石](../src/scene/tide-station.js)用了不同做法。船首要多尖、岩石在哪成团，由题材和观看距离决定。 |
 | 一像素的天线、吊索和下垂电缆 | [ribbon](../src/core/kit.js#L210)、[cable](../src/core/kit.js#L233)、[cablePoint](../src/core/kit.js#L12) 分别画直线、画悬索、找索上某个挂点。宽度按原生像素给，端点仍在三维空间，能被前面的物体挡住。 | [powerLine 和 derrick](../src/scene/boatyard.js) 分别接架空线和垂直吊索。[sailLine](../src/scene/ropewalk.js#L6) 用同一条曲线挂夹子。你要给出固定点、松紧程度，以及线经过什么背景才读得清。 |
-| 字形跟着牌面投影和遮挡 | [layoutGlyphs 与 glyphRuns](../src/core/glyphs.js) 排出整行与同色笔段。 | 帆布店的 [fascia](../src/scene/cloth-shop.js) 把笔段画到柜台上的招牌。用自己的文案确定字宽、板面和色值。[店面实景](../preview.html#frame=sail-loft) |
+| 字形跟着牌面投影和遮挡 | [layoutGlyphs 与 glyphRuns](../src/core/glyphs.js) 排出整行与同色笔段。 | 帆布店的 [fascia](../src/scene/cloth-shop.js) 把笔段画到柜台上的招牌。用自己的文案确定字宽、板面和色值。[店面实景](../index.html#sail-loft) |
 | 物件缩成十几个像素仍然认得出 | 可以用同一套 Kit 另画小尺寸的轮廓。把两个版本摆到相同投影尺寸，再比较它们。 | [sizes 对照](./studies.js#L32) 同时展示完整、直接缩小和重新归纳的灯塔、人物与船。小灯塔留下挑檐和色带，小人物留下帽沿和靴子。你的物件需要保住哪两三个特征，由你挑。[对照图](./README.md#造型) |
 
 ## 地面与高差
@@ -28,7 +28,7 @@
 | 地板由多块模型拼成，接缝处花纹要接得上 | [planarUV](../src/core/texture.js#L35) 将摆好后的顶点投到同一组世界坐标。UV 就是模型表面用来取贴图的位置。 | [paving](../src/scene/quay.js#L7) 把两块石板放好、更新世界矩阵，再给它们同一重复间距。改成湿砖路时，你可以换图案和间距，保留这套对齐步骤。 |
 | 画坡面，并让道具脚底贴住它 | [sectionSurface](../src/core/sections.js) 连接点数相同的一组断面。`paint` 画出三角形，`heightAt(x,z)` 在这些三角形上求高度，查询到范围外返回 `null`。 | [buildShore 与 plantBank](../src/scene/terrain.js) 先定草台、坡肩、浅水的位置，再种草摆石。[launchRails](../src/scene/ropewalk.js#L42) 让下水轨道沿同一表面折下去。桥面与桥下地面要各自选支撑物。 |
 
-**怎么选。** 要单独指定每条轮印，就用索引地面。要复用现有石砖纹理并让它跨块连续，就用共享 UV。要改变岸的剪影，就调整断面。同一块船厂作业坪一次只铺一种表面，作业坪旁边始终可以有坡岸。[在同一个位置比较](../preview.html#frame=yard)
+**怎么选。** 要单独指定每条轮印，就用索引地面。要复用现有石砖纹理并让它跨块连续，就用共享 UV。要改变岸的剪影，就调整断面。同一块船厂作业坪一次只铺一种表面，作业坪旁边始终可以有坡岸。[在同一个位置比较](../index.html#yard)
 
 ## 模型与材质
 

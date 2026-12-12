@@ -59,3 +59,49 @@ npm run shot -- --frame rigging --time 0 --pass final
 ## 搬到其他仓库时带哪些东西
 
 复制可继续创作的工程时，保留项目的 `src/`、构建脚本、依赖清单和锁文件。把仓库的 `tools/` 放在项目旁边，或同步修改所有相关引用。构建、截图、GLB 导出和烘焙命令会查找 `../tools/`，选用船厂画地法的源码也会引用其中的 `groundkit.mjs`。单独交付已经烘好的二维作品，只需复制自包含的顶层 `index.html`。图库和教学预览可以在原模板里保留。[共享工具](../tools) · [画地工具的实际调用](src/scene/yard.js)
+
+## 把取景和画面检查接回装配
+
+[framing.js](src/core/framing.js) 使用原生像素边缘坐标。地面上的 `u` 向右，`v` 向下，向上抬高 `h` 会把投影移动到 `v-h`。地面坐标与屏幕坐标的区别在于高度、机位目标和画幅中心。镜头的 zoom 档位改变截图范围。小物件需要更多原生像素时仍要改变造型或比例。
+
+```js
+import { groundXZ, groundPoint, localBasis, framing } from '../core/framing.js';
+import { ART, viewSizes } from '../config.js';
+
+const shot = ART.frames[0]; // 示例假设已有固定画幅和命名机位
+const view = framing(viewSizes(ART.resolution)[shot.zoom ?? 0], shot.target);
+const foot = view.at([120, 90], 8);              // 站在高 8 的甲板上
+const tip = view.project([foot[0], 24, foot[2]]); // [120, 74]
+const origin = view.align([120, 74], [0, 16, 0], 8);
+const extent = view.bounds([foot, [foot[0], 24, foot[2]]]);
+const [x,z] = groundXZ(12, 4);                   // [10, -2]
+const mount = groundPoint(12, 4, 3);             // [10, 3, -2]
+const P = localBasis(12, 4, 3, Math.PI / 4);    // 安装点、转角，可另传沿轴升高率
+const end = P(20, 0, 0);
+```
+
+`view.align` 接收已经换算过方向和尺度的局部锚点偏移。用 `bounds` 时传所有需要检查的角点，得到连续投影范围，含画外部分。对比实际像素时再看取景台。调试页的 `__pixelScene.framing` 会读取当前机位与整数平移，换镜头后重新读取即可。参见[月面局部安装轴](../lunar-loom/src/scene/district.js)。
+
+### 将二维图层放进三维环境
+
+```js
+import image from './art/ridge.png';
+import { pixelPlane } from '../core/pixel-plane.js';
+
+const plane = await pixelPlane(image, mount, { anchor: [32, 40], name: '山口' });
+world.addModel(plane, { id: 510, ramp: M.rock, flags: 2 });
+```
+
+`pixelPlane` 适合直立硬边的远景或精灵，安装点用 Kit 单位。锚点相对显示矩形左上边缘，默认 `size` 沿用原图宽高。改显示尺寸时要同比例修改锚点。离线构建把本地 PNG 编入 HTML，保留源文件才能重新构建。最近邻、无光照，默认按 0.5 的 alpha 阈值裁切，深度与法线通道沿用模型流程。连续半透明烟雾仍用透明材质。近处需要穿插或走到背后的部分，拆开前后层或用立体模型。
+
+### 创作诊断如何与交付隔开
+
+模板及六个项目共用 [scene-build.mjs](../tools/lib/scene-build.mjs)。正式构建在检查后写交付页，开发监听重写取景页。诊断使用相同打包选项，额外取得外置 source map，在临时目录加载相同 JS。取景浏览器的 [采样入口](../tools/lib/inspect-source.mjs) 才会启用调用位置记录，结束时删除临时目录，正式页面不带映射文件。显示的源位置指向场景装配调用链，编译器内联或无可追踪的入口时可能缺失。
+
+[分件取样](../tools/lib/inspect-capture.mjs) 以现场 ID 和单独绘制的同帧几何为准，用顶点与实际世界矩阵算完整投影框。光栅像素中心的拾取与沿 y 轴的几何查询共用 `pipeline.raycast`。合成、坐标约定、何时报告画外与重名见[取景手册](course/fieldwork/inspect.md)。[报告整理](../tools/lib/inspect-report.mjs)只消费这批数据。浏览器与命令行都沿用同一选中物件和画框。
+
+### 诊断与投影的开销
+
+- `npm run inspect` 在独立取景页中读取成片、基础色和法线，临时复制 Kit 几何、重映射局部编号，导入模型沿用原材质的透明裁切。合成图与逐件独绘使用独立缓冲。测完恢复材质、几何和图层并复画核对。实际成片使用的 ID 仍由作品安排。每件都要额外绘制一次，日常先挑问题机位，或使用 `--images-only`。[实现](../tools/lib/inspect-capture.mjs)
+- 固定投影的作品可在 `art.json` 写 `"staticShadows": true`。相机移动、换机位和不投影的烟、旗可以复用阴影。光向、投影范围、投影物、显隐或透明裁切变化后，在绘制前调用 `__pixelScene.invalidateShadows()`。持续改变投影时省略该配置，例如[换流庭吊装](../ember-switchyard/src/scene/world.js)。Three 生成方向光阴影时会写入深度材质的面朝向，混合场景将它与 Kit 投影材质隔离，避免首帧和后续帧不同。
+- 美术提示与技术测试分开。仓库根 `npm run test:art` 在临时目录生成空白工程和综合作品，检查投影往返、遮挡归属、重画、静态缓存与强制刷新的逐帧一致性、离线播放和透明裁切。
